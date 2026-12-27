@@ -2,9 +2,10 @@
 const COLECOES=['marcas','avaliacoes','lendo','comentarios','indicacoes','paises','capas','sugestoes','progresso','perfis','mec','favoritos','desejos','listas','itens','postais','reacoes'];
 const T={};for(const c of COLECOES)T[c]={};
 const loja={
+ chegou:new Set(),
  async iniciar(aoMudar){
   this.avisar=aoMudar;
-  if(FIREBASE){for(const c of COLECOES)nuvem.ouvir(c,docs=>{T[c]=docs;aoMudar(c)},e=>aoMudar(c,e));return}
+  if(FIREBASE){for(const c of COLECOES)nuvem.ouvir(c,docs=>{T[c]=docs;this.chegou.add(c);aoMudar(c)},e=>aoMudar(c,e));return}
   let g=null;try{g=JSON.parse(localStorage.getItem('volta-demo'))}catch(e){}
   if(!g)try{const r=await fetch('exemplo.json');if(r.ok)g=await r.json()}catch(e){}
   if(g)for(const c of COLECOES)T[c]=g[c]||{};aoMudar('')},
