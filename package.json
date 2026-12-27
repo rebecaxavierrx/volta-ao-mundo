@@ -1,0 +1,1 @@
+{"private":true,"scripts":{"nuvem":"esbuild nuvem.src.js --bundle --minify --outfile=nuvem.js"},"devDependencies":{"esbuild":"*","firebase":"*"}}

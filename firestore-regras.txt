@@ -1,0 +1,17 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Troque pelos dois e-mails só no painel do Firebase. Não salve e-mails reais neste arquivo.
+    function daDupla() {
+      return request.auth != null && request.auth.token.email_verified
+        && request.auth.token.email in ['EMAIL_1', 'EMAIL_2'];
+    }
+    match /membros/{uid} {
+      allow read: if daDupla();
+      allow write: if daDupla() && request.auth.uid == uid && request.resource.data.quem in ['eu', 'prima'];
+    }
+    match /{colecao}/{id} {
+      allow read, write: if daDupla() && colecao != 'membros';
+    }
+  }
+}
