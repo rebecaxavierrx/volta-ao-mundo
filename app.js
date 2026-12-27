@@ -52,7 +52,20 @@ function duasVezes(txt,conf,fn,cls){let sim=false;const b=h('button',{class:cls,
 /* ---------- folha que sobe (com botão Voltar do celular) ---------- */
 const pilha=[];let ignora=0;
 function abre(fn,fixa){pilha.push({fn,fixa});try{history.pushState({n:pilha.length},'')}catch(e){}desenhaFolha();$('folha-corpo').scrollTop=0;if(!$('folha').open)$('folha').showModal()}
-function desenhaFolha(){const p=pilha.at(-1);if(!p)return;const c=$('folha-corpo'),y=c.scrollTop;c.replaceChildren(...[p.fn()].flat(Infinity).filter(Boolean));c.scrollTop=y;$('voltar').style.visibility=pilha.length>1?'':'hidden'}
+/* ---------- ditar ---------- */
+// Usa o reconhecimento de voz do navegador. Sem suporte, o botão não aparece.
+const Voz=window.SpeechRecognition||window.webkitSpeechRecognition;let calaVoz=()=>{};
+function ditar(campo){const b=h('button',{type:'button',class:'ditar','aria-pressed':'false'}),pinta=on=>{b.setAttribute('aria-pressed',String(on));b.textContent=on?'Ouvindo… toque para parar':'🎤 Ditar'};let v=null;pinta(false);
+ const para=()=>{const x=v;v=null;pinta(false);if(calaVoz===para)calaVoz=()=>{};x?.stop()};
+ const ouve=()=>{let falou=false;const x=v=new Voz();x.lang='pt-BR';x.continuous=false;x.interimResults=false;
+  x.onresult=e=>{if(!campo.isConnected)return;const t=[...e.results].filter(q=>q.isFinal).map(q=>q[0].transcript).join(' ').trim();if(!t)return;falou=true;const antes=campo.value.trimEnd(),novo=!antes||/[.!?…]$/.test(antes)?t[0].toUpperCase()+t.slice(1):t,tudo=(antes?antes+' ':'')+novo,max=campo.maxLength;campo.value=max>0?tudo.slice(0,max):tudo;campo.dispatchEvent(new Event('input',{bubbles:true}));if(max>0&&tudo.length>=max){avisa('Chegou ao tamanho máximo.');para()}};
+  x.onerror=e=>{const m={'not-allowed':'Libere o microfone para o Chrome e tente de novo.','service-not-allowed':'O ditado não está disponível neste celular.','network':'O ditado precisa de internet.','audio-capture':'Não encontrei o microfone.','no-speech':'Não ouvi nada. Tente de novo.'}[e.error];if(v===x){if(m)avisa(m);para()}};
+  // Numa pausa curta o Chrome encerra sozinho: continua ouvindo enquanto houver fala.
+  x.onend=()=>{if(v!==x)return;if(falou&&campo.isConnected)ouve();else para()};
+  try{x.start()}catch(e){para()}};
+ b.onclick=()=>{if(v){para();return}calaVoz();calaVoz=para;pinta(true);ouve()};return b}
+function poeDitado(c){if(Voz)for(const t of c.querySelectorAll('textarea:not([readonly]):not(#r-t),#p-fr'))(t.closest('label')||t).after(ditar(t))}
+function desenhaFolha(){calaVoz();const p=pilha.at(-1);if(!p)return;const c=$('folha-corpo'),y=c.scrollTop;c.replaceChildren(...[p.fn()].flat(Infinity).filter(Boolean));poeDitado(c);c.scrollTop=y;$('voltar').style.visibility=pilha.length>1?'':'hidden'}
 function tira(n){pilha.splice(-n,n);if(pilha.length)desenhaFolha();else $('folha').close()}
 function volta(n=1){n=Math.min(n,pilha.length);if(!n)return;tira(n);ignora++;try{history.go(-n);setTimeout(()=>{ignora=0},400)}catch(e){ignora=0}}
 addEventListener('popstate',()=>{if(ignora){ignora--;return}if(pilha.length)tira(1);else if(vista!=='mapa')vai('mapa')});
@@ -115,7 +128,7 @@ const abrePais=i=>{const p=NOMEPAIS[i];mundo.voa(perto(i),700);abre(()=>{const v
 function abreLivro(id){abre(()=>{const b=acha(id);if(!b)return h('p',{},'Este livro saiu da estante.');const[um,...mais]=(b.s||'').split('\n\n'),j=T.lendo;const jt=j.juntas?.id===id,so=j[eu]?.id===id;
  return[cartaz(b),
  h('div',{class:'tags'},[b.p+(b.uf?' · '+NOMEUF[b.uf]:''),b.c,b.l&&'leitura livre',b.tag&&'passou pela TAG',b.m.includes('t')&&'autora trans',b.m.includes('v')&&'vários narradores',/^\d/.test(b.n)&&'★ '+b.n.split(' ')[0]+' de 5 ('+b.n.split(' ')[1]+')',b.sug&&'sugestão de '+(NOME[b.sug]||b.sug),!b.ok&&'conferir antes de comprar'].filter(Boolean).map(t=>h('span',{},t))),
- h('p',{},b.pend?'Falta completar os dados deste livro.':um),b.n&&!/^\d/.test(b.n)?h('p',{class:'fraco nota-livro'},b.n):null,mais.length?h('details',{},h('summary',{},'Ler a sinopse completa'),mais.map(t=>h('p',{css:{'margin-bottom':'10px'}},t))):null,b.pq?h('p',{},'Por que ler: '+b.pq):null,b.l?h('a',{class:'bt lerja',href:b.l,target:'_blank',rel:'noopener'},'Ler agora, de graça'):noMec(b)?abreMec(b):null,
+ h('p',{},b.pend?'Falta completar os dados deste livro.':um),b.n&&!/^\d/.test(b.n)?h('p',{class:'fraco nota-livro'},b.n):null,mais.length?h('details',{},h('summary',{},'Ler a sinopse completa'),mais.map(t=>h('p',{css:{'margin-bottom':'10px'}},t))):null,b.pq?h('p',{},'Por que ler: '+b.pq):null,b.l?h('a',{class:'bt lerja',href:b.l,target:'_blank',rel:'noopener'},'Ler agora, de graça'):noMec(b)?abreMec(b):null,b.pend?null:amazon(b),
  h('div',{class:'par'},h('button',{class:jt?'forte':'',css:jt?{}:{background:'#ffcb2e'},onclick:()=>gravar('lendo','juntas',{id:jt?'':id})},jt?'✓ Lendo juntas':'Ler juntas'),h('button',{class:so?'forte':'',css:so?{}:{background:'#ffe9a8'},onclick:()=>gravar('lendo',eu,{id:so?'':id})},so?'✓ Lendo sozinha':'Ler sozinha')),
  gosto(b),
  h('h3',{},'Quem já leu'),h('div',{class:'par'},QUEM.map(q=>{const on=lido(id,q);return h('button',{class:'li '+q,'aria-pressed':String(on),onclick:()=>marcar(b,q,!on)},(on?'✓ ':'')+NOME[q])})),
@@ -123,7 +136,8 @@ function abreLivro(id){abre(()=>{const b=acha(id);if(!b)return h('p',{},'Este li
  h('button',{class:'forte',onclick:()=>abre(()=>fAvaliar(b),true)},nota(id,eu)?'Mudar minha nota':'Dar minha nota'),lido(id,eu)?h('button',{css:{background:'#ffcb2e'},onclick:()=>abre(()=>fPostal(b),true)},'Mandar postal para '+NOME[outra(eu)]):null,
  h('details',{},h('summary',{},'Onde achar, vídeos e textos'),h('div',{class:'col',css:{'margin-bottom':'10px'}},noMec(b)?null:abreMec(b),marcaMec(b)),links(b)),
  h('details',{},h('summary',{},'Capa e outros ajustes'),h('div',{class:'col'},h('label',{},'Trocar a capa',h('input',{type:'file',accept:'image/*',onchange:async e=>{const f=e.target.files[0];if(f&&await poeCapa(id,f))avisa('Capa salva.')}})),b.sug?duasVezes('Retirar sugestão','Toque de novo para retirar',async()=>{if(await apagar('sugestoes',b.doc))volta(pilha.length)}):null))]})}
-function links(b){const q=encodeURIComponent(b.t+' '+b.a),t=TEXTOS[b.id];return h('div',{class:'col'},[...(t?[['Indicação do Claude: '+t[0],t[1]]]:[]),...Object.values(T.indicacoes).filter(x=>x.livro===b.id&&/^https:\/\//.test(x.url)).map(x=>[(NOME[x.quem]||x.por)+' indica: '+x.tit,x.url]),['Buscar vídeos','https://www.youtube.com/results?search_query='+q+'+resenha'],['Buscar textos','https://www.google.com/search?q='+q+'+resenha'],['Procurar na Amazon','https://www.amazon.com.br/s?i=stripbooks&k='+q]].map(([n,u])=>h('a',{class:'bt',href:u,target:'_blank',rel:'noopener'},n)),h('button',{onclick:()=>abre(()=>fIndicar(b),true)},'Indicar um link'))}
+const amazon=b=>h('a',{class:'bt amazon',href:'https://www.amazon.com.br/s?i=stripbooks&k='+encodeURIComponent(b.t+' '+b.a),target:'_blank',rel:'noopener'},'Comprar na Amazon');
+function links(b){const q=encodeURIComponent(b.t+' '+b.a),t=TEXTOS[b.id];return h('div',{class:'col'},[...(t?[['Indicação do Claude: '+t[0],t[1]]]:[]),...Object.values(T.indicacoes).filter(x=>x.livro===b.id&&/^https:\/\//.test(x.url)).map(x=>[(NOME[x.quem]||x.por)+' indica: '+x.tit,x.url]),['Buscar vídeos','https://www.youtube.com/results?search_query='+q+'+resenha'],['Buscar textos','https://www.google.com/search?q='+q+'+resenha']].map(([n,u])=>h('a',{class:'bt',href:u,target:'_blank',rel:'noopener'},n)),h('button',{onclick:()=>abre(()=>fIndicar(b),true)},'Indicar um link'))}
 async function reduz(f){const im=await createImageBitmap(f),z=Math.min(1,480/Math.max(im.width,im.height)),c=h('canvas');c.width=Math.round(im.width*z);c.height=Math.round(im.height*z);c.getContext('2d').drawImage(im,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.8)}
 async function poeCapa(id,f){try{return await gravar('capas',id,{img:await reduz(f)})}catch(e){avisa('Não consegui abrir essa imagem.');return false}}
 function fAvaliar(b){const v=nota(b.id,eu);let n=v?.n||0;const tx=h('textarea',{id:'n-txt',rows:4,maxlength:'1000'},v?.txt||''),ok=h('button',{class:'forte',disabled:!n,onclick:async()=>{if(await gravar('avaliacoes',b.id+'--'+eu,{n,txt:tx.value.trim()})){avisa('Nota salva.');volta()}}},'Salvar minha nota');
@@ -290,6 +304,7 @@ function vai(v){if(pilha.length)volta(pilha.length);if(v==='nos'){corteNovas=vis
 function ponto(){document.querySelector('nav [data-v=nos]').classList.toggle('novo',vista!=='nos'&&temNova())}
 let fila=0;function mudou(c,erro){if(erro){avisa('Sem acesso aos registros. Confira se entrou com o e-mail certo.');return}if(!eu)return;cancelAnimationFrame(fila);fila=requestAnimationFrame(()=>{montaLivros();if(vista!=='estantes'||document.activeElement?.id!=='busca')PINTA[vista]();ponto();if(pilha.length&&!pilha.at(-1).fixa)desenhaFolha()})}
 
+$('folha').addEventListener('close',()=>calaVoz());document.addEventListener('visibilitychange',()=>{if(document.hidden)calaVoz()});
 /* ---------- entrada ---------- */
 function capaEntrada(...extra){const l=['as-malditas','pedro-paramo','as-primas','a-furia'];enche('entrada',h('div',{},h('div',{class:'leque','aria-hidden':'true'},l.map((x,i)=>h('img',{src:'capas/'+x+'.jpg',alt:'',css:{'--i':i-1.5}}))),h('h1',{},'Volta ao mundo em livros')),h('div',{class:'col'},...extra))}
 function entra(q){eu=q;dono=q;vistoAte=Number(guarda.ler('volta-visto-'+q))||0;$('entrada').replaceChildren();$('app').hidden=false;montaLivros();if(!$('mundo').firstChild)criaMundo();vai('mapa');requestAnimationFrame(()=>mundo.pinta())}
