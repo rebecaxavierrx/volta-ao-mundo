@@ -176,6 +176,7 @@ Nicholas Sparks|Estados Unidos||Diário de uma paixão;Querido John;Um amor para
 Colleen Hoover|Estados Unidos||É assim que acaba;Verity;É assim que começa
 Taylor Jenkins Reid|Estados Unidos||Os sete maridos de Evelyn Hugo;Daisy Jones and The Six
 E. Lockhart|Estados Unidos||Mentirosos
+Sue Monk Kidd|Estados Unidos||A vida secreta das abelhas
 Madeline Miller|Estados Unidos||A canção de Aquiles;Circe
 Alice Walker|Estados Unidos||A cor púrpura
 Octavia E. Butler|Estados Unidos||Kindred: laços de sangue;A parábola do semeador
@@ -207,3 +208,4 @@ Stieg Larsson|Suécia||Os homens que não amavam as mulheres
 Fredrik Backman|Suécia||Um homem chamado Ove
 Svetlana Aleksiévitch|Bielorrússia||Vozes de Tchernóbil;A guerra não tem rosto de mulher
 Viktor Frankl|Áustria||Em busca de sentido`};
+const MULHERES=new Set("Clarice Lispector;Rachel de Queiroz;Cecília Meireles;Lygia Fagundes Telles;Maria Firmina dos Reis;Ruth Rocha;Ana Maria Machado;Lygia Bojunga;Maria José Dupré;Lúcia Machado de Almeida;Thalita Rebouças;Paula Pimenta;J. K. Rowling;Frances Hodgson Burnett;Stephenie Meyer;Suzanne Collins;Veronica Roth;Meg Cabot;R. J. Palacio;Eleanor H. Porter;Louisa May Alcott;Lucy Maud Montgomery;Johanna Spyri;Astrid Lindgren;Cornelia Funke;Anne Frank;Jane Austen;Emily Brontë;Charlotte Brontë;Mary Shelley;Virginia Woolf;Agatha Christie;Simone de Beauvoir;Harper Lee;Sylvia Plath;Toni Morrison;Conceição Evaristo;Carolina Maria de Jesus;Carla Madeira;Djamila Ribeiro;Ana Maria Gonçalves;Letícia Wierzchowski;Socorro Acioli;Aline Bei;Marian Keyes;Sally Rooney;Jojo Moyes;Colleen Hoover;Taylor Jenkins Reid;E. Lockhart;Sue Monk Kidd;Madeline Miller;Alice Walker;Octavia E. Butler;Elizabeth Gilbert;Clarissa Pinkola Estés;bell hooks;Rupi Kaur;Margaret Atwood;Chimamanda Ngozi Adichie;Scholastique Mukasonga;Han Kang;Marjane Satrapi;Malala Yousafzai;Isabel Allende;Laura Esquivel;Mariana Enriquez;Elena Ferrante;Annie Ernaux;Muriel Barbery;Svetlana Aleksiévitch".split(';'));
