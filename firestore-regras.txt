@@ -8,7 +8,8 @@ service cloud.firestore {
     }
     match /membros/{uid} {
       allow read: if daDupla();
-      allow write: if daDupla() && request.auth.uid == uid && request.resource.data.quem in ['eu', 'prima'];
+      // Só create: depois de escolhida, a dona da conta não muda mais.
+      allow create: if daDupla() && request.auth.uid == uid && request.resource.data.quem in ['eu', 'prima'];
     }
     match /{colecao}/{id} {
       allow read, write: if daDupla() && colecao != 'membros';
