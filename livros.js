@@ -678,7 +678,8 @@ const ESTILOS={
 };
 // Livros já pesquisados que elas podem incluir: "título sem artigo|sobrenome"
 const SABIDOS={
-"vida secreta das abelhas|kidd":{"p":"Estados Unidos","e":"Paralela, 2014","g":"Romance","sin":"Carolina do Sul, 1964. Lily, de catorze anos, foge do pai com Rosaleen, a mulher que a criou, e encontra abrigo na casa de três irmãs apicultoras que guardam pistas sobre a sua mãe.","m":"f"}
+"vida secreta das abelhas|kidd":{"p":"Estados Unidos","e":"Paralela, 2014","g":"Romance","sin":"Carolina do Sul, 1964. Lily, de catorze anos, foge do pai com Rosaleen, a mulher que a criou, e encontra abrigo na casa de três irmãs apicultoras que guardam pistas sobre a sua mãe.","m":"f"},
+"fahrenheit 451|bradbury":{"p":"Estados Unidos","e":"Biblioteca Azul","g":"Romance","sin":"Num futuro em que os livros são proibidos, os bombeiros não apagam incêndios: queimam bibliotecas. Guy Montag cumpre o ofício sem questionar, até conhecer uma vizinha que o faz desconfiar da própria vida e guardar o que deveria queimar.","m":"h"}
 };
 // Sugestões pesquisadas pelo Claude: {"sug-ID":{campos que completam}}
 const COMPLETA={
