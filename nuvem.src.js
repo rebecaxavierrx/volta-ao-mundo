@@ -5,7 +5,7 @@ import{initializeFirestore,persistentLocalCache,collection,doc,onSnapshot,setDoc
 let auth,db;
 window.nuvem={
  abrir(cfg,cb){const app=initializeApp(cfg);auth=getAuth(app);auth.languageCode='pt-BR';db=initializeFirestore(app,{localCache:persistentLocalCache()});onAuthStateChanged(auth,cb)},
- entrar:()=>signInWithPopup(auth,new GoogleAuthProvider()),
+ entrar:()=>signInWithPopup(auth,new GoogleAuthProvider().setCustomParameters({prompt:'select_account'})),
  sair:()=>signOut(auth),
  async quem(){const d=await getDoc(doc(db,'membros',auth.currentUser.uid));return d.exists()?d.data().quem:null},
  souEu:q=>setDoc(doc(db,'membros',auth.currentUser.uid),{quem:q}),
