@@ -140,3 +140,4 @@ summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:
 .li.duas{--c:#b8480a;padding-inline:6px}.li:disabled{opacity:1}.delaleu{display:flex;align-items:center;gap:8px}
 .mudarota{background:#e3f6f4;border:2px solid #14b8b0;color:var(--tinta)}.narota{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;background:#e3f6f4;border-radius:14px;padding:10px 14px}
 .chips .chip.gosto1{background:#14b8b0!important;color:#1d0f2b!important}.chips .chip.gosto2{background:var(--tinta)!important;color:#fff!important}
+.vez{display:grid;gap:8px}
