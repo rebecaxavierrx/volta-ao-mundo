@@ -11,3 +11,5 @@ Aplicativo para duas pessoas lerem um livro de cada país: mapa, sorteio, estant
 Notas, recados e e-mails nunca entram neste repositório.
 
 Contornos dos estados: @svg-maps/brazil, de Victor Cazanave (CC BY 4.0).
+
+Leitura do texto das capas (pasta leitor): Tesseract.js e dados de português do Tesseract (licença Apache 2.0).

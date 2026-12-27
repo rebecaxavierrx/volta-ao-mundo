@@ -132,3 +132,6 @@ summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:
 #aviso button{margin-left:10px;min-height:44px;padding:6px 14px;background:#ffcb2e;color:var(--tinta)}.capaescolhida{display:flex;gap:12px;align-items:center}.capaescolhida img{height:150px;border-radius:8px}.caixacapa [hidden]{display:none!important}.caixacapa .capinhas:empty{display:none}
 .faltando{padding:10px 0;border-top:2px solid #f1e4f0}.faltando b,.faltando small{display:block}.faltando .chips{margin-top:8px}
 .leitor{width:100%;aspect-ratio:4/3;object-fit:cover;background:var(--tinta);border-radius:14px}
+.lendocapa{display:flex;gap:12px;align-items:center;margin-bottom:10px}.lendocapa img{height:96px;border-radius:8px}
+.outroestilo{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:8px}.outroestilo input{margin:0;min-width:0}
+@media(max-height:560px){.escreve .chips{flex-wrap:nowrap;overflow-x:auto}.escreve .chips button{flex:none}}
