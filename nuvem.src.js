@@ -10,6 +10,7 @@ window.nuvem={
  async quem(){const d=await getDoc(doc(db,'membros',auth.currentUser.uid));return d.exists()?d.data().quem:null},
  souEu:q=>setDoc(doc(db,'membros',auth.currentUser.uid),{quem:q}),
  ouvir:(c,fn,erro)=>onSnapshot(collection(db,c),s=>{const o={};s.forEach(d=>o[d.id]=d.data());fn(o)},erro),
+ ler:async(c,id)=>{const d=await getDoc(doc(db,c,id));return d.exists()?d.data():null},
  gravar:(c,id,v)=>setDoc(doc(db,c,id),v),
  apagar:(c,id)=>deleteDoc(doc(db,c,id))
 };
