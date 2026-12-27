@@ -1,5 +1,5 @@
 // Onde os registros ficam guardados. Nuvem (Firebase) quando há configuração; memória do aparelho na demonstração.
-const COLECOES=['marcas','avaliacoes','lendo','comentarios','indicacoes','paises','capas','sugestoes','progresso','perfis','mec','favoritos','desejos','listas','itens'];
+const COLECOES=['marcas','avaliacoes','lendo','comentarios','indicacoes','paises','capas','sugestoes','progresso','perfis','mec','favoritos','desejos','listas','itens','postais','reacoes'];
 const T={};for(const c of COLECOES)T[c]={};
 const loja={
  async iniciar(aoMudar){
