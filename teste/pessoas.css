@@ -19,3 +19,4 @@
 :root{--faixa:calc(30px + env(safe-area-inset-top))}#faixa{position:fixed;inset:0 0 auto;height:var(--faixa);padding-top:env(safe-area-inset-top);z-index:21;display:grid;place-items:center;background:#b3123f;color:#fff;font-weight:700;font-size:16px}
 .tela{top:var(--faixa)}#entrada{top:var(--faixa)}#aviso{top:calc(var(--faixa) + 10px)}#folha.cheia{height:calc(100dvh - var(--faixa));max-height:calc(100dvh - var(--faixa))}
 .tipoconvite{display:grid;gap:6px}.tipoconvite p{margin:0 0 8px}
+.tiposconvite{display:grid;gap:8px;background:#f3e4f0;border-radius:18px;padding:16px}.tiposconvite h3{margin:0 0 4px}.tiposconvite button:disabled{opacity:.5}

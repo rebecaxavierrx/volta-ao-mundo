@@ -53,6 +53,7 @@
           && request.resource.data.pessoas[0] != request.resource.data.pessoas[1]
           && id == idLaco(request.resource.data.pessoas[0], request.resource.data.pessoas[1])
           && get(raiz('convites/' + request.resource.data.convite)).data.de in request.resource.data.pessoas
+          && !(get(raiz('convites/' + request.resource.data.convite)).data.vaga in ['a1', 'a2', 'a3'])
           && aceitaAgora(request.resource.data.convite);
         allow delete: if entrou() && eu() in resource.data.pessoas;
         match /{c}/{doc} {
@@ -114,28 +115,32 @@
         allow write: if daDupla();
       }
 
-      // Três convites por pessoa: cada um ocupa uma vaga numerada, que só volta se ele não foi aceito.
+      // Cada convite ocupa uma vaga: 1 a 3 para ler junto, a1 a a3 só para usar o app, j1 a j3 para quem já usa o app.
+      // A vaga volta se ninguém aceitou ou se quem aceitou já usava o app.
+      function volta(x) { return x.por == null || x.get('ja', false) == true; }
       match /convites/{c} {
         allow get: if entrou();
         allow list: if entrou() && resource.data.de == eu();
         allow create: if membro() && request.resource.data.keys().hasOnly(['de', 'nome', 'vaga', 'ate', 'por', 'em'])
           && request.resource.data.de == eu() && request.resource.data.por == null && nomeBom(request.resource.data)
-          && request.resource.data.vaga in ['1', '2', '3'] && c.size() >= 16
+          && request.resource.data.vaga in ['1', '2', '3', 'a1', 'a2', 'a3', 'j1', 'j2', 'j3'] && c.size() >= 16
           && request.resource.data.ate is timestamp && request.resource.data.ate <= request.time + duration.value(8, 'd')
           && !exists(raiz('vagas/' + eu() + '_' + request.resource.data.vaga))
           && getAfter(raiz('vagas/' + eu() + '_' + request.resource.data.vaga)).data.codigo == c;
         allow update: if entrou() && resource.data.por == null && resource.data.de != eu()
-          && request.resource.data.por == eu() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['por'])
-          && resource.data.ate > request.time && existsAfter(raiz('lacos/' + idLaco(eu(), resource.data.de)));
-        allow delete: if entrou() && resource.data.de == eu() && resource.data.por == null;
+          && request.resource.data.por == eu() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['por', 'ja'])
+          && resource.data.ate > request.time && request.resource.data.get('ja', false) == membro()
+          && (resource.data.vaga in ['a1', 'a2', 'a3'] ? !membro()
+            : (existsAfter(raiz('lacos/' + idLaco(eu(), resource.data.de))) && (membro() || !(resource.data.vaga in ['j1', 'j2', 'j3']))));
+        allow delete: if entrou() && resource.data.de == eu() && volta(resource.data);
       }
       match /vagas/{v} {
-        allow get: if entrou() && v in [eu() + '_1', eu() + '_2', eu() + '_3'];
-        allow create: if membro() && v in [eu() + '_1', eu() + '_2', eu() + '_3']
+        allow get: if entrou() && v.split('_')[0] == eu();
+        allow create: if membro() && v.split('_')[0] == eu()
           && request.resource.data.keys().hasOnly(['codigo'])
           && getAfter(raiz('convites/' + request.resource.data.codigo)).data.de == eu()
           && eu() + '_' + getAfter(raiz('convites/' + request.resource.data.codigo)).data.vaga == v;
-        allow delete: if entrou() && v in [eu() + '_1', eu() + '_2', eu() + '_3'] && !existsAfter(raiz('convites/' + resource.data.codigo));
+        allow delete: if entrou() && v.split('_')[0] == eu() && !existsAfter(raiz('convites/' + resource.data.codigo));
       }
     }
     // ===== Volta ao mundo: contas e convites (fim) =====
