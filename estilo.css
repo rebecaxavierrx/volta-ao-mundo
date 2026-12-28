@@ -151,3 +151,4 @@ summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:
 .lutador .mini.toda{display:block;overflow:visible}
 .postar{display:block;height:min(44dvh,560px);aspect-ratio:9/16;margin:0 auto;border-radius:16px;background:#e9dfe9;box-shadow:0 4px 14px rgba(43,15,51,.25);transition:opacity .15s}.postar.espera{opacity:.45}.opcoespostar{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center}.cores{display:flex;gap:4px}.cor{width:48px;min-width:0;height:48px;min-height:0;padding:0;border-radius:50%;border:5px solid var(--papel);box-shadow:0 0 0 2px #cdbfd0}.cor[aria-pressed=true]{box-shadow:0 0 0 4px var(--tinta)}
 .faltacapa{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;text-align:center}.faltacapa:empty{display:none}.faltacapa p{margin:0;width:100%}
+.ritmo{background:#e3f6f4;border-radius:14px;padding:14px;display:grid;gap:6px}.ritmo p{margin:0}.ritmo .grande{font:700 26px/1.1 Passion,sans-serif}
