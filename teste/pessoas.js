@@ -19,7 +19,7 @@ function fPessoa(uid){const p=loja.pares.find(x=>x.uid===uid);if(!p)return h('p'
  h('div',{class:'chaves'},PARTES.map(([k,t])=>h('label',{class:'chave'},h('input',{type:'checkbox',checked:l[k]===true,'data-parte':k,onchange:e=>poe({[k]:e.target.checked})}),h('span',{},h('b',{},t))))),
  h('button',{css:{background:'#ffe9a8'},onclick:()=>poe(Object.fromEntries(PARTES.map(([k])=>[k,!todas])))},todas?'Fechar tudo':'Abrir tudo'),
  h('p',{class:'fraco'},'Salva sozinho. Seu apelido e seu avatar sempre aparecem.'),
- duasVezes('Parar de ler com '+p.nome,'Os recados somem para as duas. Parar mesmo?',async()=>{if(Object.values(loja.salas||{}).some(s=>s.pessoas?.includes(uid))){avisa('Vocês estão na mesma Sala de Leitura. Saia dela primeiro.');return}try{await loja.separa(p);volta();avisa('Pronto. Uma não vê mais nada da outra.')}catch(e){avisa('Não salvou. Tente de novo.')}})]}
+ duasVezes('Parar de ler com '+p.nome,'Os recados somem para as duas. Parar mesmo?',async()=>{const sala=Object.values(loja.salas).some(s=>s.pessoas.includes(uid));try{await loja.separa(p);volta();avisa(sala?'Pronto. Na sala, vocês ainda veem a conversa uma da outra.':'Pronto. Uma não vê mais nada da outra.')}catch(e){avisa('Não salvou. Tente de novo.')}})]}
 /* ---------- convites ---------- */
 const enderecoConvite=c=>location.origin+location.pathname+'?convite='+c;
 const CHAMA={ler:'Quer ler comigo? Este convite é só seu e vale por 7 dias:',app:'Conhece este app para dar a volta ao mundo lendo? Este convite é só seu e vale por 7 dias:',ja:'Quer ler comigo? Abra no celular em que você usa o app. Vale por 7 dias:'},

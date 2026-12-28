@@ -17,7 +17,7 @@
         return l.get(parte, false) == true || (l.get('junto', '') != ''
           && l.junto == get(raiz('lacos/' + idLaco(eu(), dona) + '/lendo/juntas')).data.id);
       }
-      // Na mesma Sala de Leitura, cada uma abre os próprios registros para as outras.
+      // Na mesma Sala de Leitura, cada uma abre os próprios registros para as companheiras. Quem só se conhece pela sala não vê.
       function abriuSala(dona) {
         let s = get(raiz('salas/' + get(raiz('pessoas/' + dona + '/libera/' + eu())).data.sala)).data.pessoas;
         return eu() in s && dona in s;
@@ -41,7 +41,7 @@
         }
         match /{c}/{id} {
           allow read: if entrou() && c != 'libera' && (eu() == dona
-            || (parteDe(c) != '' && (c != 'impressoes' || resource.data.so == false) && ((lemJuntas(dona) && abriu(dona, parteDe(c))) || abriuSala(dona))));
+            || (parteDe(c) != '' && (c != 'impressoes' || resource.data.so == false) && lemJuntas(dona) && (abriu(dona, parteDe(c)) || abriuSala(dona))));
           allow write: if membro() && eu() == dona && (parteDe(c) != '' || c == 'privado');
         }
       }
