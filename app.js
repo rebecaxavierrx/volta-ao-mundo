@@ -46,22 +46,27 @@ const estilosBase=b=>[...new Set([...DOLIVRO[b.id]||[],...NOC.filter(([x])=>x.te
 const usado=id=>QUEM.some(q=>['marcas','desejos','favoritos','rotas'].some(c=>T[c][id+'--'+q]?.on)||T.avaliacoes[id+'--'+q]?.n||T.progresso[id+'--'+q])||T.duplas[id]?.on||Object.values(T.lendo).some(x=>x.id===id)||Object.entries(T.itens).some(([k,x])=>x.on&&k.endsWith('--'+id))||['comentarios','trechos','impressoes','postais','indicacoes'].some(c=>Object.values(T[c]).some(x=>x.livro===id));
 /* ---------- livros repetidos ---------- */
 // Um livro que elas incluíram pode entrar depois em livros.js. Aqui os dois viram um só na tela, com os registros dos dois; no banco nada é apagado.
-const GEMEOS=new Map(),VIDANAESTANTE=new Set(),ORIGEM=new Map();let indiceTit=null;
+const GEMEOS=new Map(),VIDANAESTANTE=new Set(),ORIGEM=new Map();let indiceTit=null;const achouGrafia=new Map();
 const tituloDe=t=>semArtigo(cru(String(t).replace(/\([^)]*edi[çc][ãa]o[^)]*\)/gi,''))),titulos=t=>{const i=tituloDe(t),c=tituloDe(String(t).split(':')[0]);return c&&c!==i?[i,c]:[i]};
 const mesmaAutoria=(a,b)=>{const x=cru(a).split(' ').filter(w=>w.length>2),y=cru(b).split(' ').filter(w=>w.length>2);return x.length>0&&y.length>0&&(x.at(-1)===y.at(-1)||x.filter(w=>y.includes(w)).length>1)};
 // Subtítulo só é ignorado quando um dos dois não tem subtítulo: assim volumes de uma série não se misturam.
 const ehRepetido=(x,y)=>{const a=titulos(x.t),b=titulos(y.t);return a[0]!==''&&(a[0]===b[0]||a.length+b.length===3&&a.at(-1)===b.at(-1))&&mesmaAutoria(x.a,y.a)};
-function juntaRepetidos(){if(indiceTit?.total!==LIVROS.length){indiceTit=new Map();indiceTit.total=LIVROS.length;for(const b of LIVROS)if(!RETIRADOS.has(b.id))for(const t of titulos(b.t))indiceTit.set(t,[...indiceTit.get(t)||[],b])}
- const igual=x=>titulos(x.t).flatMap(t=>indiceTit.get(t)||[]).find(b=>ehRepetido(x,b));GEMEOS.clear();const vistos=[];
- for(const[id,y]of Object.entries(T.sugestoes).sort((x,y)=>(x[1].em||0)-(y[1].em||0))){const k=T.correcoes['sug-'+id],x={t:k?.t||y.t,a:k?.a||y.a},g=igual(x)||vistos.find(y=>ehRepetido(x,y));if(g)GEMEOS.set('sug-'+id,g.id);else vistos.push({id:'sug-'+id,t:x.t,a:x.a})}
+// Mesmo livro com erro de digitação ou outra grafia do nome. Número diferente (volume 1 e 2) nunca junta.
+const quase=(a,b,n)=>Math.abs(a.length-b.length)<=n&&distancia(a,b,n)<=n,volumes=t=>(t.match(/\b(\d+|[ivx]+|um|dois|tres|quatro|cinco)\b/g)||[]).join();
+const grafia=(x,y)=>{const a=tituloDe(x.t),b=tituloDe(y.t),u=cru(x.a).split(' ').at(-1),v=cru(y.a).split(' ').at(-1);if(volumes(a)!==volumes(b))return false;if(a===b)return Math.min(u.length,v.length)>4&&quase(u,v,2)&&cru(x.a)[0]===cru(y.a)[0];return Math.min(a.length,b.length)>7&&quase(a,b,Math.min(a.length,b.length)>14?2:1)&&mesmaAutoria(x.a,y.a)};
+const iguais=(x,l)=>l.find(y=>ehRepetido(x,y))||l.find(y=>grafia(x,y));
+function juntaRepetidos(){if(indiceTit?.total!==LIVROS.length){achouGrafia.clear();indiceTit=new Map();indiceTit.total=LIVROS.length;for(const b of LIVROS)if(!RETIRADOS.has(b.id))for(const t of titulos(b.t))indiceTit.set(t,[...indiceTit.get(t)||[],b])}
+ const chave=x=>cru(x.t)+'|'+cru(x.a),grafias=x=>{const k=chave(x);if(!achouGrafia.has(k))achouGrafia.set(k,LIVROS.find(b=>!RETIRADOS.has(b.id)&&grafia(x,b)));return achouGrafia.get(k)};
+ const igual=x=>titulos(x.t).flatMap(t=>indiceTit.get(t)||[]).find(b=>ehRepetido(x,b))||grafias(x);GEMEOS.clear();const vistos=[];
+ for(const[id,y]of Object.entries(T.sugestoes).sort((x,y)=>(x[1].em||0)-(y[1].em||0))){const k=T.correcoes['sug-'+id],x={t:k?.t||y.t,a:k?.a||y.a},g=igual(x)||iguais(x,vistos);if(g)GEMEOS.set('sug-'+id,g.id);else vistos.push({id:'sug-'+id,t:x.t,a:x.a})}
  if(GEMEOS.size)for(const c of COLECOES){if(['sugestoes','correcoes','sinopses','perfis','paises','vida'].includes(c))continue;let mudou=false;const n={};
   const poe=(k,v)=>{if(!n[k]||(v.em||0)>(n[k].em||0))n[k]=v},troca=[];
   for(const[k,v]of Object.entries(T[c])){const k2=k.split('--').map(p=>GEMEOS.get(p)||p).join('--'),d=v&&GEMEOS.get(c==='lendo'?v.id:v.livro);const v2=d?{...v,[c==='lendo'?'id':'livro']:d}:v;if(k2===k){n[k]=v2;mudou||=v2!==v}else{mudou=true;if(c!=='capas'||!TEMCAPA.has(k2))troca.push([k,k2,v2])}}
   for(const[k,k2,v]of troca){poe(k2,v);ORIGEM.set(c+'/'+k2,[...new Set([...ORIGEM.get(c+'/'+k2)||[],k])])}
   if(mudou)T[c]=n}
- VIDANAESTANTE.clear();for(const[id,x]of Object.entries(T.vida)){const g=igual(x)||vistos.find(y=>ehRepetido(x,y));if(!g)continue;VIDANAESTANTE.add(id);const k=g.id+'--'+x.de;if(!T.marcas[k])T.marcas[k]={on:true,d:'',vida:true,quem:x.de,em:0}}}
+ VIDANAESTANTE.clear();for(const[id,x]of Object.entries(T.vida)){const g=igual(x)||iguais(x,vistos);if(!g)continue;VIDANAESTANTE.add(id);const k=g.id+'--'+x.de;if(!T.marcas[k])T.marcas[k]={on:true,d:'',vida:true,quem:x.de,em:0}}}
 // Procura antes de incluir: igual = mesmo título e autoria; parecido = mesmo título, autoria diferente.
-const jaExiste=(t,a)=>B.find(b=>ehRepetido({t,a},b)),mesmoTitulo=t=>B.filter(b=>tituloDe(b.t)!==''&&tituloDe(b.t)===tituloDe(t));
+const jaExiste=(t,a)=>iguais({t,a},B),mesmoTitulo=t=>B.filter(b=>tituloDe(b.t)!==''&&tituloDe(b.t)===tituloDe(t));
 function montaLivros(){juntaRepetidos();B=[...LIVROS.filter(b=>!RETIRADOS.has(b.id)||usado(b.id)),...Object.entries(T.sugestoes).filter(([id])=>!GEMEOS.has('sug-'+id)).map(([id,x])=>{const p=PAISES.includes(x.p)?x.p:'Outros';return{id:'sug-'+id,doc:id,p,t:String(x.t||''),a:String(x.a||''),e:String(x.e||''),uf:x.uf||'',pend:x.pend===true,c:x.g||'Romance',s:x.sin||'',pq:x.s||'',m:x.m||'',n:'',ok:0,sug:x.por,...COMPLETA['sug-'+id]&&{pend:false,...COMPLETA['sug-'+id]}}})];ORIGINAL.clear();for(const b of B)b.k=estilosBase(b);for(const[k,b]of B.entries()){const c=T.correcoes[b.id];if(!c)continue;ORIGINAL.set(b.id,b);const x={...b};for(const f of CORRIGE)if(typeof c[f]==='string')x[f]=c[f];if(!PAISES.includes(x.p))x.p='Outros';if(x.p!=='Brasil')x.uf='';B[k]=x}for(const b of B)if(b.pend&&!falta(b).length)b.pend=false}
 
 /* ---------- gravação ---------- */
