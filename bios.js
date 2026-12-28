@@ -612,3 +612,19 @@ const BIOSDE={
 "antologia-do-humor-russo-1832-2014": "Antologia com vários autores russos. Os textos vão de 1832 a 2014 e mostram como o humor atravessou a censura, a burocracia e as mudanças de regime.",
 "elas-escrevem": "Antologia que reúne várias escritoras tchecas num só livro."
 };
+Object.assign(BIOS,{
+'Seo Eun-chae':'Nasceu em 1988, numa cidade litorânea da Coreia do Sul, onde ainda mora. Teve vários empregos e publicava suas histórias por conta própria na internet. Um amor de despedida é seu romance de estreia.',
+'Zhao Qianqian':'Escritora chinesa. Um amor lindo demais, seu primeiro livro lançado na América Latina, inspirou séries na China e na Coreia do Sul. Ela diz acreditar no destino, no amor e na beleza do mundo.',
+'Sue Lynn Tan':'Nasceu na Malásia, estudou em Londres e na França e vive em Hong Kong. Escreve fantasias inspiradas em lendas chinesas. A filha da Deusa da Lua abre uma série de dois romances.',
+'Hwang Bo-reum':'Escritora sul-coreana. Bem-vindos à livraria Hyunam-dong é seu primeiro romance e vendeu 250 mil exemplares na Coreia do Sul em um ano.',
+'Yun Jungeun':'Escritora e ensaísta sul-coreana. A incrível lavanderia dos corações é seu primeiro romance publicado no Brasil e faz parte da chamada “ficção de cura”.',
+'Jenny Han':'Escritora dos Estados Unidos, nasceu em 1980, na Virgínia, numa família coreana. Escreveu também O verão que mudou minha vida. Seus romances jovens viraram filmes e série.',
+'F. C. Yee':'Escritor dos Estados Unidos, criado em Nova Jersey. Estreou com A épica conquista de Genie Lo, inspirada em lendas chinesas. Escreveu os romances sobre Kyoshi e Yangchen, do mundo de Avatar.',
+'Benjamin Alire Sáenz':'Nasceu no Novo México, em 1954, numa família de origem mexicana. Foi padre por alguns anos, é poeta e romancista e vive em El Paso, na fronteira. Assumiu-se gay já maduro, e isso aparece nos seus livros.',
+'Vitor Martins':'Escritor, ilustrador e tradutor nascido em Nova Friburgo, no Rio de Janeiro. Quinze dias foi seu livro de estreia, em 2017. Também escreveu Um milhão de finais felizes.',
+'Clara Alves':'Escritora do Rio de Janeiro. Escreve romances jovens com meninas que amam meninas, como Conectadas e Romance real.',
+'Pedro Rhuas':'Escritor, cantor e jornalista, nasceu em Mossoró, em 1996, e cresceu entre o Rio Grande do Norte e o Ceará. Este foi seu romance de estreia. Também escreveu O mar me levou a você.',
+'Aiden Thomas':'Escritor trans e latino, nasceu em Oakland, nos Estados Unidos. Os garotos do cemitério foi seu primeiro romance publicado.',
+'Adam Silvera':'Escritor dos Estados Unidos, nasceu em 1990, no Bronx, em Nova York, e tem família de origem porto-riquenha. Foi livreiro. Seus romances jovens falam de amor entre rapazes, luto e saúde mental.',
+'TJ Klune':'Escritor dos Estados Unidos, nasceu em 1982. Escreve fantasias e romances com personagens LGBT e famílias escolhidas. A casa no mar cerúleo é seu livro mais conhecido.',
+});
