@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><base href="../"><meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
+<title>Teste: Volta ao mundo em livros</title>
+<meta name="claude:search" content="Aplicativo de leitura para duas pessoas darem a volta ao mundo lendo um livro de cada país. Tem mapa colorido que se arrasta, sorteio do próximo destino, estantes por país, passaporte com carimbos, trilha de leitura em dupla, notas e recados.">
+<meta name="theme-color" content="#14b8b0"><meta name="robots" content="noindex">
+<link rel="icon" href="icones/192.png"><link rel="apple-touch-icon" href="icones/192.png">
+<link rel="stylesheet" href="estilo.css"><link rel="stylesheet" href="teste/pessoas.css"></head>
+<body>
+<div id="entrada"></div>
+<main id="app" hidden>
+<section id="v-mapa" class="tela">
+ <svg id="mundo" role="application" aria-label="Mapa-múndi. Arraste para passear e afaste dois dedos para ampliar. Para escolher pelo nome, use o botão Lista."></svg>
+ <header id="placar"></header>
+ <div id="regioes" class="rolo" role="group" aria-label="Ir para uma região"></div>
+ <div id="girar-area"><div class="duo"><button id="jasei">Já sei o que quero ler</button><button id="visitados" class="visitados"></button></div><button id="lista" class="redondo">Lista</button><button id="girar">Girar o mundo</button><button id="brasil" class="redondo">Brasil</button></div>
+</section>
+<section id="v-brasil" class="tela" hidden>
+ <svg id="br" role="application" aria-label="Mapa do Brasil. Arraste para passear e afaste dois dedos para ampliar. Para escolher pelo nome, use o botão Lista."></svg>
+ <header id="br-placar"></header>
+ <div id="br-regioes" class="rolo" role="group" aria-label="Ir para uma região do Brasil"></div>
+ <div id="br-area"><div class="duo"><button id="br-jasei">Já sei o que quero ler</button><button id="br-visitados" class="visitados"></button></div><button id="br-lista" class="redondo">Lista</button><button id="br-sortear">Sortear estado</button><button id="br-mundo" class="redondo">Mundo</button></div>
+</section>
+<section id="v-estantes" class="tela rola" hidden></section>
+<section id="v-lendo" class="tela rola" hidden></section>
+<section id="v-passaporte" class="tela rola" hidden></section>
+<section id="v-nos" class="tela rola" hidden></section>
+<nav aria-label="Menu"></nav>
+</main>
+<dialog id="folha" aria-label="Detalhes"><div id="folha-topo"><button id="voltar">Voltar</button><div id="acao"></div><button id="fechar">Fechar</button></div><div id="folha-corpo"></div></dialog>
+<div id="aviso" role="status"></div>
+<script src="teste/config.js"></script><script src="mapas.js"></script><script src="livros.js"></script><script src="bios.js"></script><script src="lidos.js"></script><script src="capas.js"></script><script src="arte.js"></script><script src="teste/dados.js"></script><script src="teste/pessoas.js"></script><script src="teste/app.js"></script>
+</body></html>

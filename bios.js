@@ -595,5 +595,20 @@ const BIOS={
 "Stanisław Lem":"Polonês nascido em Lviv (1921–2006), usou a ficção científica para pensar os limites do conhecimento humano. Solaris virou filme mais de uma vez.",
 "Imre Kertész":"Húngaro (1929–2016), sobreviveu a Auschwitz e Buchenwald na adolescência, tema de Sem destino. Ganhou o Nobel de 2002.",
 "Arthur Schnitzler":"Austríaco (1862–1931), foi médico, dramaturgo e contista. Explorou desejo e sonho e foi admirado por Freud. Breve romance de sonho inspirou o filme De olhos bem fechados.",
-"Rainer Maria Rilke":"Nascido em Praga (1875–1926), escreveu em alemão. É um dos maiores poetas modernos, autor das Elegias de Duíno e das Cartas a um jovem poeta."
+"Rainer Maria Rilke":"Nascido em Praga (1875–1926), escreveu em alemão. É um dos maiores poetas modernos, autor das Elegias de Duíno e das Cartas a um jovem poeta.",
+"Dora Freind":"Carioca, nascida em 1998, é escritora, atriz e dramaturga. Formou-se em Artes Cênicas pela Unirio. As vacas não me olham mais na cara é seu romance de estreia.",
+"Luana Chnaiderman":"Nasceu em São Paulo, em 1975. É professora de português e dá oficinas literárias. Escreveu Minhocas, Fuga e Os animais domésticos e outras receitas, semifinalista do Jabuti. Etiqueta é seu primeiro romance.",
+"Leonilia Ribeiro":"Nasceu no Rio de Janeiro, em 1983, e vive em São Paulo. Chegou ao romance depois de um curso de escrita no Instituto Vera Cruz. Homo restus, uma sátira, é seu livro de estreia.",
+"Sofía Santim":"Poeta panamenha, nascida em 1982. É citada entre os nomes de destaque da poesia recente do seu país.",
+"Maria Helena Amoras":"Professora, poeta e romancista do Amapá, publicou os primeiros textos em 1988. Estreou em livro aos 69 anos, com Macapá, um rastro de pirilampos, e lançou poesia aos 87. Morreu em 2024, aos 94.",
+"Sergia Alves":"Nasceu em Pedro II, no Piauí, e vive em Teresina desde os 15 anos. Também assina Sergia A. Escreve poesia, contos e ensaios. Vale do Sossego venceu um concurso literário em 2024, na categoria romance.",
+"Jeanne Araújo":"Nasceu em Acari, no Seridó potiguar, em 1968, e vive em Ceará-Mirim. É poeta e professora. Escreveu Corpo vadio, Monte de Vênus e Cicuta e Cilício, além da novela Cercas de pedras.",
+"Frederico Feitoza":"Escritor e jornalista, cresceu em Juazeiro do Norte, no Ceará, e mora em Berlim. Nós não vamos à igreja, sobre fanatismo religioso no interior do Nordeste, é seu romance de estreia."
+};
+// Antologias: o texto é do livro, porque não há uma autoria só.
+const BIOSDE={
+"poesia-armenia-moderna-e-contemporanea": "Antologia com vários poetas armênios, publicada pela USP. Reúne vozes modernas e contemporâneas de um povo marcado pelo genocídio de 1915 e pela diáspora.",
+"nova-antologia-do-conto-russo-1792-1998": "Antologia com vários autores russos. Os contos vão de 1792 a 1998 e atravessam o tempo dos czares, a era soviética e o que veio depois.",
+"antologia-do-humor-russo-1832-2014": "Antologia com vários autores russos. Os textos vão de 1832 a 2014 e mostram como o humor atravessou a censura, a burocracia e as mudanças de regime.",
+"elas-escrevem": "Antologia que reúne várias escritoras tchecas num só livro."
 };

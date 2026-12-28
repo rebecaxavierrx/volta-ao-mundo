@@ -1,0 +1,89 @@
+    // ===== Volta ao mundo: contas e convites (início) =====
+    match /mundo/{amb} {
+      function eu() { return request.auth.uid; }
+      function entrou() { return request.auth != null && request.auth.token.email_verified; }
+      function raiz(p) { return path('/databases/' + database + '/documents/mundo/' + amb + '/' + p); }
+      function membro() { return entrou() && exists(raiz('pessoas/' + eu())); }
+      function idLaco(a, b) { return a < b ? a + '_' + b : b + '_' + a; }
+      function lemJuntas(outra) { return exists(raiz('lacos/' + idLaco(eu(), outra))); }
+      function nomeBom(d) { return d.nome is string && d.nome.size() > 0 && d.nome.size() <= 16; }
+      // Convite aceito agora, nesta mesma gravação, por quem está pedindo.
+      function aceitaAgora(c) {
+        return get(raiz('convites/' + c)).data.por == null && getAfter(raiz('convites/' + c)).data.por == eu();
+      }
+      // Quem escolhe o que cada companheira vê é a dona. Lendo juntas o mesmo livro, abre tudo.
+      function abriu(dona, parte) {
+        let l = get(raiz('pessoas/' + dona + '/libera/' + eu())).data;
+        return l.get(parte, false) == true || (l.get('junto', '') != ''
+          && l.junto == get(raiz('lacos/' + idLaco(eu(), dona) + '/lendo/juntas')).data.id);
+      }
+      function parteDe(c) {
+        return {'marcas':'leituras','paises':'leituras','vida':'leituras','rotas':'leituras','progresso':'leituras','lendo':'leituras','suportes':'leituras',
+          'avaliacoes':'notas','impressoes':'diario','trechos':'trechos','fotos':'trechos','desejos':'listas','favoritos':'listas','listas':'listas','itens':'listas',
+          'perfis':'perfil','sugestoes':'estante','capas':'estante','sinopses':'estante','correcoes':'estante','mec':'estante','indicacoes':'estante'}.get(c, '');
+      }
+
+      match /pessoas/{dona} {
+        allow get: if entrou() && (eu() == dona || lemJuntas(dona));
+        allow create: if entrou() && eu() == dona && nomeBom(request.resource.data)
+          && request.resource.data.keys().hasOnly(['nome', 'av', 'em', 'convite'])
+          && (daDupla() || aceitaAgora(request.resource.data.convite));
+        allow update: if entrou() && eu() == dona && nomeBom(request.resource.data)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['nome', 'av', 'em']);
+        match /libera/{para} {
+          allow read: if entrou() && (eu() == dona || eu() == para);
+          allow write: if membro() && eu() == dona;
+        }
+        match /{c}/{id} {
+          allow read: if entrou() && c != 'libera' && (eu() == dona
+            || (parteDe(c) != '' && (c != 'impressoes' || resource.data.so == false) && lemJuntas(dona) && abriu(dona, parteDe(c))));
+          allow write: if membro() && eu() == dona && parteDe(c) != '';
+        }
+      }
+
+      match /lacos/{id} {
+        allow read: if entrou() && eu() in resource.data.pessoas;
+        allow create: if entrou() && request.resource.data.keys().hasOnly(['pessoas', 'convite', 'em'])
+          && request.resource.data.pessoas.size() == 2 && eu() in request.resource.data.pessoas
+          && request.resource.data.pessoas[0] != request.resource.data.pessoas[1]
+          && id == idLaco(request.resource.data.pessoas[0], request.resource.data.pessoas[1])
+          && get(raiz('convites/' + request.resource.data.convite)).data.de in request.resource.data.pessoas
+          && aceitaAgora(request.resource.data.convite);
+        allow delete: if entrou() && eu() in resource.data.pessoas;
+        match /{c}/{doc} {
+          function daqui() { return entrou() && eu() in get(raiz('lacos/' + id)).data.pessoas; }
+          allow read: if daqui();
+          allow write: if daqui() && c in ['duplas', 'lendo', 'listas', 'itens', 'reacoes'];
+          // Recado e postal: só quem escreveu muda ou apaga; a outra só reage.
+          allow create: if daqui() && c in ['comentarios', 'postais'] && request.resource.data.quem == eu();
+          allow update: if daqui() && c in ['comentarios', 'postais'] && request.resource.data.quem == resource.data.quem
+            && (resource.data.quem == eu() || request.resource.data.diff(resource.data).affectedKeys().hasOnly(['r']));
+          allow delete: if daqui() && c in ['comentarios', 'postais'] && resource.data.quem == eu();
+        }
+      }
+
+      // Três convites por pessoa: cada um ocupa uma vaga numerada, que só volta se ele não foi aceito.
+      match /convites/{c} {
+        allow get: if entrou();
+        allow list: if entrou() && resource.data.de == eu();
+        allow create: if membro() && request.resource.data.keys().hasOnly(['de', 'nome', 'vaga', 'ate', 'por', 'em'])
+          && request.resource.data.de == eu() && request.resource.data.por == null && nomeBom(request.resource.data)
+          && request.resource.data.vaga in ['1', '2', '3'] && c.size() >= 16
+          && request.resource.data.ate is timestamp && request.resource.data.ate <= request.time + duration.value(8, 'd')
+          && !exists(raiz('vagas/' + eu() + '_' + request.resource.data.vaga))
+          && getAfter(raiz('vagas/' + eu() + '_' + request.resource.data.vaga)).data.codigo == c;
+        allow update: if entrou() && resource.data.por == null && resource.data.de != eu()
+          && request.resource.data.por == eu() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['por'])
+          && resource.data.ate > request.time && existsAfter(raiz('lacos/' + idLaco(eu(), resource.data.de)));
+        allow delete: if entrou() && resource.data.de == eu() && resource.data.por == null;
+      }
+      match /vagas/{v} {
+        allow get: if entrou() && v in [eu() + '_1', eu() + '_2', eu() + '_3'];
+        allow create: if membro() && v in [eu() + '_1', eu() + '_2', eu() + '_3']
+          && request.resource.data.keys().hasOnly(['codigo'])
+          && getAfter(raiz('convites/' + request.resource.data.codigo)).data.de == eu()
+          && eu() + '_' + getAfter(raiz('convites/' + request.resource.data.codigo)).data.vaga == v;
+        allow delete: if entrou() && v in [eu() + '_1', eu() + '_2', eu() + '_3'] && !existsAfter(raiz('convites/' + resource.data.codigo));
+      }
+    }
+    // ===== Volta ao mundo: contas e convites (fim) =====
