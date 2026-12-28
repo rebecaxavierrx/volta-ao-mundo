@@ -23,7 +23,14 @@ const novoId=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const sorteia=v=>v[Math.floor(Math.random()*v.length)];
 const calmo=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
 const guarda={ler(k){try{return localStorage.getItem(k)}catch(e){return null}},pôr(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
-let tAviso;function avisa(t,livro){$('aviso').replaceChildren(t,...livro?[h('button',{onclick:()=>{$('aviso').textContent='';abreLivro(livro)}},'Ver o livro')]:[]);const a=$('folha').open?$('folha'):document.body;a.append($('aviso'));clearTimeout(tAviso);tAviso=setTimeout(()=>$('aviso').textContent='',livro?9000:3500)}
+let tAviso,somem=3500;const contaAviso=()=>{clearTimeout(tAviso);tAviso=setTimeout(()=>$('aviso').textContent='',somem)};function avisa(t,livro){$('aviso').style.cssText='';$('aviso').replaceChildren(t,...livro?[h('button',{onclick:()=>{$('aviso').textContent='';abreLivro(livro)}},'Ver o livro')]:[]);const a=$('folha').open?$('folha'):document.body;a.append($('aviso'));somem=livro?9000:3500;contaAviso()}
+// Arrastar o aviso para um dos lados faz ele sair. Se o arraste for curto, ele volta para o lugar.
+{const a=$('aviso');let x0=null,dx=0,t0=0;a.addEventListener('pointerdown',e=>{x0=e.clientX;dx=0;t0=performance.now();clearTimeout(tAviso)});
+ a.addEventListener('pointermove',e=>{if(x0===null)return;dx=e.clientX-x0;if(Math.abs(dx)<8)return;if(!a.hasPointerCapture(e.pointerId))a.setPointerCapture(e.pointerId);a.style.transition='none';a.style.transform='translateX('+dx+'px)';a.style.opacity=String(Math.max(.25,1-Math.abs(dx)/320))});
+ const solta=cancelou=>{if(x0===null)return;x0=null;const rapido=Math.abs(dx)>30&&Math.abs(dx)/(performance.now()-t0)>.5;a.style.transition=calmo()?'none':'transform .18s ease-out,opacity .18s ease-out';if(!cancelou&&(Math.abs(dx)>80||rapido)){a.style.transform='translateX('+(dx<0?-110:110)+'vw)';a.style.opacity='0';somem=calmo()?0:180}else a.style.transform=a.style.opacity='';contaAviso()};
+ // Sem isto, o Chrome acha que a tela ainda desliza e ignora o toque seguinte.
+ a.addEventListener('touchmove',e=>{if(e.cancelable)e.preventDefault()},{passive:false});
+ a.addEventListener('pointerup',()=>solta(false));a.addEventListener('pointercancel',()=>solta(true))}
 
 let eu=null,vista='mapa',B=[];
 /* ---------- consultas ---------- */
