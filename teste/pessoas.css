@@ -20,3 +20,4 @@
 .tela{top:var(--faixa)}#entrada{top:var(--faixa)}#aviso{top:calc(var(--faixa) + 10px)}#folha.cheia{height:calc(100dvh - var(--faixa));max-height:calc(100dvh - var(--faixa))}
 .tipoconvite{display:grid;gap:6px}.tipoconvite p{margin:0 0 8px}
 .tiposconvite{display:grid;gap:8px;background:#f3e4f0;border-radius:18px;padding:16px}.tiposconvite h3{margin:0 0 4px}.tiposconvite button:disabled{opacity:.5}
+.cadastro{display:grid;gap:14px;text-align:left}.campoano{display:grid;gap:10px}.campoano p{margin:0}#entrada .campoano .fraco{color:var(--tinta)}#e-data{letter-spacing:.08em}
