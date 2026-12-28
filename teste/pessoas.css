@@ -14,3 +14,8 @@
 .grande{font-size:21px;font-weight:700;line-height:1.35}.papo{display:grid;gap:12px}
 .fala{background:#fff;color:var(--tinta);border-radius:18px;padding:14px;display:grid;gap:10px}.fala.minha{background:#ffe9a8}.quemfala{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.quemfala .bola{width:34px;height:34px;margin:0}.quemfala small{color:var(--fraco)}.textofala{white-space:pre-wrap;overflow-wrap:anywhere}
 .proposta{margin-bottom:8px}details summary{min-height:44px;display:flex;align-items:center;font-weight:700;cursor:pointer}details ul{margin:0;padding-left:20px;display:grid;gap:6px}
+
+/* Faixa que separa a versão de teste do app de sempre. Sai quando as duas virarem uma só. */
+:root{--faixa:calc(30px + env(safe-area-inset-top))}#faixa{position:fixed;inset:0 0 auto;height:var(--faixa);padding-top:env(safe-area-inset-top);z-index:21;display:grid;place-items:center;background:#b3123f;color:#fff;font-weight:700;font-size:16px}
+.tela{top:var(--faixa)}#entrada{top:var(--faixa)}#aviso{top:calc(var(--faixa) + 10px)}#folha.cheia{height:calc(100dvh - var(--faixa));max-height:calc(100dvh - var(--faixa))}
+.tipoconvite{display:grid;gap:6px}.tipoconvite p{margin:0 0 8px}

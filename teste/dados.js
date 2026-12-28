@@ -6,6 +6,8 @@ const T={};for(const c of COLECOES)T[c]={};
 const PARTES=[['leituras','Livros lidos e andamento'],['notas','Notas e avaliações'],['diario','Diário de leitura'],['trechos','Trechos preferidos'],['listas','Favoritos e listas'],['perfil','Perfil e gostos'],['estante','Livros que incluí']];
 const PARTEDE={marcas:'leituras',paises:'leituras',vida:'leituras',rotas:'leituras',progresso:'leituras',lendo:'leituras',suportes:'leituras',avaliacoes:'notas',impressoes:'diario',trechos:'trechos',fotos:'trechos',desejos:'listas',favoritos:'listas',listas:'listas',itens:'listas',perfis:'perfil',sugestoes:'estante',capas:'estante',sinopses:'estante',correcoes:'estante',mec:'estante',indicacoes:'estante'};
 const COMDONA=new Set(['marcas','avaliacoes','paises','progresso','favoritos','desejos','rotas','suportes']),DODOIS=['duplas','comentarios','postais','reacoes','lendo','listas','itens'];
+// O sorteio dos códigos não usa a letra “o”: um convite comum nunca começa assim.
+const SOAPP='soapp',soApp=c=>String(c||'').startsWith(SOAPP);
 const loja={
  chegou:new Set(),v2:!!FIREBASE,uid:'',eu:null,pares:[],par:null,minha:{},dela:{},pedido:null,
  M:{},O:{},L:{},fios:{},fiosPar:[],gosto:null,gostoChegou:false,banco:{},propostas:{},revisa:false,salas:{},chamados:{},sala:{id:'',passos:{},falas:{}},
@@ -26,7 +28,9 @@ const loja={
   nuvem.ouvir('propostas',o=>{this.propostas=o;this.revisa=true;this.avisar('banco')},()=>{});
   nuvem.ouvir('salas',o=>{this.salas=o;if(this.sala.id&&!o[this.sala.id])this.olhaSala('');this.confereSalas();this.avisar('salas')},()=>{},['pessoas','array-contains',uid]);
   nuvem.ouvir('salas',o=>{this.chamados=o;this.avisar('salas')},()=>{},['chamadas','array-contains',uid])},
- async poePares(o){const antes=this.pares;this.pares=Object.entries(o).sort((a,b)=>a[1].em-b[1].em).map(([laco,x])=>{const uid=x.pessoas.find(p=>p!==this.uid);return antes.find(p=>p.uid===uid)||{uid,laco,nome:guarda.ler('volta-nome-'+uid)||'…',av:''}});
+ // Convite só para usar o app (código com SOAPP): a ligação que o banco exige na entrada é desfeita na hora e nunca aparece.
+ async poePares(o){o={...o};for(const[k,x]of Object.entries(o))if(soApp(x.convite)){delete o[k];nuvem.lote([['tira','lacos/'+k]]).catch(()=>{})}
+  const antes=this.pares;this.pares=Object.entries(o).sort((a,b)=>a[1].em-b[1].em).map(([laco,x])=>{const uid=x.pessoas.find(p=>p!==this.uid);return antes.find(p=>p.uid===uid)||{uid,laco,nome:guarda.ler('volta-nome-'+uid)||'…',av:''}});
   const quero=guarda.ler('volta-par-'+this.uid),p=this.pares.find(p=>p.uid===this.par?.uid)||this.pares.find(p=>p.uid===quero)||this.pares[0]||null;if(p!==this.par)this.escolhe(p);else this.avisar('pares');
   // O nome de cada companheira é o que ela mesma escolheu.
   await Promise.all(this.pares.map(async p=>{try{const x=await nuvem.ler('pessoas/'+p.uid);if(x)this.batiza(p,x)}catch(e){}}));this.avisar('pares')},
@@ -114,10 +118,10 @@ const loja={
  async estanteDe(uid){const r={};await Promise.all(['marcas','avaliacoes','favoritos','trechos','impressoes'].map(async c=>{r[c]=await nuvem.lista('pessoas/'+uid+'/'+c,c==='impressoes'?['so','==',false]:null)}));return r},
  /* ---------- convites ---------- */
  async convites(){const o=await nuvem.lista('convites',['de','==',this.uid]);return['1','2','3'].map(n=>{const e=Object.entries(o).find(([,x])=>x.vaga===n);return e?{n,codigo:e[0],...e[1],ate:e[1].ate.toMillis()}:{n}})},
- async convida(n){const codigo=[...crypto.getRandomValues(new Uint8Array(20))].map(x=>'abcdefghijkmnpqrstuvwxyz23456789'[x%32]).join('');await nuvem.lote([['põe','convites/'+codigo,{de:this.uid,nome:this.eu.nome,vaga:n,ate:new Date(Date.now()+7*864e5),por:null,em:Date.now()}],['põe','vagas/'+this.uid+'_'+n,{codigo}]]);return codigo},
+ async convida(n,so){const codigo=(so?SOAPP:'')+[...crypto.getRandomValues(new Uint8Array(20))].map(x=>'abcdefghijkmnpqrstuvwxyz23456789'[x%32]).join('');await nuvem.lote([['põe','convites/'+codigo,{de:this.uid,nome:this.eu.nome,vaga:n,ate:new Date(Date.now()+7*864e5),por:null,em:Date.now()}],['põe','vagas/'+this.uid+'_'+n,{codigo}]]);return codigo},
  cancela:function(x){return nuvem.lote([['tira','convites/'+x.codigo],['tira','vagas/'+this.uid+'_'+x.n]])},
  // Devolve o convite, ou o motivo de não servir.
  async veConvite(codigo,uid){const c=await nuvem.ler('convites/'+codigo);if(!c)return{ruim:'Este convite não existe mais.'};if(c.de===uid)return{ruim:'Este convite é seu. Mande para outra pessoa.'};if(c.por)return{ruim:c.por===uid?'Você já aceitou este convite.':'Este convite já foi usado.'};if(c.ate.toMillis()<Date.now())return{ruim:'Este convite venceu. Peça outro.'};return{codigo,...c}},
- async aceita(uid,x,nome){const pessoas=[uid,x.de].sort(),em=Date.now(),p=nome?{nome,av:umAvatar(),em,convite:x.codigo}:null;await nuvem.lote([['muda','convites/'+x.codigo,{por:uid}],['põe','lacos/'+pessoas.join('_'),{pessoas,convite:x.codigo,em}],...p?[['põe','pessoas/'+uid,p]]:[]]);guarda.pôr('volta-par-'+uid,x.de);return p},
+ async aceita(uid,x,nome){const pessoas=[uid,x.de].sort(),em=Date.now(),p=nome?{nome,av:umAvatar(),em,convite:x.codigo}:null;await nuvem.lote([['muda','convites/'+x.codigo,{por:uid}],['põe','lacos/'+pessoas.join('_'),{pessoas,convite:x.codigo,em}],...p?[['põe','pessoas/'+uid,p]]:[]]);if(soApp(x.codigo))await nuvem.lote([['tira','lacos/'+pessoas.join('_')]]).catch(()=>{});else guarda.pôr('volta-par-'+uid,x.de);return p},
  async separa(p){await nuvem.lote([['tira','lacos/'+p.laco],['tira','pessoas/'+this.uid+'/libera/'+p.uid]])}
 };
