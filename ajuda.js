@@ -2,22 +2,24 @@
 const PASSOS=()=>[['🎲','Sorteie','Em Mundo, toque em “Girar o mundo”. Sai um país e um livro dele.'],['📖','Comece','Gostou? Toque em “É esse!” ou escolha ler sozinha. O livro vai para a aba Lendo.'],['📍','Marque','Leu um pouco? Toque em “Marcar onde parei”. O app calcula quanto falta.'],['🏁','Termine','Toque em “Acabei” e dê sua nota. O país ganha a sua cor no mapa.'],['📚','Procure','Já sabe o que quer? Use a busca, os filtros e as listas da aba Estantes.'],loja.v2?['💛','Leia com alguém','Na aba Nós, toque em “Convidar alguém”. Dá para ler em dupla ou numa Sala de Leitura.']:['💛','Leiam juntas','Em Novidades, veja o que a outra leu e reaja. O sino avisa quando ela falar com você.']];
 /* Instalar: o jeito muda com o aparelho. Quem já abre pelo ícone não vê nada disto. */
 const instalado=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true,IOS=/iPhone|iPad|iPod/.test(navigator.userAgent),CELULAR=IOS||/Android/i.test(navigator.userAgent);
-const comoInstala=()=>IOS?['Abra esta página no Safari.','Toque em Compartilhar, o quadrado com a seta para cima.','Escolha “Adicionar à Tela de Início”.']:CELULAR?['Abra esta página no Chrome.','Toque nos três pontinhos ⋮, no alto da tela.','Escolha “Adicionar à tela inicial” ou “Instalar app”.']:['Abra esta página no Chrome do celular.','Toque nos três pontinhos ⋮, no alto da tela.','Escolha “Adicionar à tela inicial” ou “Instalar app”.'];
+const NOIPHONE=['Abra esta página no Safari.','Toque em Compartilhar, o quadrado com a seta para cima.','Escolha “Adicionar à Tela de Início”.'],NOANDROID=['Abra esta página no Chrome.','Toque nos três pontinhos ⋮, no alto da tela.','Escolha “Adicionar à tela inicial” ou “Instalar app”.'];
+const comoInstala=()=>IOS?NOIPHONE:CELULAR?NOANDROID:['Abra esta página no Chrome do celular.',...NOANDROID.slice(1)],listaInstala=l=>h('ol',{class:'instala'},l.map(x=>h('li',{},x)));
 async function pedeInstalar(){const x=instalar;if(!x)return;instalar=null;x.prompt();const r=await x.userChoice;if(r?.outcome==='accepted')avisa('Pronto! Procure o ícone na tela do celular.');if(pilha.length)desenhaFolha();if(vista==='nos')nos()}
-const guiaInstala=()=>h('div',{id:'guia-instala'},instalar?h('button',{class:'forte',css:{width:'100%'},onclick:pedeInstalar},'📲 Instalar agora'):h('ol',{class:'instala'},comoInstala().map(x=>h('li',{},x))));
+// Quem já instalou abre este card para ensinar outra pessoa: vê os dois celulares.
+const guiaInstala=()=>h('div',{id:'guia-instala'},instalado()?[h('p',{},'Neste celular já está instalado. Para ajudar alguém:'),h('h3',{},'Android'),listaInstala(NOANDROID),h('h3',{},'iPhone'),listaInstala(NOIPHONE)]:instalar?h('button',{class:'forte',css:{width:'100%'},onclick:pedeInstalar},'📲 Instalar agora'):listaInstala(comoInstala()));
 const PASSOINSTALA=()=>['📲','Instale no seu celular','Não está na loja de aplicativos: instala por aqui, de graça. Depois é só tocar no ícone, como em qualquer app.',0,guiaInstala];
 function abreInstala(){abrePassos([PASSOINSTALA()],'Entendi',null)}
 /* Apresentação para quem chega: o que é, para que serve e o que dá para fazer com outras pessoas. */
 const RESUMO='O app não tem os livros: ele sugere o que ler, registra a sua leitura e aproxima quem lê.';
-const APRESENTA=()=>[['🌍','Dê a volta ao mundo lendo','Este app existe para você ler mais e ler de lugares diferentes. Cada livro terminado pinta um país no seu mapa.'],
- ...instalado()?[]:[PASSOINSTALA()],
+const APRESENTA=sempre=>[['🌍','Dê a volta ao mundo lendo','Este app existe para você ler mais e ler de lugares diferentes. Cada livro terminado pinta um país no seu mapa.'],
+ ...instalado()&&!sempre?[]:[PASSOINSTALA()],
  ['📖','Os livros não ficam aqui','O app dá sugestões, conta a história de cada livro e ajuda a encontrar. Você lê onde quiser: papel, Kindle ou biblioteca.'],
  ['🎲','Brinque de escolher','Gire o mundo e receba um destino. Marque onde parou, escreva no diário, dê nota e ganhe carimbos no passaporte.'],
  ['📚','A estante é de todo mundo','Faltou um livro? Inclua. Depois de aprovado, ele aparece para todas as pessoas do app. Você ajuda a construir a estante.',1],
  ...loja.v2?[['🐎','Leia em dupla','Convide alguém para o mesmo livro. Vocês andam pela estrada de Dom Quixote e Sancho, trocam recados e ganham selos.',1],
  ['⛵','Entre numa Sala de Leitura','Até seis pessoas leem o mesmo livro e navegam pelas ilhas de Odisseu. Tem conversa, perguntas sobre o livro e um selo em cada ilha.',1],
  ['🔒','Seus registros são seus','Você escolhe o que cada companheiro de leitura pode ver. E cada pessoa lê no próprio ritmo.']]:[]];
-function abreApresentacao(){abrePassos(APRESENTA(),'Começar',null)}
+function abreApresentacao(sempre){abrePassos(APRESENTA(sempre),'Começar',null)}
 // Quem acabou de criar a conta vê uma vez, antes das perguntas.
 function perguntaApresenta(){const k='volta-apres-'+loja.uid;if(!loja.v2||!eu||guarda.ler(k)!=='1'||pilha.length||document.querySelector('dialog[open]'))return false;guarda.pôr(k,'');abreApresentacao();const depois=()=>pilha.length?setTimeout(depois,500):perguntaGosto()||perguntaPartes();setTimeout(depois,1200);return true}
 /* Estilos que entraram depois: quem já usa responde uma vez se gosta, evita ou tanto faz. */
@@ -64,6 +66,7 @@ function fPerguntar(){let indo=false;const t=h('textarea',{id:'duvida-txt',rows:
 /* ---------- o que mudou ---------- */
 // Toda versão nova ganha uma linha aqui, a mais nova primeiro: [versão, para todos, só para o app com contas]. Curto e na língua de quem usa.
 const MUDOU=[
+ [63,[['📲','“O que é este app”, na aba Nós, agora sempre mostra como instalar, no Android e no iPhone.']]],
  [62,[['💬','Quadrinhos entraram na volta ao mundo: chegaram 27, de Persépolis a O Eternauta.'],['🎛️','Quadrinhos e Memórias agora são gêneros. Diga se prefere, evita ou tanto faz.'],['🪶','Filtro novo na estante: “Autoria indígena”, com livros do Brasil e de fora.'],['🏅','Treze selos novos no Passaporte. O que você já leu conta.']]],
  [61,[['📚','Chegaram 40 livros: muitas distopias e autoras de escrita diferente. E Dona Flor!'],['🏷️','Bestseller agora marca só os populares. Os consagrados pela crítica saíram dessa lista.'],['📲','Ainda abre pelo navegador? Na aba Nós, toque em “Instalar no celular” e veja como.'],['🏅','O selo “Dupla inseparável” saía para quem lia sem companhia. Agora só conta livro lido em dupla.']],[['💌','Mais convites: 20 para ler junto e 20 só para usar o app. Os que vencem sem resposta voltam sozinhos.']]],
  [60,[['🐎','Leitura em dupla ganhou tabuleiro: a estrada de Dom Quixote e Sancho. Cada parada dá um selo.'],['📚','Chegaram 42 livros: bestsellers e thrillers.'],['🎨','Dois estilos novos, Bestseller e Thriller. O app pergunta se você prefere, evita ou tanto faz.'],['✕','Agora dá para evitar um gênero, como poesia ou teatro. Veja em Editar perfil.'],['📤','Compartilhe só um pedaço do mapa: um continente, o Brasil ou uma região, com os seus lidos dali.'],['👋','Quer explicar o app a alguém? Veja “O que é este app”, na aba Nós.']]],
