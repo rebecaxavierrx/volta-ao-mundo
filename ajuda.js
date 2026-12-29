@@ -55,6 +55,7 @@ const DUVIDAS=()=>{const c=loja.v2;return[
  ['Pessoas','Posso parar de ler com alguém?','Sim. Em Nós, toque no nome da pessoa e em “Parar de ler com”. Os recados somem para as duas; suas leituras continuam suas.']]:[
  ['Vocês duas','O que a outra vê de mim?','Tudo o que você registra: leituras, notas, diário e listas. No diário, o que está mais adiante fica coberto até você tocar.'],
  ['Vocês duas','Posso marcar um livro pela outra?','Não. Cada uma marca só as próprias leituras.']],
+ ['App','De onde vêm as sugestões de “Para você”?','Das suas notas, corações, polegares e do seu perfil. O que você evita não aparece. Os livros novos vêm do Google Livros e só passam com edição brasileira.'],
  ['App','Como atualizo o app?','Em Nós, toque em “Atualizar o app”.'],
  ['App','Funciona sem internet?','Sim, com o que já foi aberto antes. O que você marcar é salvo quando a internet voltar.'],
  ['App','Os avisos aparecem na tela do celular?','Não. Eles ficam no sino 🔔, dentro do app.']]};
@@ -69,6 +70,7 @@ function fPerguntar(){let indo=false;const t=h('textarea',{id:'duvida-txt',rows:
 /* ---------- o que mudou ---------- */
 // Toda versão nova ganha uma linha aqui, a mais nova primeiro: [versão, para todos, só para o app com contas]. Curto e na língua de quem usa.
 const MUDOU=[
+ [76,[['✨','Na aba Estantes, “Para você” sugere livros a partir das suas notas, corações e polegares, e diz o porquê.'],['🔎','Ali também dá para procurar livros novos, de fora da estante, com edição brasileira.']]],
  [75,[['🏳️','A imagem do seu progresso de leitura agora mostra a bandeira do país do livro.']]],
  [74,[['📤','Agora dá para compartilhar até onde você já leu. Na aba Lendo, toque em “Postar”, ao lado do Diário.'],['💌','No postal, a frase da frente cabe inteira, sem ficar atrás da capa.']]],
  [73,[['🧩','A aba Nós foi arrumada. O perfil de cada pessoa agora abre tocando no nome dela, em “Leio com”.'],['📚','Notas e livros a completar ficam juntos em “Quando quiser”. Avisos ligados e cópia de segurança, em “Ajustes”.']]],
