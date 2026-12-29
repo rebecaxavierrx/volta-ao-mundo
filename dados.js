@@ -107,6 +107,8 @@ const loja={
  // A pergunta vai para a fila de revisão; a resposta mora no banco comum, sem dizer quem perguntou.
  poeDuvida(id,txt){return nuvem.lote([['põe','propostas/'+this.uid+'_'+id,{de:this.uid,tipo:'duvida',txt,em:Date.now()}]])},
  respondeDuvida(k,perg,resp){return nuvem.lote([['põe','banco/'+k.split('_').at(-1),{tipo:'duvida',perg,resp,t:'',a:'',em:Date.now()}],['tira','propostas/'+k]])},
+ poeBanco(id,x){return nuvem.lote([['põe','banco/'+id,x]])},
+ tiraBanco(id){return nuvem.lote([['tira','banco/'+id]])},
  tiraProposta(k){return nuvem.lote([['tira','propostas/'+k]])},
  /* ---------- Sala de Leitura ---------- */
  euNaSala(){return{n:this.eu.nome,av:this.eu.av||''}},

@@ -34,13 +34,15 @@ function fPerguntar(){let indo=false;const t=h('textarea',{id:'duvida-txt',rows:
 /* ---------- o que mudou ---------- */
 // Toda versão nova ganha uma linha aqui, a mais nova primeiro: [versão, para todos, só para o app com contas]. Curto e na língua de quem usa.
 const MUDOU=[
+ [59,[['🖼️','As capas que você escolhe na lista agora aparecem na imagem de compartilhar.'],['📚','Livro indicado e aprovado: agora o app confere os dados antes de ele entrar para todo mundo.'],['📓','Anotar e Diário agora são um botão só. Toque em “Diário” para ler o que escreveu e anotar mais.']]],
  [58,[['🔑','Agora cada pessoa tem a própria conta. Seus livros, notas e listas vieram junto.'],['👀','Você escolhe o que cada pessoa vê: aba Nós, toque no nome dela.'],['💌','Convide para ler junto ou só para usar o app, na aba Nós.'],['🏝️','Nova Sala de Leitura, para até 6 pessoas, com trilha e selos. Fica em Lendo.']]],
  [57,[['🎲','O sorteio não repete livro antes de mostrar os outros do mesmo lugar.'],['🎨','Basta você gostar de um estilo do livro para ele ser sorteado. O que você marcar para evitar fica de fora.'],['👤','Depois de sortear, dá para escolher ler sozinha.'],['❓','A aba Nós ganhou “Como usar” e “Dúvidas”.'],['📚','Falta um livro na estante? Inclua pela aba Nós.']],[['💌','Agora são 5 convites de cada tipo, com o dia e a hora do envio.']]]
 ];
 const versaoAqui=()=>parseInt(VERSAO,10)||0;
 function fMudou(l=MUDOU.slice(0,3)){return[h('h1',{},'O que mudou'),l.map(([v,todos,contas],i)=>h('section',{class:'mudou'},l.length>1?h('h3',{},i?'Versão '+v:'Agora'):null,[...todos,...loja.v2?contas||[]:[]].map(([e,t])=>h('p',{},h('span',{'aria-hidden':'true'},e),h('span',{},t))))),h('button',{class:'forte',onclick:()=>volta()},'Entendi')]}
 // Aparece uma vez depois de cada atualização. Quem acabou de chegar não vê: para essa pessoa, tudo é novo.
-function mostraMudou(){const k='volta-mudou-'+(loja.uid||eu),g=guarda.ler(k),visto=Number(g)||0,agora=versaoAqui();if(g&&visto>=agora)return true;
+// Quem veio do app antigo continua da última versão que viu lá.
+function mostraMudou(){const k='volta-mudou-'+(loja.uid||eu),q=guarda.ler('volta-trazido-'+loja.uid),g=guarda.ler(k)||(['eu','prima'].includes(q)?guarda.ler('volta-mudou-'+q)||'57':null),visto=Number(g)||0,agora=versaoAqui();if(g&&visto>=agora)return true;
  if(!eu||loja.chegou.size<COLECOES.length||loja.v2&&(!loja.gostoChegou||!meuGosto().nasc)||pilha.length||document.querySelector('dialog[open]'))return false;
  const usa=g||Object.keys(T.marcas).some(x=>x.endsWith('--'+eu)),l=g?MUDOU.filter(x=>x[0]>visto).slice(0,3):MUDOU.slice(0,1);guarda.pôr(k,String(agora));if(usa&&l.length)abre(()=>fMudou(l));return true}
 function esperaMudou(n=0){setTimeout(()=>{if(!mostraMudou()&&n<30)esperaMudou(n+1)},700)}

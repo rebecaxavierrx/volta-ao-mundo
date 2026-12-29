@@ -25,3 +25,5 @@
 .quemjoga{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.quemjoga .chip{display:flex;gap:8px;align-items:center;text-align:left;justify-content:flex-start;background:#fff;padding:8px 10px;width:100%}.quemjoga .bola{flex:none;width:34px;height:34px;margin:0}.quemjoga b,.quemjoga small{display:block;overflow-wrap:anywhere}.quemjoga small{font-weight:400;font-size:14px}
 .selos{display:flex;gap:6px;justify-content:center;width:100%;padding:6px 0}.selos .selo{width:42px;height:42px;font-size:20px}.meusselos{text-align:center}.meusselos .lapis{margin:0 auto}
 .troia{position:absolute;width:54px;margin:-16px 0 0 -27px;text-align:center;font-size:26px;line-height:1}.troia small{display:block;width:max-content;margin:2px auto 0;font-weight:700;font-size:14px;line-height:1.2;background:#fffaf0;color:var(--tinta);border-radius:8px;padding:0 6px}.barco{position:absolute;left:12%;top:12%;font-size:34px;line-height:1}
+.proposta small{display:block;font-weight:400;font-size:15px;color:var(--fraco)}.proposta p{margin:6px 0}.proposta .alerta{font-weight:700}.proposta .par{margin-top:8px}
+.proposta .nao{background:#f3e4f0}
