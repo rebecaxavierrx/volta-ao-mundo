@@ -1,14 +1,22 @@
 /* ---------- ajuda: como usar e dúvidas ---------- */
 const PASSOS=()=>[['🎲','Sorteie','Em Mundo, toque em “Girar o mundo”. Sai um país e um livro dele.'],['📖','Comece','Gostou? Toque em “É esse!” ou escolha ler sozinha. O livro vai para a aba Lendo.'],['📍','Marque','Leu um pouco? Toque em “Marcar onde parei”. O app calcula quanto falta.'],['🏁','Termine','Toque em “Acabei” e dê sua nota. O país ganha a sua cor no mapa.'],['📚','Procure','Já sabe o que quer? Use a busca, os filtros e as listas da aba Estantes.'],loja.v2?['💛','Leia com alguém','Na aba Nós, toque em “Convidar alguém”. Dá para ler em dupla ou numa Sala de Leitura.']:['💛','Leiam juntas','Em Novidades, veja o que a outra leu e reaja. O sino avisa quando ela falar com você.']];
+/* Instalar: o jeito muda com o aparelho. Quem já abre pelo ícone não vê nada disto. */
+const instalado=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true,IOS=/iPhone|iPad|iPod/.test(navigator.userAgent),CELULAR=IOS||/Android/i.test(navigator.userAgent);
+const comoInstala=()=>IOS?['Abra esta página no Safari.','Toque em Compartilhar, o quadrado com a seta para cima.','Escolha “Adicionar à Tela de Início”.']:CELULAR?['Abra esta página no Chrome.','Toque nos três pontinhos ⋮, no alto da tela.','Escolha “Adicionar à tela inicial” ou “Instalar app”.']:['Abra esta página no Chrome do celular.','Toque nos três pontinhos ⋮, no alto da tela.','Escolha “Adicionar à tela inicial” ou “Instalar app”.'];
+async function pedeInstalar(){const x=instalar;if(!x)return;instalar=null;x.prompt();const r=await x.userChoice;if(r?.outcome==='accepted')avisa('Pronto! Procure o ícone na tela do celular.');if(pilha.length)desenhaFolha();if(vista==='nos')nos()}
+const guiaInstala=()=>h('div',{id:'guia-instala'},instalar?h('button',{class:'forte',css:{width:'100%'},onclick:pedeInstalar},'📲 Instalar agora'):h('ol',{class:'instala'},comoInstala().map(x=>h('li',{},x))));
+const PASSOINSTALA=()=>['📲','Instale no seu celular','Não está na loja de aplicativos: instala por aqui, de graça. Depois é só tocar no ícone, como em qualquer app.',0,guiaInstala];
+function abreInstala(){abrePassos([PASSOINSTALA()],'Entendi',null)}
 /* Apresentação para quem chega: o que é, para que serve e o que dá para fazer com outras pessoas. */
 const RESUMO='O app não tem os livros: ele sugere o que ler, registra a sua leitura e aproxima quem lê.';
 const APRESENTA=()=>[['🌍','Dê a volta ao mundo lendo','Este app existe para você ler mais e ler de lugares diferentes. Cada livro terminado pinta um país no seu mapa.'],
+ ...instalado()?[]:[PASSOINSTALA()],
  ['📖','Os livros não ficam aqui','O app dá sugestões, conta a história de cada livro e ajuda a encontrar. Você lê onde quiser: papel, Kindle ou biblioteca.'],
  ['🎲','Brinque de escolher','Gire o mundo e receba um destino. Marque onde parou, escreva no diário, dê nota e ganhe carimbos no passaporte.'],
  ['📚','A estante é de todo mundo','Faltou um livro? Inclua. Depois de aprovado, ele aparece para todas as pessoas do app. Você ajuda a construir a estante.',1],
  ...loja.v2?[['🐎','Leia em dupla','Convide alguém para o mesmo livro. Vocês andam pela estrada de Dom Quixote e Sancho, trocam recados e ganham selos.',1],
  ['⛵','Entre numa Sala de Leitura','Até seis pessoas leem o mesmo livro e navegam pelas ilhas de Odisseu. Tem conversa, perguntas sobre o livro e um selo em cada ilha.',1],
- ['🔒','Seus registros são seus','Você escolhe o que cada companheira de leitura pode ver. E cada pessoa lê no próprio ritmo.']]:[]];
+ ['🔒','Seus registros são seus','Você escolhe o que cada companheiro de leitura pode ver. E cada pessoa lê no próprio ritmo.']]:[]];
 function abreApresentacao(){abrePassos(APRESENTA(),'Começar',null)}
 // Quem acabou de criar a conta vê uma vez, antes das perguntas.
 function perguntaApresenta(){const k='volta-apres-'+loja.uid;if(!loja.v2||!eu||guarda.ler(k)!=='1'||pilha.length||document.querySelector('dialog[open]'))return false;guarda.pôr(k,'');abreApresentacao();const depois=()=>pilha.length?setTimeout(depois,500):perguntaGosto()||perguntaPartes();setTimeout(depois,1200);return true}
@@ -20,9 +28,10 @@ function fEstilosNovos(l){const p=perfil(eu),v=Object.fromEntries(l.map(([,e])=>
 function esperaEstilos(n=0){const k='volta-mudou-estilos-'+(loja.uid||eu),visto=Math.max(Number(guarda.ler(k))||0,Number(loja.gosto?.ev)||0),l=ESTILOSNOVOS.filter(x=>x[0]>visto);if(!l.length||n>150)return;
  if(loja.v2&&(!loja.gostoChegou||!meuGosto().pac||!meuGosto().nasc)||pilha.length||document.querySelector('dialog[open]')||$('festa')){setTimeout(()=>esperaEstilos(n+1),900);return}abre(()=>fEstilosNovos(l),true)}
 function abreTutorial(){abrePassos(PASSOS(),'Pronto',()=>abre(fDuvidas))}
-function abrePassos(P,final,duvidas){let k=0;const vai1=n=>{k=n;desenhaFolha();$('folha-corpo').scrollTop=0};abre(()=>{const[e,t,d,forte]=P[k],fim=k===P.length-1;return[h('div',{class:'rodadas',role:'img','aria-label':'Passo '+(k+1)+' de '+P.length},P.map((_,i)=>h('i',{class:i<=k?'on':''}))),h('div',{class:'passo'+(forte?' destaque':'')},h('span',{'aria-hidden':'true'},e),h('h1',{},t),h('p',{},d)),h('div',{class:'par'},k?h('button',{onclick:()=>vai1(k-1)},'Anterior'):h('button',{onclick:()=>volta()},'Pular'),h('button',{class:'forte',id:'tutorial-segue',onclick:()=>fim?volta():vai1(k+1)},fim?final:'Continuar')),fim&&duvidas?h('button',{class:'lapis',onclick:duvidas},'Ainda tenho dúvidas'):null]})}
+function abrePassos(P,final,duvidas){let k=0;const vai1=n=>{k=n;desenhaFolha();$('folha-corpo').scrollTop=0};abre(()=>{const[e,t,d,forte,mais]=P[k],fim=k===P.length-1;return[P.length<2?null:h('div',{class:'rodadas',role:'img','aria-label':'Passo '+(k+1)+' de '+P.length},P.map((_,i)=>h('i',{class:i<=k?'on':''}))),h('div',{class:'passo'+(forte?' destaque':'')},h('span',{'aria-hidden':'true'},e),h('h1',{},t),h('p',{},d)),mais?mais():null,h('div',{class:'par'},k?h('button',{onclick:()=>vai1(k-1)},'Anterior'):P.length<2?null:h('button',{onclick:()=>volta()},'Pular'),h('button',{class:'forte',id:'tutorial-segue',onclick:()=>fim?volta():vai1(k+1)},fim?final:'Continuar')),fim&&duvidas?h('button',{class:'lapis',onclick:duvidas},'Ainda tenho dúvidas'):null]})}
 // Assunto, pergunta, resposta. Onde o app muda com as contas, a resposta muda junto.
 const DUVIDAS=()=>{const c=loja.v2;return[
+ ['Instalar','Como instalo o app no celular?',comoInstala().join(' ')+' Não está na loja de aplicativos.'],
  ['Sorteio','Por que alguns livros nunca saem no sorteio?','O livro entra se tiver pelo menos um estilo que você prefere e nada que você evita, seja estilo ou gênero. Para mudar: Nós, “Meu perfil”, “Editar perfil”.'],
  ['Sorteio','Dá para sortear só países novos?','Sim. No mapa, toque em “Com visitados” até aparecer “Sem visitados”.'],
  ['Sorteio','Como sorteio um estado do Brasil?','Em Mundo, toque no botão “Brasil” e depois em “Sortear estado”.'],
@@ -33,7 +42,7 @@ const DUVIDAS=()=>{const c=loja.v2;return[
  ['Livros','O livro que eu quero não está aqui.','Em Nós, toque em “Incluir um livro”. Dá para usar o título, o código de barras ou a foto da capa.'],
  ['Livros','A capa ou a sinopse está errada.','Abra a ficha e toque em “✎ Capa”, “✎ Sinopse” ou “✎ Corrigir”.'],
  ['Livros','Por que um livro está em um país, se a história se passa em outro?','Vale o país com que a autoria se identifica, não o lugar da história.'],
- ...c?[['Pessoas','Como convido alguém?','Em Nós, toque em “Convidar alguém”. São 5 convites para ler junto e 5 só para usar o app. Cada um vale 7 dias.'],
+ ...c?[['Pessoas','Como convido alguém?','Em Nós, toque em “Convidar alguém”. São 20 convites para ler junto e 20 só para usar o app. Cada um vale 7 dias.'],
  ['Pessoas','O que as outras pessoas veem de mim?','Só o que você abrir, além do apelido e do avatar. Em Nós, toque no nome da pessoa e escolha. Quando vocês leem juntas, ela vê tudo até terminarem.'],
  ['Pessoas','O que é a estrada de Dom Quixote?','É o tabuleiro de quem lê em dupla. Ele aparece em Lendo, sem precisar abrir sala. São seis paradas, com um selo em cada uma.'],
  ['Pessoas','O que é a Sala de Leitura?','Até seis pessoas leem o mesmo livro, com conversa que avisa sobre spoiler. Ela fica na aba Lendo.'],
@@ -55,6 +64,7 @@ function fPerguntar(){let indo=false;const t=h('textarea',{id:'duvida-txt',rows:
 /* ---------- o que mudou ---------- */
 // Toda versão nova ganha uma linha aqui, a mais nova primeiro: [versão, para todos, só para o app com contas]. Curto e na língua de quem usa.
 const MUDOU=[
+ [61,[['📚','Chegaram 40 livros: muitas distopias e autoras de escrita diferente. E Dona Flor!'],['🏷️','Bestseller agora marca só os populares. Os consagrados pela crítica saíram dessa lista.'],['📲','Ainda abre pelo navegador? Na aba Nós, toque em “Instalar no celular” e veja como.'],['🏅','O selo “Dupla inseparável” saía para quem lia sem companhia. Agora só conta livro lido em dupla.']],[['💌','Mais convites: 20 para ler junto e 20 só para usar o app. Os que vencem sem resposta voltam sozinhos.']]],
  [60,[['🐎','Leitura em dupla ganhou tabuleiro: a estrada de Dom Quixote e Sancho. Cada parada dá um selo.'],['📚','Chegaram 42 livros: bestsellers e thrillers.'],['🎨','Dois estilos novos, Bestseller e Thriller. O app pergunta se você prefere, evita ou tanto faz.'],['✕','Agora dá para evitar um gênero, como poesia ou teatro. Veja em Editar perfil.'],['📤','Compartilhe só um pedaço do mapa: um continente, o Brasil ou uma região, com os seus lidos dali.'],['👋','Quer explicar o app a alguém? Veja “O que é este app”, na aba Nós.']]],
  [59,[['🖼️','As capas que você escolhe na lista agora aparecem na imagem de compartilhar.'],['📚','Livro indicado e aprovado: agora o app confere os dados antes de ele entrar para todo mundo.'],['📓','Anotar e Diário agora são um botão só. Toque em “Diário” para ler o que escreveu e anotar mais.']]],
  [58,[['🔑','Agora cada pessoa tem a própria conta. Seus livros, notas e listas vieram junto.'],['👀','Você escolhe o que cada pessoa vê: aba Nós, toque no nome dela.'],['💌','Convide para ler junto ou só para usar o app, na aba Nós.'],['🏝️','Nova Sala de Leitura, para até 6 pessoas, com trilha e selos. Fica em Lendo.']]],
