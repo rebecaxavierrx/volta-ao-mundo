@@ -69,6 +69,7 @@ function fPerguntar(){let indo=false;const t=h('textarea',{id:'duvida-txt',rows:
 /* ---------- o que mudou ---------- */
 // Toda versão nova ganha uma linha aqui, a mais nova primeiro: [versão, para todos, só para o app com contas]. Curto e na língua de quem usa.
 const MUDOU=[
+ [71,[['👥','Passaporte, Lidos, Listas e Novidades mostram todas as pessoas que leem com você. Toque no nome para trocar.']]],
  [70,[['🗺️','No mapa do mundo e do Brasil, toque nos nomes para ver só o seu, só o de quem você escolher ou o de todos.'],['🖼️','A tela da capa explica, passo a passo, como trazer a imagem do Google.']]],
  [69,[['💬','Lê com mais de uma pessoa? Agora você escolhe para quem mandar recado ou postal, uma ou várias.'],['👥','Na ficha do livro, os nomes no alto de “Minha leitura” trocam a companhia.']]],
  [68,[['💜','Os polegares marcados agora são coloridos: verde-azulado para indico, roxo para não indico.'],['🧩','Os botões da ficha foram arrumados em três quadros: minha leitura, o que achei, guardar e contar.'],['📤','A imagem de “terminei de ler” mostra também o coração ou o polegar que você marcou.']]],

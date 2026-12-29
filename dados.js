@@ -126,7 +126,7 @@ const loja={
  euNaSala(){return{n:this.eu.nome,av:this.eu.av||''}},
  olhaSala(id){if(this.sala.id===id)return;for(const f of this.fiosSala||[])f();this.fiosSala=[];this.sala={id,passos:{},falas:{}};if(!id)return;for(const c of['passos','falas'])this.fiosSala.push(nuvem.ouvir('salas/'+id+'/'+c,o=>{if(this.sala.id!==id)return;this.sala[c]=o;if(c==='passos')this.sala.ok=true;this.avisar('salas')},()=>{}))},
  async criaSala(b){const id=novoId('g');await nuvem.lote([['põe','salas/'+id,{livro:b.id,t:b.t,a:b.a,e:b.e||'',dona:this.uid,pessoas:[this.uid],chamadas:[],nomes:{[this.uid]:this.euNaSala()},perg:0,em:Date.now()}]]);return id},
- chamaSala(id,uid){return nuvem.lote([['muda','salas/'+id,{chamadas:[...this.salas[id].chamadas,uid]}]])},
+ async chamaSala(id,uid){await nuvem.lote([['muda','salas/'+id,{chamadas:[...this.salas[id].chamadas,uid]}]]);cutuca([uid],'chamou',this.salas[id]?.livro,id)},
  entraSala(id){const x=this.chamados[id];return nuvem.lote([['muda','salas/'+id,{pessoas:[...x.pessoas,this.uid],chamadas:x.chamadas.filter(u=>u!==this.uid),['nomes.'+this.uid]:this.euNaSala()}]])},
  recusaSala(id){return nuvem.lote([['muda','salas/'+id,{chamadas:this.chamados[id].chamadas.filter(u=>u!==this.uid)}]])},
  saiSala(id){const x=this.salas[id];return nuvem.lote([['tira','salas/'+id+'/passos/'+this.uid],['muda','salas/'+id,{pessoas:x.pessoas.filter(u=>u!==this.uid)}]])},
@@ -135,7 +135,7 @@ const loja={
  ouvePassos(){for(const s in this.fiosPassos)if(!this.salas[s]){this.fiosPassos[s]();delete this.fiosPassos[s];delete this.passosDe[s]}for(const s in this.salas)this.fiosPassos[s]||=nuvem.ouvir('salas/'+s+'/passos',o=>{this.passosDe[s]=o;guardaSelos(s)},()=>{delete this.fiosPassos[s]})},
  // enc guarda com quem parei na mesma casa: quem estava longe do celular recebe o selo quando abrir o app.
  andaSala(id,p,pc=p*25){const ps=this.passosDe[id]||{},enc={...ps[this.uid]?.enc},com=noMesmoLugar(id,pc);if(com.length){const n=trechoDe(pc),v=enc[n];if(com.length>(v?.com.length||0))enc[n]={com,tudo:com.length===this.salas[id].pessoas.length-1,em:Date.now()}}return nuvem.lote([['põe','salas/'+id+'/passos/'+this.uid,{p,pc,enc,em:Date.now()}]])},
- falaSala(id,v){return nuvem.lote([['põe','salas/'+id+'/falas/'+novoId('f'),{quem:this.uid,...v,r:{},em:Date.now()}]])},
+ async falaSala(id,v){await nuvem.lote([['põe','salas/'+id+'/falas/'+novoId('f'),{quem:this.uid,...v,r:{},em:Date.now()}]]);cutuca((this.salas[id]?.pessoas||[]).filter(u=>u!==this.uid),'fala',this.salas[id]?.livro,id)},
  reageSala(id,k,e){const r={...this.sala.falas[k].r};if(e)r[this.uid]=e;else delete r[this.uid];return nuvem.lote([['muda','salas/'+id+'/falas/'+k,{r}]])},
  apagaFala(id,k){return nuvem.lote([['tira','salas/'+id+'/falas/'+k]])},
  outraPergunta(id,n){return nuvem.lote([['muda','salas/'+id,{perg:n}]])},
@@ -149,6 +149,6 @@ const loja={
  cancela:function(x){return nuvem.lote([['tira','convites/'+x.codigo],['tira','vagas/'+this.uid+'_'+x.n]])},
  // Devolve o convite, ou o motivo de não servir.
  async veConvite(codigo,uid){const c=await nuvem.ler('convites/'+codigo);if(!c)return{ruim:'Este convite não existe mais.'};if(c.de===uid)return{ruim:'Este convite é seu. Mande para outra pessoa.'};if(c.por)return{ruim:c.por===uid?'Você já aceitou este convite.':'Este link já foi aceito'};if(c.ate.toMillis()<Date.now())return{ruim:'Este convite venceu. Peça outro.'};return{codigo,...c}},
- async aceita(uid,x,nome){const pessoas=[uid,x.de].sort(),em=Date.now(),p=nome?{nome,av:umAvatar(),em,convite:x.codigo}:null;await nuvem.lote([['muda','convites/'+x.codigo,nome?{por:uid}:{por:uid,ja:true}],...tipoConvite(x.vaga)==='app'?[]:[['põe','lacos/'+pessoas.join('_'),{pessoas,convite:x.codigo,em}]],...p?[['põe','pessoas/'+uid,p]]:[]]);if(tipoConvite(x.vaga)!=='app')guarda.pôr('volta-par-'+uid,x.de);return p},
+ async aceita(uid,x,nome){const pessoas=[uid,x.de].sort(),em=Date.now(),p=nome?{nome,av:umAvatar(),em,convite:x.codigo}:null;await nuvem.lote([['muda','convites/'+x.codigo,nome?{por:uid}:{por:uid,ja:true}],...tipoConvite(x.vaga)==='app'?[]:[['põe','lacos/'+pessoas.join('_'),{pessoas,convite:x.codigo,em}]],...p?[['põe','pessoas/'+uid,p]]:[]]);if(tipoConvite(x.vaga)!=='app'){guarda.pôr('volta-par-'+uid,x.de);cutuca([x.de],'aceitou')}return p},
  async separa(p){await nuvem.lote([['tira','lacos/'+p.laco],['tira','pessoas/'+this.uid+'/libera/'+p.uid]])}
 };
