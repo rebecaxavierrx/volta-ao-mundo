@@ -69,6 +69,7 @@ function fPerguntar(){let indo=false;const t=h('textarea',{id:'duvida-txt',rows:
 /* ---------- o que mudou ---------- */
 // Toda versão nova ganha uma linha aqui, a mais nova primeiro: [versão, para todos, só para o app com contas]. Curto e na língua de quem usa.
 const MUDOU=[
+ [73,[['🧩','A aba Nós foi arrumada. O perfil de cada pessoa agora abre tocando no nome dela, em “Leio com”.'],['📚','Notas e livros a completar ficam juntos em “Quando quiser”. Avisos ligados e cópia de segurança, em “Ajustes”.']]],
  [72,[['🔔','O celular pode avisar quando chega recado, postal ou convite, mesmo com o app fechado. Ligue na aba Nós.']]],
  [71,[['👥','Passaporte, Lidos, Listas e Novidades mostram todas as pessoas que leem com você. Toque no nome para trocar.']]],
  [70,[['🗺️','No mapa do mundo e do Brasil, toque nos nomes para ver só o seu, só o de quem você escolher ou o de todos.'],['🖼️','A tela da capa explica, passo a passo, como trazer a imagem do Google.']]],
