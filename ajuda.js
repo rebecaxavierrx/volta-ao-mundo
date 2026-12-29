@@ -69,6 +69,7 @@ function fPerguntar(){let indo=false;const t=h('textarea',{id:'duvida-txt',rows:
 /* ---------- o que mudou ---------- */
 // Toda versão nova ganha uma linha aqui, a mais nova primeiro: [versão, para todos, só para o app com contas]. Curto e na língua de quem usa.
 const MUDOU=[
+ [67,[['❤️','Favorito, indico e não indico ficaram menores, só com o contorno. O desenho se preenche quando você marca.']]],
  [66,[['📚','Leia vários livros ao mesmo tempo, solo e em dupla. Em Lendo, toque na capa para trocar de um para o outro.'],['👍🏻','Na ficha de um livro que você leu ou começou: ❤️ favorito, 👍🏻 indico, 👎🏻 não gostei, não indico.'],['🧰','O selo Baú de memórias não conta mais livros de contos por engano.'],['▶️','“Vídeos e textos” na ficha do livro ficou simples: uma lista do que indicaram e um botão para indicar.']],[['💬','“Contar para”: diga à sua companhia o que está achando de qualquer livro, mesmo sem ler junto.'],['⭐','A ficha mostra as estrelas de todos os leitores. Toque em “Ver avaliações” para ler. O diário continua só seu.']]],
  [65,[['🐇','Leitura solo ganhou tabuleiro: o caminho de Alice, com seis paradas e um selo em cada uma.'],['📖','Nenhum livro sai mais da aba Lendo sem perguntar. Sumiu algum? O app oferece de volta.'],['⏱️','O cálculo de quanto falta agora usa também os pontos anotados no diário.']]],
  [64,[['📲','Como instalar o app agora fica na aba Nós, numa tela só. Alguém não conseguiu? Mande o print.']]],
