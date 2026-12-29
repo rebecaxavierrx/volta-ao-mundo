@@ -10,7 +10,7 @@ const COMDONA=new Set(['marcas','avaliacoes','paises','progresso','favoritos','d
 const tipoConvite=v=>({a:'app',j:'ja'})[String(v)[0]]||'ler',VINTE=[...Array(20)].map((_,i)=>String(i+1)),VAGAS={ler:VINTE,app:VINTE.map(x=>'a'+x),ja:['j1','j2','j3','j4','j5']};
 const loja={
  chegou:new Set(),v2:!!FIREBASE,uid:'',eu:null,pares:[],par:null,minha:{},dela:{},pedido:null,
- M:{},O:{},L:{},fios:{},fiosPar:[],gosto:null,gostoChegou:false,banco:{},respostas:{},propostas:{},revisa:false,outros:{},fiosOutros:{},aceitos:{},passosDe:{},fiosPassos:{},salas:{},chamados:{},sala:{id:'',passos:{},falas:{}},
+ M:{},O:{},L:{},fios:{},fiosPar:[],gosto:null,gostoChegou:false,banco:{},mural:{livro:'',v:{}},respostas:{},propostas:{},revisa:false,outros:{},fiosOutros:{},aceitos:{},passosDe:{},fiosPassos:{},salas:{},chamados:{},sala:{id:'',passos:{},falas:{}},
  async iniciar(aoMudar){
   this.avisar=aoMudar;if(this.v2)return;
   let g=null;try{g=JSON.parse(localStorage.getItem('volta-demo'))}catch(e){}
@@ -81,7 +81,7 @@ const loja={
  limpo(c,v){const x={...v};if(c==='impressoes')x.so=x.so===true;return x},
  async gravar(c,id,v){
   if(!this.v2){T[c]={...T[c],[id]:v};this.demo(c);return}
-  if(c==='lendo'&&id==='juntas'&&v.id)return this.leJunto(v.id);
+  if(c==='lendo'&&id==='juntas'&&v.id&&!v.livros)return this.leJunto(v.id);
   if(c==='perfis'&&id==='eu'){const{ap,av,...x}=v,l=[['põe',this.onde(c,id),x]],p={...this.eu,...ap?{nome:ap}:{},...av?{av}:{}};if(p.nome!==this.eu.nome||p.av!==this.eu.av)l.push(['põe','pessoas/'+this.uid,p]);return nuvem.lote(l)}
   const p=this.onde(c,id,v),comum=p?.startsWith('lacos/');if(!p)throw Error('registro da outra');
   const l=[['põe',p,comum?this.troca(this.limpo(c,v),k=>this.sai(k)):this.limpo(c,v)]];
@@ -108,6 +108,12 @@ const loja={
  // A pergunta vai para a fila de revisão; a resposta mora no banco comum, sem dizer quem perguntou.
  poeDuvida(id,txt){return nuvem.lote([['põe','propostas/'+this.uid+'_'+id,{de:this.uid,tipo:'duvida',txt,em:Date.now()}]])},
  respondeDuvida(k,perg,resp){return nuvem.lote([['põe','banco/'+k.split('_').at(-1),{tipo:'duvida',perg,resp,t:'',a:'',em:Date.now()}],['tira','propostas/'+k]])},
+ // Mural: o que todo mundo vê na ficha do livro (avaliações e links), com o apelido de quem escreveu. Só o livro aberto é acompanhado.
+ chaveMural(k){return this.uid+'_'+k},
+ abreMural(livro){if(!this.v2||this.mural.livro===livro)return;this.fioMural?.();this.mural={livro,v:{}};this.fioMural=nuvem.ouvir('mural',o=>{if(this.mural.livro!==livro)return;this.mural={livro,v:o};this.avisar('mural')},()=>{if(this.mural.livro===livro)this.mural={livro:'',v:{}}},['livro','==',livro])},
+ noMural(k){return this.mural.v[this.chaveMural(k)]},
+ poeMural(k,x){return nuvem.lote([['põe','mural/'+this.chaveMural(k),{...x,em:Date.now()}]])},
+ tiraMural(k){return nuvem.lote([['tira','mural/'+k]])},
  poeBanco(id,x){return nuvem.lote([['põe','banco/'+id,x]])},
  tiraBanco(id){return nuvem.lote([['tira','banco/'+id]])},
  tiraProposta(k){return nuvem.lote([['tira','propostas/'+k]])},

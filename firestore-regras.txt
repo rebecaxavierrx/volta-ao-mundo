@@ -118,6 +118,19 @@ service cloud.firestore {
         allow write: if daDupla();
       }
 
+      // Mural: avaliações e links que todo mundo vê na ficha do livro, com o apelido de quem escreveu. O diário não passa por aqui.
+      match /mural/{k} {
+        allow read: if membro();
+        allow create, update: if membro() && k.split('_')[0] == eu()
+          && request.resource.data.keys().hasOnly(['tipo', 'livro', 'nome', 'av', 'tit', 'url', 'n', 'txt', 'on', 'ind', 'nao', 'em'])
+          && request.resource.data.nome == get(raiz('pessoas/' + eu())).data.nome && request.resource.data.get('av', '').size() <= 60
+          && request.resource.data.tipo in ['voz', 'link']
+          && request.resource.data.livro is string && request.resource.data.livro.size() <= 120
+          && request.resource.data.get('txt', '').size() <= 1000 && request.resource.data.get('tit', '').size() <= 80
+          && request.resource.data.get('url', 'https://').matches('^https://.*') && request.resource.data.get('url', '').size() <= 600;
+        allow delete: if daDupla() || (entrou() && k.split('_')[0] == eu());
+      }
+
       // Cada convite ocupa uma vaga: 1 a 20 para ler junto, a1 a a20 só para usar o app, j1 a j5 para quem já usa o app.
       // A vaga volta se ninguém aceitou ou se quem aceitou já usava o app.
       function volta(x) { return x.por == null || x.get('ja', false) == true; }
