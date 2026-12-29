@@ -103,6 +103,7 @@ const loja={
  demo(c){try{localStorage.setItem('volta-demo',JSON.stringify(T))}catch(e){}this.avisar(c)},
  /* ---------- gosto e banco comum ---------- */
  salvaGosto(x){const v={...x,em:Date.now()};this.gosto=v;return nuvem.lote([['põe','pessoas/'+this.uid+'/privado/gosto',v],v.txt?['põe','propostas/'+this.uid+'_gosto',{de:this.uid,tipo:'gosto',txt:v.txt,em:v.em}]:['tira','propostas/'+this.uid+'_gosto']])},
+ anotaEstilos(n){const v={...this.gosto,ev:n};this.gosto=v;return nuvem.lote([['põe','pessoas/'+this.uid+'/privado/gosto',v]])},
  aprova(k,x){return nuvem.lote([['põe','banco/'+k.replace(/[^A-Za-z0-9]/g,'').slice(-24),x],['tira','propostas/'+k]])},
  // A pergunta vai para a fila de revisão; a resposta mora no banco comum, sem dizer quem perguntou.
  poeDuvida(id,txt){return nuvem.lote([['põe','propostas/'+this.uid+'_'+id,{de:this.uid,tipo:'duvida',txt,em:Date.now()}]])},
