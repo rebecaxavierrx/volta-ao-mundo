@@ -1,0 +1,8 @@
+{
+  "name": "avisos-volta-ao-mundo",
+  "main": "src/index.js",
+  "compatibility_date": "2026-01-01",
+  // CAIXA guarda a chave dos avisos e os celulares que pediram para receber. O Cloudflare cria sozinho.
+  "kv_namespaces": [{ "binding": "CAIXA" }],
+  "vars": { "PROJETO": "volta-ao-mundo-34ef2", "SITE": "https://rebecaxavierrx.github.io", "PASTA": "/volta-ao-mundo/" }
+}
