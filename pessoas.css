@@ -30,4 +30,4 @@
 .tabuleiro.estrada{background:radial-gradient(ellipse at 85% 8%,#8fcf6a 0 22%,transparent 23%),radial-gradient(ellipse at 8% 58%,#a8d67a 0 20%,transparent 21%),radial-gradient(ellipse at 92% 82%,#8fcf6a 0 20%,transparent 21%),#f4cf73}.estrada .ilha{background:#fff0c9;border-color:#b9763a}.estrada .ilha.ganha{border-color:var(--eu)}.estrada .ilha.ouro{border-color:var(--sol)}
 .passo.destaque{background:#ffcb2e;border-radius:22px;padding:18px}.estilonovo{margin-bottom:10px}.estilonovo .chips{margin-top:8px}
 .instala{margin:0 0 18px;padding:14px 18px 14px 38px;background:#ffe9a8;border-radius:18px;display:grid;gap:10px;font-size:18px;line-height:1.4;text-align:left}.instala li::marker{font-weight:800}#guia-instala{margin-bottom:18px}
-#guia-instala h3{margin:16px 0 8px}
+.ondeapp{display:block;overflow-wrap:anywhere}
