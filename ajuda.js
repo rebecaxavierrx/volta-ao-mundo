@@ -6,8 +6,8 @@ const instalado=()=>matchMedia('(display-mode: standalone)').matches||navigator.
 const PASSOSINSTALA={Android:['Abra no Chrome:','Toque nos três pontinhos ⋮, no alto da tela.','Escolha “Adicionar à tela inicial” ou “Instalar app”.'],iPhone:['Abra no Safari:','Toque em Compartilhar, o quadrado com a seta para cima.','Escolha “Adicionar à Tela de Início”.']},ONDEAPP=(location.host+location.pathname).replace(/(index\.html)?$/,'').replace(/\/$/,'');
 const comoInstala=()=>PASSOSINSTALA[IOS?'iPhone':'Android'].map((x,i)=>i?x:x+' '+ONDEAPP+'.');
 async function pedeInstalar(){const x=instalar;if(!x)return;instalar=null;x.prompt();const r=await x.userChoice;if(r?.outcome==='accepted')avisa('Pronto! Procure o ícone na tela do celular.');if(pilha.length)desenhaFolha();if(vista==='nos')nos()}
-function abreInstala(){let q=IOS?'iPhone':'Android';abre(()=>[h('h1',{},'📲 Como instalar'),h('div',{class:'chips',role:'group','aria-label':'Tipo de celular'},Object.keys(PASSOSINSTALA).map(x=>h('button',{class:'chip','aria-pressed':String(x===q),onclick:()=>{q=x;desenhaFolha()}},x))),
- h('ol',{class:'instala',id:'guia-instala'},PASSOSINSTALA[q].map((x,i)=>h('li',{},x,i?null:h('b',{class:'ondeapp'},ONDEAPP)))),instalar?h('button',{class:'forte',onclick:pedeInstalar},'📲 Instalar agora'):null,h('p',{class:'fraco'},'Alguém não conseguiu instalar? Mande um print desta tela.')])}
+function abreInstala(){let q=IOS?'iPhone':'Android',passos=false;abre(()=>instalar&&!passos?[h('h1',{},'📲 Instalar'),h('p',{},'É de graça e leva poucos segundos.'),h('button',{class:'forte',id:'guia-instala',onclick:pedeInstalar},'Instalar agora'),h('button',{class:'lapis',onclick:()=>{passos=true;desenhaFolha()}},'Não funcionou? Ver o passo a passo')]:[h('h1',{},'📲 Como instalar'),h('div',{class:'chips',role:'group','aria-label':'Tipo de celular'},Object.keys(PASSOSINSTALA).map(x=>h('button',{class:'chip','aria-pressed':String(x===q),onclick:()=>{q=x;desenhaFolha()}},x))),
+ h('ol',{class:'instala',id:'guia-instala'},PASSOSINSTALA[q].map((x,i)=>h('li',{},x,i?null:h('b',{class:'ondeapp'},ONDEAPP)))),null,h('p',{class:'fraco'},'Alguém não conseguiu instalar? Mande um print desta tela.')])}
 /* Apresentação para quem chega: o que é, para que serve e o que dá para fazer com outras pessoas. */
 const RESUMO='O app não tem os livros: ele sugere o que ler, registra a sua leitura e aproxima quem lê.';
 const APRESENTA=()=>[['🌍','Dê a volta ao mundo lendo','Este app existe para você ler mais e ler de lugares diferentes. Cada livro terminado pinta um país no seu mapa.'],
@@ -39,6 +39,7 @@ const DUVIDAS=()=>{const c=loja.v2;return[
  ['Leitura','Como marco onde parei?','Em Lendo, toque em “Marcar onde parei”. Vale página, porcentagem ou posição do Kindle.'],
  ['Leitura','Como o app sabe quando vou terminar?','Ele compara os pontos que você marca em dias diferentes. Se disser quanto tempo leu, mostra também em horas.'],
  ['Leitura','Não gostei do livro. O que faço?','Toque em “Mudar de rota”. O livro sai da sua leitura e você pode voltar a ele quando quiser.'],
+ ['Leitura','O que é o caminho de Alice?','É o tabuleiro da leitura solo, na aba Lendo. Seu avatar anda quando você marca onde parou. São seis paradas, com um selo em cada uma.'],
  ['Leitura','Já li este livro faz tempo. Como registro?','Abra a ficha dele e toque em “Já li”. Para vários de uma vez: Nós, “Já li”.'],
  ['Livros','O livro que eu quero não está aqui.','Em Nós, toque em “Incluir um livro”. Dá para usar o título, o código de barras ou a foto da capa.'],
  ['Livros','A capa ou a sinopse está errada.','Abra a ficha e toque em “✎ Capa”, “✎ Sinopse” ou “✎ Corrigir”.'],
@@ -65,6 +66,7 @@ function fPerguntar(){let indo=false;const t=h('textarea',{id:'duvida-txt',rows:
 /* ---------- o que mudou ---------- */
 // Toda versão nova ganha uma linha aqui, a mais nova primeiro: [versão, para todos, só para o app com contas]. Curto e na língua de quem usa.
 const MUDOU=[
+ [65,[['🐇','Leitura solo ganhou tabuleiro: o caminho de Alice, com seis paradas e um selo em cada uma.'],['📖','Nenhum livro sai mais da aba Lendo sem perguntar. Sumiu algum? O app oferece de volta.'],['⏱️','O cálculo de quanto falta agora usa também os pontos anotados no diário.']]],
  [64,[['📲','Como instalar o app agora fica na aba Nós, numa tela só. Alguém não conseguiu? Mande o print.']]],
  [62,[['💬','Quadrinhos entraram na volta ao mundo: chegaram 27, de Persépolis a O Eternauta.'],['🎛️','Quadrinhos e Memórias agora são gêneros. Diga se prefere, evita ou tanto faz.'],['🪶','Filtro novo na estante: “Autoria indígena”, com livros do Brasil e de fora.'],['🏅','Treze selos novos no Passaporte. O que você já leu conta.']]],
  [61,[['📚','Chegaram 40 livros: muitas distopias e autoras de escrita diferente. E Dona Flor!'],['🏷️','Bestseller agora marca só os populares. Os consagrados pela crítica saíram dessa lista.'],['📲','Ainda abre pelo navegador? Na aba Nós, toque em “Instalar no celular” e veja como.'],['🏅','O selo “Dupla inseparável” saía para quem lia sem companhia. Agora só conta livro lido em dupla.']],[['💌','Mais convites: 20 para ler junto e 20 só para usar o app. Os que vencem sem resposta voltam sozinhos.']]],

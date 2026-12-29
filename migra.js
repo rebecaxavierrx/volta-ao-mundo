@@ -26,7 +26,9 @@ const migra={
  async grava(l,diz=()=>{}){const lotes=[];let at=[],peso=0;for(const x of l){const p=JSON.stringify(x[2]).length;if(at.length>=18||at.length&&peso+p>3e6){lotes.push(at);at=[];peso=0}at.push(x);peso+=p}if(at.length)lotes.push(at);
   let n=0,i=0;await Promise.all([1,2,3].map(async()=>{while(i<lotes.length){const x=lotes[i++];await nuvem.lote(x);n+=x.length;diz(n,l.length)}}))},
  async meus(uid,p,a,diz){a=a||await this.antes(uid);const{q,outro,old}=a,k='volta-trazido-'+uid,casa='pessoas/'+uid+'/';if(!q){guarda.pôr(k,'nada');return}
-  const l=this.separa(q,old),tem={};for(const c of new Set(l.map(x=>x[0])))tem[c]=await nuvem.listaJa(casa+c);
+  const l=this.separa(q,old),tem={},jt=old.lendo.juntas?.id;
+  // O livro lido em dupla só volta para a dupla quando a outra entra. Até lá, aparece como leitura solo.
+  if(jt&&!old.lendo[q]?.id&&!old.marcas[jt+'--'+q]?.on&&!old.rotas[jt+'--'+q]?.on){const i=l.findIndex(x=>x[0]==='lendo');if(i>=0)l.splice(i,1);l.push(['lendo','solo',{id:jt,quem:'eu',em:Date.now()}])}for(const c of new Set(l.map(x=>x[0])))tem[c]=await nuvem.listaJa(casa+c);
   await this.grava(l.filter(([c,id])=>!tem[c][id]).map(([c,id,v])=>['põe',casa+c+'/'+id,v]),diz);
   // As fotos das páginas são pesadas: vêm uma a uma.
   const fotos=l.filter(([c,,v])=>c==='trechos'&&v.mini);for(const[,id]of fotos){if(await nuvem.ler(casa+'fotos/'+id))continue;const f=await nuvem.antigo('fotos',id);if(f)await nuvem.lote([['põe',casa+'fotos/'+id,this.limpa('fotos',f)]])}
