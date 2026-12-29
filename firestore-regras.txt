@@ -1,18 +1,172 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+    // ===== Volta ao mundo: contas e convites (início) =====
+    match /mundo/{amb} {
+      function eu() { return request.auth.uid; }
+      function entrou() { return request.auth != null && request.auth.token.email_verified; }
+      function raiz(p) { return path('/databases/' + database + '/documents/mundo/' + amb + '/' + p); }
+      function membro() { return entrou() && exists(raiz('pessoas/' + eu())); }
+      function idLaco(a, b) { return a < b ? a + '_' + b : b + '_' + a; }
+      function lemJuntas(outra) { return exists(raiz('lacos/' + idLaco(eu(), outra))); }
+      function nomeBom(d) { return d.nome is string && d.nome.size() > 0 && d.nome.size() <= 16; }
+      // Convite aceito agora, nesta mesma gravação, por quem está pedindo.
+      function aceitaAgora(c) {
+        return get(raiz('convites/' + c)).data.por == null && getAfter(raiz('convites/' + c)).data.por == eu();
+      }
+      // Quem escolhe o que cada companheira vê é a dona. Lendo juntas o mesmo livro, abre tudo.
+      function abriu(dona, parte) {
+        let l = get(raiz('pessoas/' + dona + '/libera/' + eu())).data;
+        return l.get(parte, false) == true || (l.get('junto', '') != ''
+          && l.junto == get(raiz('lacos/' + idLaco(eu(), dona) + '/lendo/juntas')).data.id);
+      }
+      // Na mesma Sala de Leitura, cada uma abre os próprios registros para as companheiras. Quem só se conhece pela sala não vê.
+      function abriuSala(dona) {
+        let s = get(raiz('salas/' + get(raiz('pessoas/' + dona + '/libera/' + eu())).data.sala)).data.pessoas;
+        return eu() in s && dona in s;
+      }
+      function parteDe(c) {
+        return {'marcas':'leituras','paises':'leituras','vida':'leituras','rotas':'leituras','progresso':'leituras','lendo':'leituras','suportes':'leituras',
+          'avaliacoes':'notas','impressoes':'diario','trechos':'trechos','fotos':'trechos','desejos':'listas','favoritos':'listas','listas':'listas','itens':'listas',
+          'perfis':'perfil','sugestoes':'estante','capas':'estante','sinopses':'estante','correcoes':'estante','mec':'estante','indicacoes':'estante'}.get(c, '');
+      }
+
+      match /pessoas/{dona} {
+        allow get: if entrou() && (eu() == dona || lemJuntas(dona));
+        allow create: if entrou() && eu() == dona && nomeBom(request.resource.data)
+          && request.resource.data.keys().hasOnly(['nome', 'av', 'em', 'convite'])
+          && (daDupla() || aceitaAgora(request.resource.data.convite));
+        allow update: if entrou() && eu() == dona && nomeBom(request.resource.data)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['nome', 'av', 'em']);
+        match /libera/{para} {
+          allow read: if entrou() && (eu() == dona || eu() == para);
+          allow write: if membro() && eu() == dona;
+        }
+        match /{c}/{id} {
+          allow read: if entrou() && c != 'libera' && (eu() == dona
+            || (parteDe(c) != '' && (c != 'impressoes' || resource.data.so == false) && lemJuntas(dona) && (abriu(dona, parteDe(c)) || abriuSala(dona))));
+          allow write: if membro() && eu() == dona && (parteDe(c) != '' || c == 'privado');
+        }
+      }
+
+      match /lacos/{id} {
+        allow read: if entrou() && eu() in resource.data.pessoas;
+        allow create: if entrou() && request.resource.data.keys().hasOnly(['pessoas', 'convite', 'em'])
+          && request.resource.data.pessoas.size() == 2 && eu() in request.resource.data.pessoas
+          && request.resource.data.pessoas[0] != request.resource.data.pessoas[1]
+          && id == idLaco(request.resource.data.pessoas[0], request.resource.data.pessoas[1])
+          && get(raiz('convites/' + request.resource.data.convite)).data.de in request.resource.data.pessoas
+          && !(get(raiz('convites/' + request.resource.data.convite)).data.vaga in ['a1', 'a2', 'a3', 'a4', 'a5'])
+          && aceitaAgora(request.resource.data.convite);
+        allow delete: if entrou() && eu() in resource.data.pessoas;
+        match /{c}/{doc} {
+          function daqui() { return entrou() && eu() in get(raiz('lacos/' + id)).data.pessoas; }
+          allow read: if daqui();
+          allow write: if daqui() && c in ['duplas', 'lendo', 'listas', 'itens', 'reacoes'];
+          // Recado e postal: só quem escreveu muda ou apaga; a outra só reage.
+          allow create: if daqui() && c in ['comentarios', 'postais'] && request.resource.data.quem == eu();
+          allow update: if daqui() && c in ['comentarios', 'postais'] && request.resource.data.quem == resource.data.quem
+            && (resource.data.quem == eu() || request.resource.data.diff(resource.data).affectedKeys().hasOnly(['r']));
+          allow delete: if daqui() && c in ['comentarios', 'postais'] && resource.data.quem == eu();
+        }
+      }
+
+      // Sala de Leitura: até seis pessoas, contando quem foi chamada e ainda não respondeu.
+      match /salas/{id} {
+        function muda(campos) { return request.resource.data.diff(resource.data).affectedKeys().hasOnly(campos); }
+        function soMeuNome() { return request.resource.data.nomes.diff(resource.data.nomes).affectedKeys().hasOnly([eu()]); }
+        function saiu(antes, depois) { return eu() in antes && !(eu() in depois) && depois.size() == antes.size() - 1 && antes.hasAll(depois); }
+        allow read: if entrou() && (eu() in resource.data.pessoas || eu() in resource.data.chamadas);
+        allow create: if membro() && request.resource.data.keys().hasOnly(['livro', 't', 'a', 'e', 'dona', 'pessoas', 'chamadas', 'nomes', 'perg', 'em'])
+          && request.resource.data.dona == eu() && request.resource.data.pessoas == [eu()] && request.resource.data.chamadas == []
+          && request.resource.data.nomes.keys().hasOnly([eu()]);
+        // Chamar uma companheira minha.
+        allow update: if entrou() && eu() in resource.data.pessoas && muda(['chamadas'])
+          && request.resource.data.chamadas.size() == resource.data.chamadas.size() + 1
+          && request.resource.data.chamadas.size() + resource.data.pessoas.size() <= 6
+          && resource.data.chamadas.concat([request.resource.data.chamadas[resource.data.chamadas.size()]]) == request.resource.data.chamadas
+          && !(request.resource.data.chamadas[resource.data.chamadas.size()] in resource.data.chamadas.concat(resource.data.pessoas))
+          && lemJuntas(request.resource.data.chamadas[resource.data.chamadas.size()]);
+        // Aceitar ou recusar o chamado.
+        allow update: if membro() && saiu(resource.data.chamadas, request.resource.data.chamadas)
+          && (muda(['chamadas']) || (muda(['chamadas', 'pessoas', 'nomes']) && soMeuNome()
+            && request.resource.data.pessoas == resource.data.pessoas.concat([eu()])));
+        allow update: if entrou() && eu() in resource.data.pessoas && muda(['perg', 'nomes']) && soMeuNome() && request.resource.data.perg is int;
+        allow update: if entrou() && muda(['pessoas']) && saiu(resource.data.pessoas, request.resource.data.pessoas);
+        allow delete: if entrou() && resource.data.dona == eu();
+        match /{c}/{doc} {
+          function sala() { return get(raiz('salas/' + id)).data; }
+          function daSala() { return entrou() && eu() in sala().pessoas; }
+          allow read: if daSala();
+          allow create, update: if daSala() && c == 'passos' && doc == eu();
+          allow create: if daSala() && c == 'falas' && request.resource.data.quem == eu() && request.resource.data.txt.size() <= 1500;
+          allow update: if daSala() && c == 'falas' && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['r'])
+            && request.resource.data.r.diff(resource.data.r).affectedKeys().hasOnly([eu()]);
+          allow delete: if daSala() && (sala().dona == eu() || (c == 'passos' ? doc == eu() : resource.data.quem == eu()));
+        }
+      }
+
+      // Banco comum: o que cada uma inclui vira proposta, e só entra depois de revisado.
+      match /propostas/{k} {
+        allow read: if daDupla();
+        allow create, update: if membro() && k.split('_')[0] == eu() && request.resource.data.de == eu()
+          && request.resource.data.keys().hasOnly(['de', 'tipo', 't', 'a', 'p', 'uf', 'e', 'g', 'sin', 'm', 'txt', 'em']);
+        allow delete: if daDupla() || (entrou() && k.split('_')[0] == eu());
+      }
+      match /banco/{k} {
+        allow read: if membro();
+        allow write: if daDupla();
+      }
+
+      // Cada convite ocupa uma vaga: 1 a 5 para ler junto, a1 a a5 só para usar o app, j1 a j5 para quem já usa o app.
+      // A vaga volta se ninguém aceitou ou se quem aceitou já usava o app.
+      function volta(x) { return x.por == null || x.get('ja', false) == true; }
+      match /convites/{c} {
+        allow get: if entrou();
+        allow list: if entrou() && resource.data.de == eu();
+        allow create: if membro() && request.resource.data.keys().hasOnly(['de', 'nome', 'vaga', 'ate', 'por', 'em'])
+          && request.resource.data.de == eu() && request.resource.data.por == null && nomeBom(request.resource.data)
+          && request.resource.data.vaga in ['1', '2', '3', '4', '5', 'a1', 'a2', 'a3', 'a4', 'a5', 'j1', 'j2', 'j3', 'j4', 'j5'] && c.size() >= 16
+          && request.resource.data.ate is timestamp && request.resource.data.ate <= request.time + duration.value(8, 'd')
+          && !exists(raiz('vagas/' + eu() + '_' + request.resource.data.vaga))
+          && getAfter(raiz('vagas/' + eu() + '_' + request.resource.data.vaga)).data.codigo == c;
+        allow update: if entrou() && resource.data.por == null && resource.data.de != eu()
+          && request.resource.data.por == eu() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['por', 'ja'])
+          && resource.data.ate > request.time && request.resource.data.get('ja', false) == membro()
+          && (resource.data.vaga in ['a1', 'a2', 'a3', 'a4', 'a5'] ? !membro()
+            : (existsAfter(raiz('lacos/' + idLaco(eu(), resource.data.de))) && (membro() || !(resource.data.vaga in ['j1', 'j2', 'j3', 'j4', 'j5']))));
+        allow delete: if entrou() && resource.data.de == eu() && volta(resource.data);
+      }
+      match /vagas/{v} {
+        allow get: if entrou() && v.split('_')[0] == eu();
+        allow create: if membro() && v.split('_')[0] == eu()
+          && request.resource.data.keys().hasOnly(['codigo'])
+          && getAfter(raiz('convites/' + request.resource.data.codigo)).data.de == eu()
+          && eu() + '_' + getAfter(raiz('convites/' + request.resource.data.codigo)).data.vaga == v;
+        allow delete: if entrou() && v.split('_')[0] == eu() && !existsAfter(raiz('convites/' + resource.data.codigo));
+      }
+    }
+    // ===== Volta ao mundo: contas e convites (fim) =====
     // Troque pelos dois e-mails só no painel do Firebase. Não salve e-mails reais neste arquivo.
-    function daDupla() {
-      return request.auth != null && request.auth.token.email_verified
-        && request.auth.token.email in ['EMAIL_1', 'EMAIL_2'];
+    function daDupla() { return ok(); }
+
+    function emails() {
+      return ['EMAIL_1',
+        'EMAIL_2'];
+    }
+    function ok() {
+      return request.auth != null
+        && request.auth.token.email_verified
+        && request.auth.token.email in emails();
     }
     match /membros/{uid} {
-      allow read: if daDupla();
-      // Só create: depois de escolhida, a dona da conta não muda mais.
-      allow create: if daDupla() && request.auth.uid == uid && request.resource.data.quem in ['eu', 'prima'];
+      allow read: if ok();
+      allow write: if ok()
+        && request.auth.uid == uid
+        && request.resource.data.quem in ['eu', 'prima'];
     }
     match /{colecao}/{id} {
-      allow read, write: if daDupla() && colecao != 'membros';
+      allow read, write: if ok() && colecao != 'membros';
     }
   }
 }

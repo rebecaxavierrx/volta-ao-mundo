@@ -34,6 +34,7 @@ function fPerguntar(){let indo=false;const t=h('textarea',{id:'duvida-txt',rows:
 /* ---------- o que mudou ---------- */
 // Toda versão nova ganha uma linha aqui, a mais nova primeiro: [versão, para todos, só para o app com contas]. Curto e na língua de quem usa.
 const MUDOU=[
+ [58,[['🔑','Agora cada pessoa tem a própria conta. Seus livros, notas e listas vieram junto.'],['👀','Você escolhe o que cada pessoa vê: aba Nós, toque no nome dela.'],['💌','Convide para ler junto ou só para usar o app, na aba Nós.'],['🏝️','Nova Sala de Leitura, para até 6 pessoas, com trilha e selos. Fica em Lendo.']]],
  [57,[['🎲','O sorteio não repete livro antes de mostrar os outros do mesmo lugar.'],['🎨','Basta você gostar de um estilo do livro para ele ser sorteado. O que você marcar para evitar fica de fora.'],['👤','Depois de sortear, dá para escolher ler sozinha.'],['❓','A aba Nós ganhou “Como usar” e “Dúvidas”.'],['📚','Falta um livro na estante? Inclua pela aba Nós.']],[['💌','Agora são 5 convites de cada tipo, com o dia e a hora do envio.']]]
 ];
 const versaoAqui=()=>parseInt(VERSAO,10)||0;

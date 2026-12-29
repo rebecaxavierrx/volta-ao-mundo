@@ -1,1 +1,1 @@
-{"private":true,"scripts":{"nuvem":"esbuild nuvem.src.js --bundle --minify --outfile=nuvem.js","nuvem-teste":"esbuild teste/nuvem.src.js --bundle --minify --define:SIMULADO=false --outfile=teste/nuvem.js"},"devDependencies":{"esbuild":"*","firebase":"*"}}
+{"private":true,"scripts":{"nuvem":"esbuild nuvem.src.js --bundle --minify --define:SIMULADO=false --outfile=nuvem.js"},"devDependencies":{"esbuild":"*","firebase":"*"}}
