@@ -39,7 +39,7 @@ const DUVIDAS=()=>{const c=loja.v2;return[
  ['Leitura','Como marco onde parei?','Em Lendo, toque em “Marcar onde parei”. Vale página, porcentagem ou posição do Kindle.'],
  ['Leitura','Posso ler mais de um livro ao mesmo tempo?','Sim, quantos quiser: solo, em dupla e em Sala de Leitura, tudo junto. Na aba Lendo, toque na capa de cada um. Todos guardam o próprio ponto e tabuleiro.'],
  ['Leitura','Como o app sabe quando vou terminar?','Ele compara os pontos que você marca em dias diferentes. Se disser quanto tempo leu, mostra também em horas.'],
- ['Leitura','Não gostei do livro. O que faço?','Para largar, toque em “Mudar de rota”; dá para voltar quando quiser. Na ficha, 👎🏻 avisa que você não indica e tira o livro dos seus sorteios.'],
+ ['Leitura','Não gostei do livro. O que faço?','Para largar, toque em “Mudar de rota”; dá para voltar quando quiser. Na ficha, o polegar para baixo avisa que você não indica e tira o livro dos seus sorteios.'],
  ['Leitura','O que é o caminho de Alice?','É o tabuleiro da leitura solo, na aba Lendo. Seu avatar anda quando você marca onde parou. São seis paradas, com um selo em cada uma.'],
  ['Leitura','Já li este livro faz tempo. Como registro?','Abra a ficha dele e toque em “Já li”. Para vários de uma vez: Nós, “Já li”.'],
  ['Livros','Como indico um vídeo?','Na ficha do livro, em “Vídeos e textos”, toque em “Indicar vídeo ou texto” e cole o link. Aparece para todos os leitores.'],
@@ -48,7 +48,7 @@ const DUVIDAS=()=>{const c=loja.v2;return[
  ['Livros','Por que um livro está em um país, se a história se passa em outro?','Vale o país com que a autoria se identifica, não o lugar da história.'],
  ...c?[['Pessoas','Como convido alguém?','Em Nós, toque em “Convidar alguém”. São 20 convites para ler junto e 20 só para usar o app. Cada um vale 7 dias.'],
  ['Pessoas','O que as outras pessoas veem de mim?','Só o que você abrir, além do apelido e do avatar. Em Nós, toque no nome da pessoa e escolha. Quando vocês leem juntas, ela vê tudo até terminarem.'],
- ['Pessoas','Quem vê minhas avaliações e meu diário?','Nota, comentário e ❤️👍🏻👎🏻 aparecem na ficha do livro para todos, com o seu apelido. O diário é só seu: vê apenas quem você liberar.'],
+ ['Pessoas','Quem vê minhas avaliações e meu diário?','Nota, comentário, coração e polegares aparecem na ficha do livro para todos, com o seu apelido. O diário é só seu: vê apenas quem você liberar.'],
  ['Pessoas','O que é a estrada de Dom Quixote?','É o tabuleiro de quem lê em dupla. Ele aparece em Lendo, sem precisar abrir sala. São seis paradas, com um selo em cada uma.'],
  ['Pessoas','O que é a Sala de Leitura?','Até seis pessoas leem o mesmo livro, com conversa que avisa sobre spoiler. Ela fica na aba Lendo.'],
  ['Pessoas','Como ganho os selos?','Cada ilha da trilha dá um selo quando você passa por ela. Se alguém da sala estiver na mesma ilha, as duas ganham mais um. Eles ficam no seu diário.'],
@@ -69,8 +69,9 @@ function fPerguntar(){let indo=false;const t=h('textarea',{id:'duvida-txt',rows:
 /* ---------- o que mudou ---------- */
 // Toda versão nova ganha uma linha aqui, a mais nova primeiro: [versão, para todos, só para o app com contas]. Curto e na língua de quem usa.
 const MUDOU=[
+ [68,[['💜','Os polegares marcados agora são coloridos: verde-azulado para indico, roxo para não indico.'],['🧩','Os botões da ficha foram arrumados em três quadros: minha leitura, o que achei, guardar e contar.'],['📤','A imagem de “terminei de ler” mostra também o coração ou o polegar que você marcou.']]],
  [67,[['❤️','Favorito, indico e não indico ficaram menores, só com o contorno. O desenho se preenche quando você marca.']]],
- [66,[['📚','Leia vários livros ao mesmo tempo, solo e em dupla. Em Lendo, toque na capa para trocar de um para o outro.'],['👍🏻','Na ficha de um livro que você leu ou começou: ❤️ favorito, 👍🏻 indico, 👎🏻 não gostei, não indico.'],['🧰','O selo Baú de memórias não conta mais livros de contos por engano.'],['▶️','“Vídeos e textos” na ficha do livro ficou simples: uma lista do que indicaram e um botão para indicar.']],[['💬','“Contar para”: diga à sua companhia o que está achando de qualquer livro, mesmo sem ler junto.'],['⭐','A ficha mostra as estrelas de todos os leitores. Toque em “Ver avaliações” para ler. O diário continua só seu.']]],
+ [66,[['📚','Leia vários livros ao mesmo tempo, solo e em dupla. Em Lendo, toque na capa para trocar de um para o outro.'],['❤️','Na ficha de um livro que você leu ou começou: coração é favorito, polegar para cima indica, para baixo não indica.'],['🧰','O selo Baú de memórias não conta mais livros de contos por engano.'],['▶️','“Vídeos e textos” na ficha do livro ficou simples: uma lista do que indicaram e um botão para indicar.']],[['💬','“Contar para”: diga à sua companhia o que está achando de qualquer livro, mesmo sem ler junto.'],['⭐','A ficha mostra as estrelas de todos os leitores. Toque em “Ver avaliações” para ler. O diário continua só seu.']]],
  [65,[['🐇','Leitura solo ganhou tabuleiro: o caminho de Alice, com seis paradas e um selo em cada uma.'],['📖','Nenhum livro sai mais da aba Lendo sem perguntar. Sumiu algum? O app oferece de volta.'],['⏱️','O cálculo de quanto falta agora usa também os pontos anotados no diário.']]],
  [64,[['📲','Como instalar o app agora fica na aba Nós, numa tela só. Alguém não conseguiu? Mande o print.']]],
  [62,[['💬','Quadrinhos entraram na volta ao mundo: chegaram 27, de Persépolis a O Eternauta.'],['🎛️','Quadrinhos e Memórias agora são gêneros. Diga se prefere, evita ou tanto faz.'],['🪶','Filtro novo na estante: “Autoria indígena”, com livros do Brasil e de fora.'],['🏅','Treze selos novos no Passaporte. O que você já leu conta.']]],
