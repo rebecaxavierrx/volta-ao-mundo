@@ -90,6 +90,11 @@ const loja={
   if(c==='listas')T.listas={...T.listas,[id]:v};
   if(c==='sugestoes'&&v.t&&v.a)l.push(['põe','propostas/'+this.uid+'_'+id,{de:this.uid,tipo:'livro',t:v.t,a:v.a,p:v.p||'',uf:v.uf||'',e:v.e||'',g:v.g||'',sin:v.sin||'',m:v.m||'',em:Date.now()}]);
   return nuvem.lote(l)},
+ // Leituras de quem não está na tela agora, para o mapa com todo mundo. Só começa quando o mapa pede; se a pessoa não abriu, o servidor recusa.
+ deOutros:{},leiturasDe(uid){const o=this.deOutros[uid];if(o&&!(o.fechado&&Date.now()-o.em>6e4))return o;const n=this.deOutros[uid]={fechado:o?.fechado||false,em:Date.now()},fios=[];
+  if(!this.v2)return n;for(const c of['marcas','paises','vida'])fios.push(nuvem.ouvir('pessoas/'+uid+'/'+c,x=>{if(this.deOutros[uid]!==n)return;n[c]=x;n.fechado=false;this.avisar('mapa')},()=>{if(this.deOutros[uid]!==n)return;const era=n.fechado;n.fechado=true;n.em=Date.now();for(const k of['marcas','paises','vida'])delete n[k];if(!era)this.avisar('mapa')}));return n},
+ // Recado ou postal para quem eu escolher, mesmo que o app esteja mostrando outra companhia.
+ manda(c,id,v,uids){const em=Date.now();return nuvem.lote(this.pares.filter(p=>uids.includes(p.uid)).map(p=>['põe','lacos/'+p.laco+'/'+c+'/'+id,{...v,...v.de?{de:this.uid}:{},quem:this.uid,em}]))},
  // Lê um registro só, para o que é pesado demais para acompanhar o tempo todo (fotos das páginas).
  async ler(c,id){if(!this.v2)return T[c]?.[id];return await nuvem.ler('pessoas/'+this.uid+'/'+c+'/'+id)||(this.par&&this.vejo(PARTEDE[c])?await nuvem.ler('pessoas/'+this.par.uid+'/'+c+'/'+id):null)},
  async apagar(c,id){
