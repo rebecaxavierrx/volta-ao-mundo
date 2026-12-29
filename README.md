@@ -5,7 +5,7 @@ Aplicativo para duas pessoas lerem um livro de cada país: mapa, sorteio, estant
 É uma página estática, sem etapa de montagem. Abra com qualquer servidor local, por exemplo `python3 -m http.server`.
 
 - `livros.js`: a estante, com um livro por linha.
-- `config.js`: dados do Firebase e a versão. Com `FIREBASE=null`, o app funciona como demonstração. Mude `VERSAO` a cada atualização para os celulares recarregarem.
+- `config.js`: dados do Firebase e a versão. Com `FIREBASE=null`, o app funciona como demonstração. Mude `VERSAO` a cada atualização para os celulares recarregarem. Toda versão nova ganha também uma linha em `MUDOU`, no `ajuda.js`: é o aviso “O que mudou”, que aparece uma vez para cada pessoa.
 - `firestore-regras.txt`: regras do banco. Os e-mails reais ficam só no painel do Firebase.
 
 Notas, recados e e-mails nunca entram neste repositório.

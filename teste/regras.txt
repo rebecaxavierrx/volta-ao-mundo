@@ -53,7 +53,7 @@
           && request.resource.data.pessoas[0] != request.resource.data.pessoas[1]
           && id == idLaco(request.resource.data.pessoas[0], request.resource.data.pessoas[1])
           && get(raiz('convites/' + request.resource.data.convite)).data.de in request.resource.data.pessoas
-          && !(get(raiz('convites/' + request.resource.data.convite)).data.vaga in ['a1', 'a2', 'a3'])
+          && !(get(raiz('convites/' + request.resource.data.convite)).data.vaga in ['a1', 'a2', 'a3', 'a4', 'a5'])
           && aceitaAgora(request.resource.data.convite);
         allow delete: if entrou() && eu() in resource.data.pessoas;
         match /{c}/{doc} {
@@ -115,7 +115,7 @@
         allow write: if daDupla();
       }
 
-      // Cada convite ocupa uma vaga: 1 a 3 para ler junto, a1 a a3 só para usar o app, j1 a j3 para quem já usa o app.
+      // Cada convite ocupa uma vaga: 1 a 5 para ler junto, a1 a a5 só para usar o app, j1 a j5 para quem já usa o app.
       // A vaga volta se ninguém aceitou ou se quem aceitou já usava o app.
       function volta(x) { return x.por == null || x.get('ja', false) == true; }
       match /convites/{c} {
@@ -123,15 +123,15 @@
         allow list: if entrou() && resource.data.de == eu();
         allow create: if membro() && request.resource.data.keys().hasOnly(['de', 'nome', 'vaga', 'ate', 'por', 'em'])
           && request.resource.data.de == eu() && request.resource.data.por == null && nomeBom(request.resource.data)
-          && request.resource.data.vaga in ['1', '2', '3', 'a1', 'a2', 'a3', 'j1', 'j2', 'j3'] && c.size() >= 16
+          && request.resource.data.vaga in ['1', '2', '3', '4', '5', 'a1', 'a2', 'a3', 'a4', 'a5', 'j1', 'j2', 'j3', 'j4', 'j5'] && c.size() >= 16
           && request.resource.data.ate is timestamp && request.resource.data.ate <= request.time + duration.value(8, 'd')
           && !exists(raiz('vagas/' + eu() + '_' + request.resource.data.vaga))
           && getAfter(raiz('vagas/' + eu() + '_' + request.resource.data.vaga)).data.codigo == c;
         allow update: if entrou() && resource.data.por == null && resource.data.de != eu()
           && request.resource.data.por == eu() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['por', 'ja'])
           && resource.data.ate > request.time && request.resource.data.get('ja', false) == membro()
-          && (resource.data.vaga in ['a1', 'a2', 'a3'] ? !membro()
-            : (existsAfter(raiz('lacos/' + idLaco(eu(), resource.data.de))) && (membro() || !(resource.data.vaga in ['j1', 'j2', 'j3']))));
+          && (resource.data.vaga in ['a1', 'a2', 'a3', 'a4', 'a5'] ? !membro()
+            : (existsAfter(raiz('lacos/' + idLaco(eu(), resource.data.de))) && (membro() || !(resource.data.vaga in ['j1', 'j2', 'j3', 'j4', 'j5']))));
         allow delete: if entrou() && resource.data.de == eu() && volta(resource.data);
       }
       match /vagas/{v} {

@@ -7,10 +7,10 @@ const PARTES=[['leituras','Livros lidos e andamento'],['notas','Notas e avaliaç
 const PARTEDE={marcas:'leituras',paises:'leituras',vida:'leituras',rotas:'leituras',progresso:'leituras',lendo:'leituras',suportes:'leituras',avaliacoes:'notas',impressoes:'diario',trechos:'trechos',fotos:'trechos',desejos:'listas',favoritos:'listas',listas:'listas',itens:'listas',perfis:'perfil',sugestoes:'estante',capas:'estante',sinopses:'estante',correcoes:'estante',mec:'estante',indicacoes:'estante'};
 const COMDONA=new Set(['marcas','avaliacoes','paises','progresso','favoritos','desejos','rotas','suportes']),DODOIS=['duplas','comentarios','postais','reacoes','lendo','listas','itens'];
 // Tipo do convite, pela vaga: a = só usar o app, j = para quem já usa, número = para ler junto.
-const tipoConvite=v=>({a:'app',j:'ja'})[String(v)[0]]||'ler',VAGAS={ler:['1','2','3'],app:['a1','a2','a3'],ja:['j1','j2','j3']};
+const tipoConvite=v=>({a:'app',j:'ja'})[String(v)[0]]||'ler',VAGAS={ler:['1','2','3','4','5'],app:['a1','a2','a3','a4','a5'],ja:['j1','j2','j3','j4','j5']};
 const loja={
  chegou:new Set(),v2:!!FIREBASE,uid:'',eu:null,pares:[],par:null,minha:{},dela:{},pedido:null,
- M:{},O:{},L:{},fios:{},fiosPar:[],gosto:null,gostoChegou:false,banco:{},propostas:{},revisa:false,outros:{},fiosOutros:{},aceitos:{},passosDe:{},fiosPassos:{},salas:{},chamados:{},sala:{id:'',passos:{},falas:{}},
+ M:{},O:{},L:{},fios:{},fiosPar:[],gosto:null,gostoChegou:false,banco:{},respostas:{},propostas:{},revisa:false,outros:{},fiosOutros:{},aceitos:{},passosDe:{},fiosPassos:{},salas:{},chamados:{},sala:{id:'',passos:{},falas:{}},
  async iniciar(aoMudar){
   this.avisar=aoMudar;if(this.v2)return;
   let g=null;try{g=JSON.parse(localStorage.getItem('volta-demo'))}catch(e){}
@@ -25,7 +25,7 @@ const loja={
   nuvem.ouvir('lacos',o=>this.poePares(o),falha('lacos'),['pessoas','array-contains',uid]);
   nuvem.ouvirUm('pessoas/'+uid+'/privado/gosto',(x,cache)=>{if(x||!cache){this.gosto=x;this.gostoChegou=true;this.avisar('gosto')}},falha('gosto'));
   nuvem.ouvir('convites',o=>{this.aceitos=o;this.avisar('sino')},()=>{},['de','==',uid]);
-  nuvem.ouvir('banco',o=>{this.banco=o;this.avisar('banco')},()=>{});
+  nuvem.ouvir('banco',o=>{const e=Object.entries(o);this.banco=Object.fromEntries(e.filter(([,x])=>x.tipo!=='duvida'));this.respostas=Object.fromEntries(e.filter(([,x])=>x.tipo==='duvida'));this.avisar('banco')},()=>{});
   nuvem.ouvir('propostas',o=>{this.propostas=o;this.revisa=true;this.avisar('banco')},()=>{});
   nuvem.ouvir('salas',o=>{this.salas=o;if(this.sala.id&&!o[this.sala.id])this.olhaSala('');this.confereSalas();this.ouvePassos();this.avisar('salas')},()=>{},['pessoas','array-contains',uid]);
   nuvem.ouvir('salas',o=>{this.chamados=o;this.avisar('salas')},()=>{},['chamadas','array-contains',uid])},
@@ -102,6 +102,9 @@ const loja={
  /* ---------- gosto e banco comum ---------- */
  salvaGosto(x){const v={...x,em:Date.now()};this.gosto=v;return nuvem.lote([['põe','pessoas/'+this.uid+'/privado/gosto',v],v.txt?['põe','propostas/'+this.uid+'_gosto',{de:this.uid,tipo:'gosto',txt:v.txt,em:v.em}]:['tira','propostas/'+this.uid+'_gosto']])},
  aprova(k,x){return nuvem.lote([['põe','banco/'+k.replace(/[^A-Za-z0-9]/g,'').slice(-24),x],['tira','propostas/'+k]])},
+ // A pergunta vai para a fila de revisão; a resposta mora no banco comum, sem dizer quem perguntou.
+ poeDuvida(id,txt){return nuvem.lote([['põe','propostas/'+this.uid+'_'+id,{de:this.uid,tipo:'duvida',txt,em:Date.now()}]])},
+ respondeDuvida(k,perg,resp){return nuvem.lote([['põe','banco/'+k.split('_').at(-1),{tipo:'duvida',perg,resp,t:'',a:'',em:Date.now()}],['tira','propostas/'+k]])},
  tiraProposta(k){return nuvem.lote([['tira','propostas/'+k]])},
  /* ---------- Sala de Leitura ---------- */
  euNaSala(){return{n:this.eu.nome,av:this.eu.av||''}},
