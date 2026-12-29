@@ -1,5 +1,6 @@
 {
   "name": "avisos-volta-ao-mundo",
+  "workers_dev": true,
   "main": "src/index.js",
   "compatibility_date": "2026-01-01",
   // CAIXA guarda a chave dos avisos e os celulares que pediram para receber. O Cloudflare cria sozinho.
