@@ -19,7 +19,7 @@ function porqueSugiro(b,ap){let m=null;const meus=tracos(b).filter(([k])=>k!=='e
  const n=nota(m.x.id,eu)?.n,mesmo=m.c.some(([k])=>k==='a'),comum=m.c.filter(([k])=>k!=='a').sort((x,y)=>y[2]-x[2]).slice(0,3).map(([k,x])=>k==='p'?x:x.toLowerCase());
  return(favorito(m.x.id,eu)?'“'+m.x.t+'” é um dos seus favoritos':n>3?'Você deu '+n+' estrelas para “'+m.x.t+'”':'Você indica “'+m.x.t+'”')+'. '+(mesmo?'Mesma autoria.':'Em comum: '+comum.join(', ')+'.')}
 // Um por autoria e no máximo dois por país, para a lista não ficar toda igual.
-function variados(l,n){const a={},p={},v=[];for(const x of l){const k=cru(x.b.a.split(',')[0]);if(a[k]||(p[x.b.p]||0)>1)continue;a[k]=1;p[x.b.p]=(p[x.b.p]||0)+1;v.push(x);if(v.length===n)break}return v}
+function variados(l,n){const a={},p={},v=[];for(const x of l){const k=cru(x.b.a.split(',')[0]);if(a[k]||x.b.p&&(p[x.b.p]||0)>1)continue;a[k]=1;p[x.b.p]=(p[x.b.p]||0)+1;v.push(x);if(v.length===n)break}return v}
 function daEstante(ap){const fora=new Set(dispenso());const l=B.filter(b=>b.p!=='Outros'&&naoLi(b)&&!lendoAgora(b.id,eu)&&!querMarca(b.id,eu)&&!parado(b.id,eu)&&!naoIndica(b.id,eu)&&naOrdem(b,[eu])&&!fora.has(chaveNovo(b))&&podeSugerir(b,ap)).map(b=>({b,s:pontos(b,ap)})).sort((x,y)=>y.s-x.s);let r=l.filter(x=>!puladas.has(x.b.id));if(!r.length&&l.length){puladas.clear();r=l}return variados(r,5)}
 /* ---------- livros novos ----------
    Só entra o que passa por todas as regras: ISBN do Brasil, editora que já está na estante, ficção, sinopse de verdade, país de quem escreveu confirmado e nada repetido. */

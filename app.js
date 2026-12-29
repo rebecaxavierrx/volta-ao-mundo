@@ -67,7 +67,7 @@ const usado=id=>QUEM.some(q=>['marcas','desejos','favoritos','rotas'].some(c=>T[
 /* ---------- livros repetidos ---------- */
 // Um livro que elas incluíram pode entrar depois em livros.js. Aqui os dois viram um só na tela, com os registros dos dois; no banco nada é apagado.
 const GEMEOS=new Map(),VIDANAESTANTE=new Set(),ORIGEM=new Map();let indiceTit=null;const achouGrafia=new Map();
-const tituloDe=t=>semArtigo(cru(String(t).replace(/\([^)]*edi[çc][ãa]o[^)]*\)/gi,''))),titulos=t=>{const i=tituloDe(t),c=tituloDe(String(t).split(':')[0]);return c&&c!==i?[i,c]:[i]};
+const tituloDe=t=>semArtigo(cru(String(t).replace(/\([^)]*(edi[çc][ãa]o|de bolso|pocket|capa dura)[^)]*\)/gi,''))),titulos=t=>{const i=tituloDe(t),c=tituloDe(String(t).split(':')[0]);return c&&c!==i?[i,c]:[i]};
 const mesmaAutoria=(a,b)=>{const x=cru(a).split(' ').filter(w=>w.length>2),y=cru(b).split(' ').filter(w=>w.length>2);return x.length>0&&y.length>0&&(x.at(-1)===y.at(-1)||x.filter(w=>y.includes(w)).length>1)};
 // Subtítulo só é ignorado quando um dos dois não tem subtítulo: assim volumes de uma série não se misturam.
 const ehRepetido=(x,y)=>{const a=titulos(x.t),b=titulos(y.t);return a[0]!==''&&(a[0]===b[0]||a.length+b.length===3&&a.at(-1)===b.at(-1))&&mesmaAutoria(x.a,y.a)};
