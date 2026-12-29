@@ -9,7 +9,7 @@
 #entrada h2{color:inherit}#entrada input{width:100%}
 @media(prefers-reduced-motion:reduce){.chave input,.chave input::after{transition:none}}
 .aviso18{background:#ffe1d2;color:var(--tinta);border-radius:14px;padding:12px 14px;font-weight:700}
-.caminhos{display:grid;gap:8px;margin-top:10px}.caminho{display:grid;grid-template-columns:auto 1fr;gap:10px;text-align:left;background:#fff;width:100%;padding:10px 12px}.caminho .bola{width:44px;height:44px;margin:0}.caminho small{display:block;font-weight:400;color:var(--fraco);font-size:15px}
+
 .faixa{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:6px 0}.faixa i{height:10px;border-radius:5px;background:#e3d3e2}.faixa i.on{background:#0b7d63}
 .grande{font-size:21px;font-weight:700;line-height:1.35}.papo{display:grid;gap:12px}
 .fala{background:#fff;color:var(--tinta);border-radius:18px;padding:14px;display:grid;gap:10px}.fala.minha{background:#ffe9a8}.quemfala{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.quemfala .bola{width:34px;height:34px;margin:0}.quemfala small{color:var(--fraco)}.textofala{white-space:pre-wrap;overflow-wrap:anywhere}
@@ -21,3 +21,10 @@
 .tipoconvite{display:grid;gap:6px}.tipoconvite p{margin:0 0 8px}
 .tiposconvite{display:grid;gap:8px;background:#f3e4f0;border-radius:18px;padding:16px}.tiposconvite h3{margin:0 0 4px}.tiposconvite button:disabled{opacity:.5}
 .cadastro{display:grid;gap:14px;text-align:left}.campoano{display:grid;gap:10px}.campoano p{margin:0}#entrada .campoano .fraco{color:var(--tinta)}#e-data{letter-spacing:.08em}
+.tabuleiro{position:relative;aspect-ratio:100/112;background:radial-gradient(circle at 80% 12%,#3fd0c8 0 14%,transparent 15%),radial-gradient(circle at 12% 60%,#22c3bb 0 16%,transparent 17%),#14b8b0;border-radius:22px;overflow:hidden}.tabuleiro>svg{position:absolute;inset:0;width:100%;height:100%}
+.ilha{position:absolute;padding:0;min-height:0;overflow:visible;width:66px;height:50px;margin:-22px 0 0 -33px;display:grid;place-items:center;border-radius:58% 42% 55% 45%/60% 55% 45% 40%;background:#8fcf6a;border:6px solid #ffe3a1;box-shadow:0 0 0 4px rgba(255,255,255,.35)}.ilha i{font:normal 24px/1 sans-serif;filter:grayscale(1);opacity:.5}.ilha small{position:absolute;top:calc(100% + 1px);font-weight:700;font-size:14px;line-height:1.2;background:#fffaf0;color:var(--tinta);border-radius:8px;padding:0 6px;white-space:nowrap}
+.ilha.ganha{border-color:#fff}.ilha.ouro{border-color:var(--sol);box-shadow:0 0 0 4px var(--tinta)}:is(.ilha.ganha,.ilha.ouro) i{filter:none;opacity:1}
+.tabuleiro .peao{position:absolute;width:46px;height:46px;margin:-46px 0 0 -23px;border:3px solid #fff;box-shadow:0 3px 0 rgba(43,15,51,.45);transform:translateX(var(--dx,0));z-index:3}.tabuleiro .peao.junto{width:38px;height:38px;margin:-38px 0 0 -19px}.tabuleiro .peao.anda{animation:pula .42s ease-in-out infinite}@keyframes pula{50%{transform:translate(var(--dx,0),-9px)}}
+.quemjoga{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.quemjoga .chip{display:flex;gap:8px;align-items:center;text-align:left;justify-content:flex-start;background:#fff;padding:8px 10px;width:100%}.quemjoga .bola{flex:none;width:34px;height:34px;margin:0}.quemjoga b,.quemjoga small{display:block;overflow-wrap:anywhere}.quemjoga small{font-weight:400;font-size:14px}
+.selos{display:flex;gap:6px;justify-content:center;width:100%;padding:6px 0}.selos .selo{width:42px;height:42px;font-size:20px}.meusselos{text-align:center}.meusselos .lapis{margin:0 auto}
+.troia{position:absolute;width:54px;margin:-16px 0 0 -27px;text-align:center;font-size:26px;line-height:1}.troia small{display:block;width:max-content;margin:2px auto 0;font-weight:700;font-size:14px;line-height:1.2;background:#fffaf0;color:var(--tinta);border-radius:8px;padding:0 6px}.barco{position:absolute;left:12%;top:12%;font-size:34px;line-height:1}

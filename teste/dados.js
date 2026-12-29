@@ -10,7 +10,7 @@ const COMDONA=new Set(['marcas','avaliacoes','paises','progresso','favoritos','d
 const tipoConvite=v=>({a:'app',j:'ja'})[String(v)[0]]||'ler',VAGAS={ler:['1','2','3'],app:['a1','a2','a3'],ja:['j1','j2','j3']};
 const loja={
  chegou:new Set(),v2:!!FIREBASE,uid:'',eu:null,pares:[],par:null,minha:{},dela:{},pedido:null,
- M:{},O:{},L:{},fios:{},fiosPar:[],gosto:null,gostoChegou:false,banco:{},propostas:{},revisa:false,salas:{},chamados:{},sala:{id:'',passos:{},falas:{}},
+ M:{},O:{},L:{},fios:{},fiosPar:[],gosto:null,gostoChegou:false,banco:{},propostas:{},revisa:false,outros:{},fiosOutros:{},aceitos:{},passosDe:{},fiosPassos:{},salas:{},chamados:{},sala:{id:'',passos:{},falas:{}},
  async iniciar(aoMudar){
   this.avisar=aoMudar;if(this.v2)return;
   let g=null;try{g=JSON.parse(localStorage.getItem('volta-demo'))}catch(e){}
@@ -24,14 +24,21 @@ const loja={
   nuvem.ouvir('pessoas/'+uid+'/libera',o=>{this.minha=o;this.chegouLibera=true;this.confereJunto();this.confereSalas();this.monta('lendo')},falha('libera'));
   nuvem.ouvir('lacos',o=>this.poePares(o),falha('lacos'),['pessoas','array-contains',uid]);
   nuvem.ouvirUm('pessoas/'+uid+'/privado/gosto',(x,cache)=>{if(x||!cache){this.gosto=x;this.gostoChegou=true;this.avisar('gosto')}},falha('gosto'));
+  nuvem.ouvir('convites',o=>{this.aceitos=o;this.avisar('sino')},()=>{},['de','==',uid]);
   nuvem.ouvir('banco',o=>{this.banco=o;this.avisar('banco')},()=>{});
   nuvem.ouvir('propostas',o=>{this.propostas=o;this.revisa=true;this.avisar('banco')},()=>{});
-  nuvem.ouvir('salas',o=>{this.salas=o;if(this.sala.id&&!o[this.sala.id])this.olhaSala('');this.confereSalas();this.avisar('salas')},()=>{},['pessoas','array-contains',uid]);
+  nuvem.ouvir('salas',o=>{this.salas=o;if(this.sala.id&&!o[this.sala.id])this.olhaSala('');this.confereSalas();this.ouvePassos();this.avisar('salas')},()=>{},['pessoas','array-contains',uid]);
   nuvem.ouvir('salas',o=>{this.chamados=o;this.avisar('salas')},()=>{},['chamadas','array-contains',uid])},
- async poePares(o){const antes=this.pares;this.pares=Object.entries(o).sort((a,b)=>a[1].em-b[1].em).map(([laco,x])=>{const uid=x.pessoas.find(p=>p!==this.uid);return antes.find(p=>p.uid===uid)||{uid,laco,nome:guarda.ler('volta-nome-'+uid)||'…',av:''}});
+ async poePares(o){const antes=this.pares;this.pares=Object.entries(o).sort((a,b)=>a[1].em-b[1].em).map(([laco,x])=>{const uid=x.pessoas.find(p=>p!==this.uid);return antes.find(p=>p.uid===uid&&p.em===x.em)||{uid,laco,em:x.em,convite:x.convite,nome:guarda.ler('volta-nome-'+uid)||'…',av:''}});
   const quero=guarda.ler('volta-par-'+this.uid),p=this.pares.find(p=>p.uid===this.par?.uid)||this.pares.find(p=>p.uid===quero)||this.pares[0]||null;if(p!==this.par)this.escolhe(p);else this.avisar('pares');
+  // Para o sino: o que cada companheira me mandou, mesmo que o app esteja mostrando outra.
+  for(const u in this.fiosOutros)if(!this.pares.some(p=>p.uid===u)){this.fiosOutros[u].forEach(f=>f());delete this.fiosOutros[u];delete this.outros[u]}
+  for(const p of this.pares)if(!this.fiosOutros[p.uid]){this.outros[p.uid]={};this.fiosOutros[p.uid]=['comentarios','postais','reacoes','lendo'].map(c=>nuvem.ouvir('lacos/'+p.laco+'/'+c,o=>{if(this.outros[p.uid])this.outros[p.uid][c]=o;this.avisar('sino')},()=>{}))}
+  for(const p of this.pares)this.quemChamou(p);
   // O nome de cada companheira é o que ela mesma escolheu.
   await Promise.all(this.pares.map(async p=>{try{const x=await nuvem.ler('pessoas/'+p.uid);if(x)this.batiza(p,x)}catch(e){}}));this.avisar('pares')},
+ // Foi ela que aceitou o meu convite, ou eu que aceitei o dela? Fica guardado, porque o convite usado some depois.
+ async quemChamou(p){if(p.chamou||!p.convite)return;const k='volta-convite-'+p.convite,g=guarda.ler(k);if(g){p.chamou=g;return}if(this.eu?.convite===p.convite)p.chamou='ela';else try{const c=await nuvem.ler('convites/'+p.convite);if(!c)return;p.chamou=c.de===this.uid?'eu':'ela'}catch(e){return}guarda.pôr(k,p.chamou);this.avisar('sino')},
  batiza(p,x){p.nome=x.nome;p.av=x.av||'';guarda.pôr('volta-nome-'+p.uid,x.nome)},
  escolhe(p){for(const f of[...Object.values(this.fios),...this.fiosPar])f();this.fios={};this.fiosPar=[];this.O={};this.L={};this.dela={};this.pedido=null;this.par=p;QUEM.splice(0,2,...p?['eu','prima']:['eu']);
   if(p){guarda.pôr('volta-par-'+this.uid,p.uid);const vale=f=>(...a)=>{if(this.par===p)f(...a)},nada=()=>{};
@@ -98,14 +105,17 @@ const loja={
  tiraProposta(k){return nuvem.lote([['tira','propostas/'+k]])},
  /* ---------- Sala de Leitura ---------- */
  euNaSala(){return{n:this.eu.nome,av:this.eu.av||''}},
- olhaSala(id){if(this.sala.id===id)return;for(const f of this.fiosSala||[])f();this.fiosSala=[];this.sala={id,passos:{},falas:{}};if(!id)return;for(const c of['passos','falas'])this.fiosSala.push(nuvem.ouvir('salas/'+id+'/'+c,o=>{if(this.sala.id!==id)return;this.sala[c]=o;this.avisar('salas')},()=>{}))},
+ olhaSala(id){if(this.sala.id===id)return;for(const f of this.fiosSala||[])f();this.fiosSala=[];this.sala={id,passos:{},falas:{}};if(!id)return;for(const c of['passos','falas'])this.fiosSala.push(nuvem.ouvir('salas/'+id+'/'+c,o=>{if(this.sala.id!==id)return;this.sala[c]=o;if(c==='passos')this.sala.ok=true;this.avisar('salas')},()=>{}))},
  async criaSala(b){const id=novoId('g');await nuvem.lote([['põe','salas/'+id,{livro:b.id,t:b.t,a:b.a,e:b.e||'',dona:this.uid,pessoas:[this.uid],chamadas:[],nomes:{[this.uid]:this.euNaSala()},perg:0,em:Date.now()}]]);return id},
  chamaSala(id,uid){return nuvem.lote([['muda','salas/'+id,{chamadas:[...this.salas[id].chamadas,uid]}]])},
  entraSala(id){const x=this.chamados[id];return nuvem.lote([['muda','salas/'+id,{pessoas:[...x.pessoas,this.uid],chamadas:x.chamadas.filter(u=>u!==this.uid),['nomes.'+this.uid]:this.euNaSala()}]])},
  recusaSala(id){return nuvem.lote([['muda','salas/'+id,{chamadas:this.chamados[id].chamadas.filter(u=>u!==this.uid)}]])},
  saiSala(id){const x=this.salas[id];return nuvem.lote([['tira','salas/'+id+'/passos/'+this.uid],['muda','salas/'+id,{pessoas:x.pessoas.filter(u=>u!==this.uid)}]])},
  async encerraSala(id){const l=[];for(const c of['passos','falas'])for(const k of Object.keys(await nuvem.lista('salas/'+id+'/'+c)))l.push(['tira','salas/'+id+'/'+c+'/'+k]);while(l.length>400)await nuvem.lote(l.splice(0,400));return nuvem.lote([...l,['tira','salas/'+id]])},
- andaSala(id,p){return nuvem.lote([['põe','salas/'+id+'/passos/'+this.uid,{p,em:Date.now()}]])},
+ // Acompanha a trilha de todas as minhas salas, para o selo chegar mesmo com a sala fechada.
+ ouvePassos(){for(const s in this.fiosPassos)if(!this.salas[s]){this.fiosPassos[s]();delete this.fiosPassos[s];delete this.passosDe[s]}for(const s in this.salas)this.fiosPassos[s]||=nuvem.ouvir('salas/'+s+'/passos',o=>{this.passosDe[s]=o;guardaSelos(s)},()=>{delete this.fiosPassos[s]})},
+ // enc guarda com quem parei na mesma casa: quem estava longe do celular recebe o selo quando abrir o app.
+ andaSala(id,p,pc=p*25){const ps=this.passosDe[id]||{},enc={...ps[this.uid]?.enc},com=noMesmoLugar(id,pc);if(com.length){const n=trechoDe(pc),v=enc[n];if(com.length>(v?.com.length||0))enc[n]={com,tudo:com.length===this.salas[id].pessoas.length-1,em:Date.now()}}return nuvem.lote([['põe','salas/'+id+'/passos/'+this.uid,{p,pc,enc,em:Date.now()}]])},
  falaSala(id,v){return nuvem.lote([['põe','salas/'+id+'/falas/'+novoId('f'),{quem:this.uid,...v,r:{},em:Date.now()}]])},
  reageSala(id,k,e){const r={...this.sala.falas[k].r};if(e)r[this.uid]=e;else delete r[this.uid];return nuvem.lote([['muda','salas/'+id+'/falas/'+k,{r}]])},
  apagaFala(id,k){return nuvem.lote([['tira','salas/'+id+'/falas/'+k]])},
