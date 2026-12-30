@@ -67,3 +67,4 @@
 .vendo button[aria-pressed=true]{background:var(--tinta);color:#fff}
 .quemapa .outrem{flex:0 1 auto;min-width:0;padding:4px 14px 4px 6px}.quemapa .outrem>.corta:first-child{padding-left:8px}.corta{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.quemapa i{font-style:normal;font-size:14px}.montinho{display:inline-flex;flex:none}.montinho .bola+.bola{margin-left:-14px}.quemapa button:first-child{padding:4px 16px 4px 6px}
 .maisgente{font:700 13px Atkinson,sans-serif;fill:#fff}#folha .pessoa[aria-pressed=true]{box-shadow:inset 0 0 0 3px var(--tinta)}
+.pessoa>i,.pessoa .sinal,.sinal{flex:none}
