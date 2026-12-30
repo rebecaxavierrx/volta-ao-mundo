@@ -26,7 +26,7 @@ const loja={
   nuvem.ouvirUm('pessoas/'+uid+'/privado/gosto',(x,cache)=>{if(x||!cache){this.gosto=x;this.gostoChegou=true;this.avisar('gosto')}},falha('gosto'));
   nuvem.ouvir('convites',o=>{this.aceitos=o;this.avisar('sino')},()=>{},['de','==',uid]);
   nuvem.ouvir('banco',o=>{const e=Object.entries(o);this.banco=Object.fromEntries(e.filter(([,x])=>x.tipo!=='duvida'));this.respostas=Object.fromEntries(e.filter(([,x])=>x.tipo==='duvida'));this.avisar('banco')},()=>{});
-  nuvem.ouvir('propostas',o=>{this.propostas=o;this.revisa=true;this.avisar('banco')},()=>{});
+  nuvem.ouvir('propostas',o=>{this.propostas=o;this.revisa=true;this.avisar('banco')},()=>{this.propostas={};this.revisa=false;this.avisar('banco')});
   nuvem.ouvir('salas',o=>{this.salas=o;if(this.sala.id&&!o[this.sala.id])this.olhaSala('');this.confereSalas();this.ouvePassos();this.avisar('salas')},()=>{},['pessoas','array-contains',uid]);
   nuvem.ouvir('salas',o=>{this.chamados=o;this.avisar('salas')},()=>{},['chamadas','array-contains',uid])},
  // Logo depois de aceitar um convite, o servidor pode ainda recusar a leitura: tenta mais algumas vezes.

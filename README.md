@@ -6,7 +6,7 @@ Aplicativo de leitura, por convite, para ler um livro de cada país: mapa, sorte
 
 - `livros.js`: a estante, com um livro por linha.
 - `config.js`: dados do Firebase e a versão. Com `FIREBASE=null`, o app funciona como demonstração. Mude `VERSAO` a cada atualização para os celulares recarregarem. Toda versão nova ganha também uma linha em `MUDOU`, no `ajuda.js`: é o aviso “O que mudou”, que aparece uma vez para cada pessoa.
-- `dados.js`: onde cada registro mora. `pessoas.js`, `gosto.js` e `sala.js`: convites, gostos e leitura em grupo.
+- `dados.js`: onde cada registro mora. `pessoas.js`, `gosto.js` e `sala.js`: convites, gostos e leitura em grupo. `gente.js`: perfis públicos, seguir e o feed “Todo mundo”.
 - `migra.js`: traz os registros do app antigo, de duas pessoas. Só lê os antigos; nunca apaga.
 - `firestore-regras.txt`: regras do banco. Os e-mails reais ficam só no painel do Firebase.
 

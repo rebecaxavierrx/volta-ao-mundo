@@ -9,7 +9,7 @@ const MAXAPARELHOS = 5, SERVICOS = /^https:\/\/([a-z0-9-]+\.)*(googleapis\.com|p
 const TEXTOS = {
   recado: t => 'mandou um recado sobre ' + t, postal: t => 'mandou um postal de ' + t, reacao: t => 'reagiu ao seu recado em ' + t,
   novidade: () => 'reagiu a uma novidade sua', junto: t => 'quer ler com você: ' + t, terminou: t => 'terminou de ler ' + t,
-  chamou: t => 'chamou você para a sala de ' + t, fala: t => 'escreveu na sala de ' + t, aceitou: () => 'agora lê com você', teste: () => ''
+  chamou: t => 'chamou você para a sala de ' + t, fala: t => 'escreveu na sala de ' + t, aceitou: () => 'agora lê com você', segue: () => 'quer seguir você', seguiu: () => 'aceitou seu pedido para seguir', teste: () => ''
 };
 
 let chaves = null;
@@ -106,7 +106,9 @@ export default {
         const eu = await le(env, q, 'pessoas/' + q.uid); if (!eu) return diz({ erro: 'sem conta' }, 403);
         const livro = String(x.livro || '').replace(/\s+/g, ' ').trim().slice(0, 80), corpo = frase(livro ? '“' + livro + '”' : 'um livro');
         const sala = x.sala && /^[A-Za-z0-9]{1,60}$/.test(x.sala) ? await le(env, q, 'salas/' + x.sala) : null;
-        const pode = async y => sala ? [...sala.pessoas || [], ...sala.chamadas || []].includes(y) : !x.sala && !!await le(env, q, 'lacos/' + [q.uid, y].sort().join('_'));
+        // Seguir: o aviso só sai se o pedido (ou o aceite) existe mesmo.
+        const segue = x.tipo === 'segue' ? async y => !!await le(env, q, 'segue/' + q.uid + '_' + y) : x.tipo === 'seguiu' ? async y => (await le(env, q, 'segue/' + y + '_' + q.uid))?.ok === true : null;
+        const pode = async y => segue ? segue(y) : sala ? [...sala.pessoas || [], ...sala.chamadas || []].includes(y) : !x.sala && !!await le(env, q, 'lacos/' + [q.uid, y].sort().join('_'));
         const foi = await Promise.all(para.map(async y => await pode(y) ? entrega(env, y, { t: String(eu.nome || 'Alguém').slice(0, 30), c: corpo, k: x.tipo + (x.sala || '') + livro }) : 0));
         return diz({ foi: foi.reduce((a, b) => a + b, 0) });
       }
