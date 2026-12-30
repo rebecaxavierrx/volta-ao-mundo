@@ -71,6 +71,7 @@ function fPerguntar(){let indo=false;const t=h('textarea',{id:'duvida-txt',rows:
 /* ---------- o que mudou ---------- */
 // Toda versão nova ganha uma linha aqui, a mais nova primeiro: [versão, para todos, só para o app com contas]. Curto e na língua de quem usa.
 const MUDOU=[
+ [84,[['💌','Caixa de postais nova: recebidos e enviados, de todos ou de uma pessoa só. Fica no Feed e na aba Eu.'],['👤','No perfil de alguém, “Nossos postais” mostra os que vocês trocaram.'],['📚','“Tonico e Carniça”, de José Rezende Filho, agora aparece com editora e sinopse.']]],
  [83,[['📚','Nas listas de livros e de pessoas do postal e do “Contar”, o botão “Ver mais” mostra o restante.']]],
  [82,[['📰','Suas leituras e avaliações agora aparecem para você no feed, como seus seguidores veem.'],['📖','O feed também mostra o que cada um está lendo e quanto já leu, se a pessoa abriu “Lendo agora”.'],['👤','“Em comum com você” aparece só no perfil dos outros, e agora compara estilos também.']]],
  [81,[['📚','“Sonetos completos”, de Florbela Espanca, agora aparece com editora e sinopse.']]],

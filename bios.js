@@ -1,5 +1,6 @@
 // Quem escreveu, em até 250 caracteres. A chave é o nome como está em livros.js.
 const BIOS={
+"José Rezende Filho":"Pernambucano do Recife (1929–1977), passou a infância em Carpina e foi jornalista. Escreveu Tonico, da Série Vaga-Lume, e morreu antes de terminar a continuação, Tonico e Carniça, concluída por Assis Brasil.",
 "Florbela Espanca":"Portuguesa de Vila Viçosa, no Alentejo (1894–1930), é uma das grandes poetas da língua. Publicou em vida Livro de Mágoas e Livro de Sóror Saudade; Charneca em Flor saiu pouco depois de sua morte, aos 36 anos.",
 "Selma Lagerlöf":"Sueca (1858–1940), foi a primeira mulher a ganhar o Nobel de Literatura, em 1909. Misturava lendas da sua região com a vida do campo. É autora de A saga de Gösta Berling e A maravilhosa viagem de Nils Holgersson.",
 "Grazia Deledda":"Italiana da Sardenha (1871–1936), ganhou o Nobel de 1926. Seus romances mostram a vida na ilha natal, entre paixão, culpa e tradição.",

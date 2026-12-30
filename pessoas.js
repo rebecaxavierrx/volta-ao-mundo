@@ -70,7 +70,7 @@ async function entraNaNuvem(){capaEntrada(h('p',{},'Abrindo…'));await carrega(
 function avisosConta(){const r=[],geral=(k,em,nome,t,ir,p)=>r.push({k,em,de:{nome,bola:()=>p?bolaDe(p):h('span',{class:'bola','aria-hidden':'true'},'✉️')},t,ir});
  for(const p of loja.pares){const f=s=>s===loja.uid?'eu':s===p.uid?'prima':s,o=loja.outros[p.uid]||{},D={},muda=()=>{if(loja.par!==p){dono=eu;donaLidos='';loja.escolhe(p)}};
   for(const c of['reacoes','comentarios','postais'])D[c]=Object.fromEntries(Object.entries(o[c]||{}).map(([k,x])=>[k.split('--').map(f).join('--'),loja.troca(x,f)]));if(p===loja.par)D.indicacoes=T.indicacoes;
-  r.push(...avisosCom(D,'prima',{nome:p.nome,bola:()=>bolaDe(p)},muda));
+  r.push(...avisosCom(D,'prima',{uid:p.uid,nome:p.nome,bola:()=>bolaDe(p)},muda));
   if(p.chamou==='eu')geral('l-'+p.laco+p.em,p.em,p.nome,'aceitou seu convite'+seSegue(p.uid),()=>abre(()=>fPessoa(p.uid)),p);else if(p.em)geral('l-'+p.laco+p.em,p.em,p.nome,'agora lê com você'+seSegue(p.uid),()=>abre(()=>fPessoa(p.uid)),p);
   const j=o.lendo?.juntas,b=j?.id&&acha(j.novo||j.id);if(b&&!(menor()&&ehAdulto(b.id))&&j.quem===p.uid)geral('j-'+p.laco+b.id+j.em,j.em,p.nome,'quer ler com você: “'+b.t+'”',()=>{muda();vai('lendo')},p)}
  for(const[k,x]of Object.entries(loja.aceitos))if(x.por&&tipoConvite(x.vaga)==='app')geral('a-'+k,0,'Alguém','aceitou seu convite e já está usando o app',()=>abre(fConvites));
