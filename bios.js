@@ -1,5 +1,6 @@
 // Quem escreveu, em até 250 caracteres. A chave é o nome como está em livros.js.
 const BIOS={
+"Florbela Espanca":"Portuguesa de Vila Viçosa, no Alentejo (1894–1930), é uma das grandes poetas da língua. Publicou em vida Livro de Mágoas e Livro de Sóror Saudade; Charneca em Flor saiu pouco depois de sua morte, aos 36 anos.",
 "Selma Lagerlöf":"Sueca (1858–1940), foi a primeira mulher a ganhar o Nobel de Literatura, em 1909. Misturava lendas da sua região com a vida do campo. É autora de A saga de Gösta Berling e A maravilhosa viagem de Nils Holgersson.",
 "Grazia Deledda":"Italiana da Sardenha (1871–1936), ganhou o Nobel de 1926. Seus romances mostram a vida na ilha natal, entre paixão, culpa e tradição.",
 "Doris Lessing":"Britânica (1919–2013) criada na atual Zimbábue, ganhou o Nobel de 2007. Escreveu sobre política, feminismo e colonialismo, do realismo à ficção científica. Sua obra mais famosa é O carnê dourado.",
