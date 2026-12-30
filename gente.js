@@ -122,20 +122,27 @@ function carimbosDe(v){const l=v.pais,vejo=todosPais===v.u?l:l.slice(0,6);return
 function rotasCruzadas(v){const comum=v.pais.filter(i=>visitou(i,eu)),nova=v.pais.filter(i=>!visitou(i,eu));return h('section',{class:'missao',id:'cruzam'},h('h2',{},'Quando as rotas se cruzam'),h('p',{},comum.length?'Vocês dois já passaram por '+(comum.length===1?NOMEPAIS[comum[0]]:nPaises(comum.length))+'.':'Vocês ainda não passaram pelo mesmo país.'),
  nova.length?[h('p',{},v.nome+' já foi, e você ainda não:'),h('div',{class:'chips'},nova.slice(0,6).map(i=>h('button',{class:'chip',onclick:()=>abrePais(i)},(BANDEIRA[NOMEPAIS[i]]||'')+' '+NOMEPAIS[i])))]:null)}
 let todosPais='';
-let todosDela='';
 function fGente(u){const v=vitrineDe(u);if(!v)return h('p',{},gente.cheia[u]?'Esta pessoa não aparece mais por aqui.':'Abrindo…');const e=gente.vou[u],meuPar=loja.pares.some(p=>p.uid===u),faz=(f,...a)=>async ev=>{const b=ev.currentTarget;b.disabled=true;await f(...a);if(b.isConnected)b.disabled=false};
- return[h('div',{class:'cartao prima passe'},h('small',{},'PASSAPORTE'),bolaDe(v),h('h1',{},v.nome),h('p',{},[v.pais?.length?'🌍 '+nPaises(v.pais.length):'',v.lp?'Agora: '+(BANDEIRA[v.lp]||'')+' '+v.lp:'',meuPar?'Lê com você':''].filter(Boolean).join(' · ')||null),v.aberto?botaoReage(v,VIAGEM):null),
+ return[h('div',{class:'cartao prima passe'},bolaDe(v),h('div',{},h('small',{},'PASSAPORTE'),h('h1',{},v.nome),h('p',{},[v.pais?.length?'🌍 '+nPaises(v.pais.length):'',v.lp?'Agora: '+(BANDEIRA[v.lp]||'')+' '+v.lp:'',meuPar?'Lê com você':''].filter(Boolean).join(' · ')||null)),v.aberto?botaoReage(v,VIAGEM):null),
  u===loja.uid?null:e?.ok?duasVezes('✓ Seguindo a viagem','Deixar de seguir?',()=>deixaSeguir(u)):e?[h('p',{class:'fechado'},'Pedido enviado. Agora é com '+v.nome+'.'),e.nao?null:h('button',{onclick:faz(deixaSeguir,u)},'Cancelar o pedido')]:h('button',{class:'forte',id:'seguir',onclick:faz(pedeSeguir,u,v)},leComigo(u)?'🧭 Seguir a viagem':'🧭 Pedir para seguir a viagem'),
  !gente.cheia[u]?h('p',{role:'status'},'Abrindo…'):!v.aberto?h('p',{class:'fechado'},h('span',{'aria-hidden':'true'},'🔒 '),v.mais&&!e?.ok?v.nome+' só mostra a viagem para quem segue.':v.nome+' viaja em segredo.'):v.mais&&!e?.ok&&u!==loja.uid?h('p',{class:'fraco'},'Quem segue '+v.nome+' vê mais.'):null,
  ...abasDela(v)]}
 // Leituras vem primeiro: é o que se vem ver. A aba de viagem só existe se a pessoa mostra os países.
 let abaDela='livros',abaDeQuem='';
-function abasDela(v){const u=v.u,ls=v.lidos||[],mostra=todosDela===u?ls:ls.slice(0,9),temLivros=!!(v.lendo?.length||v.notas?.length||ls.length),temViagem=!!v.pais?.length;if(abaDeQuem!==u){abaDeQuem=u;abaDela='livros'}const aba=!temLivros?'viagem':!temViagem?'livros':abaDela;
+function abasDela(v){const u=v.u,ls=v.lidos||[],ns=v.notas||[],ld=v.lendo||[],resto=(l,n,k,txt)=>l.length>n?h('button',{class:'verdela','data-tudo':k,onclick:()=>{quantosDela=30;ordemDela='novos';abre(()=>fTudoDela(u,k))}},txt+' ('+l.length+')'):null,temLivros=!!(v.lendo?.length||v.notas?.length||ls.length),temViagem=!!v.pais?.length;if(abaDeQuem!==u){abaDeQuem=u;abaDela='livros'}const aba=!temLivros?'viagem':!temViagem?'livros':abaDela;
  return[temLivros&&temViagem?h('div',{class:'abas donos',id:'abas-dela',role:'group','aria-label':'Passaporte de '+v.nome},[['livros','📚 Leituras'],['viagem','🌍 Viagem']].map(([k,t])=>h('button',{'aria-pressed':String(aba===k),onclick:()=>{abaDela=k;desenhaFolha()}},t))):null,
  ...aba==='viagem'?temViagem?[h('h2',{},v.pais.length===1?'1 carimbo':v.pais.length+' carimbos'),carimbosDe(v),u===loja.uid?null:rotasCruzadas(v)]:[]:[
- blocoLivros('Viajando agora',v.lendo,v,true),
- v.notas?.length?[h('h2',{},'Notícias da viagem'),h('div',{class:'folha-dia'},v.notas.slice(0,20).map(x=>cartaoFeito({x,em:x.em,v},true)))]:null,
- blocoLivros(ls.length===1?'1 livro na bagagem':ls.length+' livros na bagagem',mostra,v),ls.length>mostra.length?h('button',{onclick:()=>{todosDela=u;desenhaFolha()}},'Ver os '+ls.length):null]]}
+ blocoLivros('Viajando agora',ld.slice(0,3),v,true),resto(ld,3,'lendo','Ver tudo o que está lendo'),
+ // Na primeira página, as resenhas com texto passam na frente.
+ ns.length?[h('h2',{},'Notícias da viagem'),h('div',{class:'folha-dia'},[...ns].sort((a,b)=>!!b.txt-!!a.txt).slice(0,3).map(x=>cartaoFeito({x,em:x.em,v},true))),resto(ns,3,'notas','Ver todas as notas')]:null,
+ blocoLivros(ls.length===1?'1 livro na bagagem':ls.length+' livros na bagagem',ls.slice(0,6),v),resto(ls,6,'lidos','Ver a bagagem toda')]]}
+/* A lista inteira fica numa página à parte, de 30 em 30, por data ou por país. */
+let quantosDela=30,ordemDela='novos';
+function fTudoDela(u,k){const v=vitrineDe(u),l=v?.[k]||[];if(!l.length)return h('p',{},'Não há nada aqui agora.');const pais=x=>paradaDe(x).p||'Sem país',por=ordemDela==='pais'?[...l].sort((a,b)=>abc(pais(a),pais(b))):ordemDela==='nota'?[...l].sort((a,b)=>b.n-a.n):l,vejo=por.slice(0,quantosDela),
+  pinta=xs=>k==='notas'?h('div',{class:'folha-dia'},xs.map(x=>cartaoFeito({x,em:x.em,v},true))):blocoLivros('',xs,v,k==='lendo')[1],grupos=new Map();if(ordemDela==='pais')for(const x of vejo){const p=pais(x);grupos.has(p)||grupos.set(p,[]);grupos.get(p).push(x)}
+ return[h('h1',{},{lendo:'Viajando agora',notas:'Notícias da viagem',lidos:'Bagagem'}[k]),h('p',{class:'dequem'},bolaDe(v),v.nome+' · '+l.length+(k==='notas'?l.length===1?' nota':' notas':l.length===1?' livro':' livros')),
+ h('div',{class:'chips',role:'group','aria-label':'Ordem'},[['novos','Recentes'],k==='notas'?['nota','Mais estrelas']:null,['pais','Por país']].filter(Boolean).map(([o,n])=>h('button',{class:'chip','aria-pressed':String(ordemDela===o),onclick:()=>{ordemDela=o;quantosDela=30;desenhaFolha()}},n))),
+ ordemDela==='pais'?[...grupos].map(([p,xs])=>[h('h2',{class:'dia'},(BANDEIRA[p]||'')+' '+p),pinta(xs)]):pinta(vejo),l.length>vejo.length?h('button',{onclick:()=>{quantosDela+=30;desenhaFolha()}},'Ver mais'):null]}
 /* O que eu mostro: uma linha por assunto, três escolhas. Salva na hora. */
 function fMostra(){const g=meuMostra(),jovem=menor(),n=meusSeguidores().length,p=pedidosSeguir().length;
  if(!g.on)return[h('h1',{},'Aparecer em “Todo mundo”'),h('p',{},'As pessoas do app vão ver seu apelido e seu avatar. Nada mais, até você escolher.'),h('p',{},'Diário, trechos, recados e postais nunca aparecem.'),h('button',{class:'forte',id:'apareco',onclick:async e=>{e.currentTarget.disabled=true;await mudaMostra({on:true})}},'Quero aparecer'),h('button',{onclick:()=>volta()},'Agora não')];

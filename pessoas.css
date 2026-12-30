@@ -49,7 +49,7 @@
 .ideia{background:#f3e4f0;border-radius:16px;padding:12px;overflow-wrap:anywhere}
 .sugestao .par .poe{background:#ffcb2e}.sugestao .par .inteiro{grid-column:1/-1}
 .notinha{white-space:nowrap;color:#b3125c;letter-spacing:1px}
-#folha #cruzam{background:#fff4d8}.passe>small{letter-spacing:4px;font-weight:700;width:100%}.solta{border-radius:18px;margin-bottom:10px;border-left:0}#folha .mapinha{margin-bottom:12px}
+#folha #cruzam{background:#fff4d8}.solta{border-radius:18px;margin-bottom:10px;border-left:0}#folha .mapinha{margin-bottom:12px}
 /* Postagens: uma folha por dia, uma linha fina entre elas. */
 .dia{font-size:22px;margin:10px 0 -4px}.folha-dia{background:var(--papel);color:var(--tinta);border-radius:18px;padding:2px 14px}#folha .folha-dia{background:#f3e4f0}.feito{padding:12px 0;display:grid;gap:8px}.feito+.feito{border-top:1px solid rgba(43,15,51,.14)}
 .feito button{background:none;padding:0;text-align:left;justify-content:start;font-weight:400;color:inherit}.quemfez{display:flex;gap:10px;align-items:center;min-height:44px;width:100%;font-size:17px;line-height:1.3}.quemfez .bola{width:36px;height:36px;margin:0;flex:none}.quemfez>span:last-child{flex:1;min-width:0;overflow-wrap:anywhere}
@@ -60,3 +60,5 @@
 .comgesto{position:relative}.comgesto .reacao{position:absolute;left:4px;bottom:4px}.comgesto .acena{width:40px;height:40px;background:rgba(255,253,247,.94);color:var(--tinta);box-shadow:0 1px 4px rgba(43,15,51,.4)}.comgesto .gestinhos{left:-4px;right:auto;padding:2px}.comgesto .gestinhos button{width:38px;height:42px;font-size:21px}
 .passe{position:relative}.passe .reacao{position:absolute;right:10px;top:10px}.passe .acena{background:rgba(255,255,255,.18);color:#fff}.passe .gestinhos{bottom:auto;top:48px}
 #folha .comgesto .capa .bola{display:none}
+#folha .passe{display:flex;text-align:left;align-items:center;gap:14px;padding:14px 56px 14px 14px}.passe>div{flex:1;min-width:0}.passe .bola{width:68px;height:68px;flex:none;margin:0}.passe h1{font-size:30px;margin:0;line-height:1.05}.passe small{letter-spacing:3px;font-size:12px;font-weight:700}.passe p{margin:4px 0 0;font-size:16px;line-height:1.3}
+.verdela{width:100%}.dequem{display:flex;align-items:center;gap:10px}.dequem .bola{width:36px;height:36px;margin:0;flex:none}
