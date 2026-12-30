@@ -70,6 +70,7 @@ function fPerguntar(){let indo=false;const t=h('textarea',{id:'duvida-txt',rows:
 /* ---------- o que mudou ---------- */
 // Toda versão nova ganha uma linha aqui, a mais nova primeiro: [versão, para todos, só para o app com contas]. Curto e na língua de quem usa.
 const MUDOU=[
+ [77,[['🔎','“Livros novos” agora traz também autores que não estão na estante, de mais editoras, se combinarem com o seu gosto.']]],
  [76,[['✨','Na aba Estantes, “Para você” sugere livros a partir das suas notas, corações e polegares, e diz o porquê.'],['🔎','Ali também dá para procurar livros novos, de fora da estante, com edição brasileira.'],['📚','Entraram 28 livros, de Persuasão a cinco livros para entender Cuba.']]],
  [75,[['🏳️','A imagem do seu progresso de leitura agora mostra a bandeira do país do livro.']]],
  [74,[['📤','Agora dá para compartilhar até onde você já leu. Na aba Lendo, toque em “Postar”, ao lado do Diário.'],['💌','No postal, a frase da frente cabe inteira, sem ficar atrás da capa.']]],

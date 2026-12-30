@@ -25,9 +25,14 @@ function daEstante(ap){const fora=new Set(dispenso());const l=B.filter(b=>b.p!==
    Só entra o que passa por todas as regras: ISBN do Brasil, editora que já está na estante, ficção, sinopse de verdade, país de quem escreveu confirmado e nada repetido. */
 const CACADAS=5,AUTOPUB=/clube de autores|independent|bibliomundi|viseu|chiado|simpl[íi]ssimo|uiclap|amazon/i,FORAEDITORA=/^(tag|portal|revista|seguinte|galera|arqueiro|fflch|unb|imprensa)/,CRISTAO=/(romance|fic[çc][ãa]o|literatura) (crist|evang[ée]lic|gospel)|christian (fiction|romance)|\bgospel\b/i,ESTUDO=/criticism|cr[íi]tica|study|collections|juven|young adult|children|infant|religio/i,CAIXA=/\b(box|kit|caixa|trilogia completa|obras? completas?|edi[çc][ãa]o em ingl[êe]s|amostra|degusta[çc][ãa]o|volume [2-9]|vol\.? ?[2-9]|livro [2-9])\b/i;
 const achados=()=>lista1('volta-achados-',{l:[],vi:{},dia:'',n:0}),hojeCaca=()=>new Date().toLocaleDateString('sv'),restamCacadas=()=>{const g=achados();return g.dia===hojeCaca()?CACADAS-g.n:CACADAS};
-// Estas publicam de tudo. Delas, só vem livro de quem já está na estante.
+// Estas publicam de tudo. Delas, autoria que não está na estante só passa se o livro combinar com o gosto da pessoa (combinaGosto).
 const DETUDO=new Set('record,intrinseca,rocco,bertrand brasil,planeta,harpercollins,harpercollins brasil,suma,paralela,geracao editorial,faro editorial,leya brasil,globo livros,principis,vr editora,melhoramentos,ediouro,tordesilhas,agir,galera record,planeta minotauro'.split(',')),NUNCA=['a menina que roubava livros'];
 const NAOENTRA=/^(ensaios?|di[áa]rios?|entrevistas?|correspond[êe]ncia|manifesto) |\bensaios\b/i,DEENSAIO=/\b(neste|deste|este|livro de|colet[âa]nea de|re[úu]ne|seus|estes|nestes) ensaios?\b/i;
+// Gosto: um estilo que a pessoa prefere ou avaliou bem; ou gênero e país de que ela gosta, juntos. Bestseller, thriller e leitura leve, só para quem marcou.
+const RASOS=['Bestseller','Thriller','Leitura leve'];
+// Sem país ainda, só recusa o que não teria como combinar.
+function combinaGosto(b,ap){const p=perfil(eu),e=estilos(b);if(e.some(x=>RASOS.includes(x)&&!p.est.includes(x)))return false;
+ return e.some(x=>x!==NARRA&&(p.est.includes(x)||ap.vale('s',x)>.25))||(p.gen.includes(genero(b))||ap.vale('g',genero(b))>.25)&&(!b.p||ap.vale('p',b.p)>.25||!!p.pais&&NOMEPAIS[p.pais]===b.p)}
 let casas=null;
 // As editoras da própria estante servem de filtro de qualidade.
 function editorasDaqui(){if(casas)return casas;const v={};for(const b of LIVROS){const k=editoraDe(b);if(k.length<3||FORAEDITORA.test(k))continue;(v[k]||={k,nome:String(b.e).split(/[,(/]/)[0].trim(),n:0}).n++}return casas=Object.values(v).sort((x,y)=>y.n-x.n)}
@@ -38,19 +43,19 @@ const autoresDe=()=>new Map(B.map(b=>[cru(b.a.split(',')[0]),b]));
 function peneira(x,ap,autores){const t=semParente(tituloDireto(x.t)),a0=nomeDireto(x.a.split(',')[0]),a1=autoria(a0)?.a?.split(',')[0].trim()||'',a=[0,-1].every(i=>uteis(a1).at(i)===uteis(a0).at(i))?a1||a0:a0,casa=casaDe(x.e),sin=String(x.sin||'').trim(),cat=semNao(x.cat||'');
  if(!casa||!isbnBR(x.isbn)||CAIXA.test(x.t)||NAOENTRA.test(x.t)||DEENSAIO.test(sin)||sin.length<250||cortada(sin)||!FICCAO.test(cat)||NAOFICCAO.test(x.cat||'')||ESTUDO.test(cat)||CRISTAO.test(sin+' '+cat)||cru(t)===cru(a))return null;
  if(menor()&&(x.mad||EROTICO.test(sin)))return null;const au=autores.get(cru(a))||autoria(a),conhecida=!!au,b={id:'novo-'+chaveNovo({t,a}),doc:'novo',t,a,e:casa.nome,p:au?.p&&au.p!=='Outros'?au.p:'',uf:au?.uf||'',m:String(au?.m||'').replace('v',''),c:x.g&&x.g!=='Livro'?x.g:'Romance',s:sin,n:'',pgs:x.pgs||0,img:x.img||'',novo:true};
- b.c=b.c==='Romance'&&generoDeduz(b)||b.c;if(b.c==='Memórias')b.c='Romance';b.k=estilosBase(b);return DETUDO.has(casa.k)&&!conhecida||NUNCA.includes(cru(t))||repetido(b)||!podeSugerir(b,ap)?null:b}
+ b.c=b.c==='Romance'&&generoDeduz(b)||b.c;if(b.c==='Memórias')b.c='Romance';b.k=estilosBase(b);if(DETUDO.has(casa.k)&&!conhecida)b.prova=true;return NUNCA.includes(cru(t))||repetido(b)||!podeSugerir(b,ap)||b.prova&&!combinaGosto(b,ap)?null:b}
 const repetido=b=>!!jaExiste(b.t,b.a)||!!iguais(b,LIVROS)||!!iguais(b,Object.values(loja.banco||{}))||dispenso().includes(chaveNovo(b));
 function sorteiaPeso(l,n){const v=[...l],r=[];while(v.length&&r.length<n){let k=Math.random()*v.reduce((s,x)=>s+x[0],0),i=v.findIndex(x=>(k-=x[0])<0);if(i<0)i=v.length-1;r.push(v.splice(i,1)[0][1])}return r}
 async function caca(){if(cacando)return;if(!navigator.onLine){avisa('Sem internet para procurar agora.');return}if(restamCacadas()<1){avisa('Por hoje chega. Amanhã tem mais.');return}if(cheio()){avisa(AVISOCHEIO);return}
  cacando=true;avisoCaca='';desenhaFolha();const ap=aprendi(),g=achados(),autores=autoresDe(),descansa=k=>Date.now()-(g.vi[k]||0)<12096e5;let ok=false,vieram=0;
  try{const quem=new Map();for(const[w,b]of ap.gostei)quem.set(b.a.split(',')[0].trim(),w+1);for(const{b,s}of B.filter(b=>naoLi(b)&&podeSugerir(b,ap)).map(b=>({b,s:pontos(b,ap)})).sort((x,y)=>y.s-x.s).slice(0,40))if(s>.5&&!quem.has(b.a.split(',')[0].trim()))quem.set(b.a.split(',')[0].trim(),.6);
-  const nomes=sorteiaPeso([...quem].filter(([n])=>!descansa('a'+cru(n))).map(([n,w])=>[w,n]),2),eds=sorteiaPeso(editorasDaqui().filter(c=>c.n>3&&!DETUDO.has(c.k)).map(c=>[Math.max(.2,Math.sqrt(c.n)/3+ap.vale('e',c.k)*2),c]),4-nomes.length);
+  const nomes=sorteiaPeso([...quem].filter(([n])=>!descansa('a'+cru(n))).map(([n,w])=>[w,n]),2),eds=sorteiaPeso(editorasDaqui().filter(c=>c.n>3).map(c=>[Math.max(.2,Math.sqrt(c.n)/3+ap.vale('e',c.k)*2),c]),4-nomes.length);
   const voltas=await Promise.all([...nomes.map(n=>buscaGoogle('inauthor:"'+n+'"').then(l=>(vieram+=l.length,l).filter(x=>cru(nomeDireto(x.a.split(',')[0]))===cru(n)))),...eds.map(c=>buscaGoogle('inpublisher:"'+c.nome+'" subject:fiction','&startIndex='+20*Math.floor(Math.random()*6)))]);
   if(!vieram&&!voltas.flat().length)throw Error('google');ok=true;for(const n of nomes)g.vi['a'+cru(n)]=Date.now();
   const v=new Map();for(const x of voltas.flat()){const b=peneira(x,ap,autores);if(b&&!v.has(b.id)&&!g.l.some(y=>y.id===b.id))v.set(b.id,b)}
-  const fila=variados([...v.values()].map(b=>({b,s:pontos(b,ap)+Math.random()*.3})).sort((x,y)=>y.s-x.s),12),bons=[];
+  const fila=variados([...v.values()].map(b=>({b,s:pontos(b,ap)+Math.random()*.3-(b.prova?1:0)})).sort((x,y)=>y.s-x.s),12),bons=[];
   // Autoria que ainda não está na estante: o país precisa vir da Wikidata. Sem certeza, o livro fica de fora.
-  for(let i=0;i<fila.length&&bons.length<5;i+=4)for(const b of await Promise.all(fila.slice(i,i+4).map(async({b})=>{if(!b.p){const w=await deOndeE(b.a);if(!w.p)return null;b={...b,p:w.p,m:w.m||b.m}}return podeSugerir(b,ap)?b:null})))if(b&&bons.length<5)bons.push(b);
+  for(let i=0;i<fila.length&&bons.length<5;i+=4)for(const b of await Promise.all(fila.slice(i,i+4).map(async({b})=>{if(!b.p){const w=await deOndeE(b.a);if(!w.p)return null;b={...b,p:w.p,m:w.m||b.m}}return podeSugerir(b,ap)&&(!b.prova||combinaGosto(b,ap))?b:null})))if(b&&bons.length<5)bons.push(b);
   g.l=[...bons,...g.l].slice(0,30);if(!bons.length)avisoCaca='Nada passou nas regras desta vez. Tente de novo: a busca muda.';else avisoCaca=bons.length===1?'Achei 1 livro novo.':'Achei '+bons.length+' livros novos.'}
  catch(e){avisoCaca=cheio()?AVISOCHEIO:'Não consegui procurar agora. Tente mais tarde.'}
  if(ok){const d=hojeCaca();g.n=g.dia===d?g.n+1:1;g.dia=d;const velho=Date.now()-12096e5;for(const k in g.vi)if(g.vi[k]<velho)delete g.vi[k];guarda.pôr('volta-achados-'+contaDe(),JSON.stringify(g))}cacando=false;if(pilha.length&&$('sugere'))desenhaFolha()}
