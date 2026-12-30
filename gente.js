@@ -108,7 +108,7 @@ function cartaoMeuPerfil(){const on=meuMostra().on,ped=pedidosSeguir().length,bi
 // Só o que a outra pessoa fez no que lemos juntos. O resto das leituras dela está no feed e no perfil.
 const daConjunta=()=>loja.par?novidades().filter(x=>{if(x.q===eu)return false;const[c,...r]=x.k.split('--');if(['comentarios','postais'].includes(c))return true;if(c==='lendo')return r[0]==='juntas';if(c==='listas')return T.listas[r[0]]?.de==='juntas';
  const id=c==='impressoes'?T.impressoes[r[0]]?.livro:['marcas','rotas','avaliacoes','progresso'].includes(c)?r.slice(0,-1).join('--'):'';return!!id&&(naDupla(id)||emDupla(id))}):[];
-const abasNovas=()=>gente.ligado?h('div',{class:'abas donos',role:'group','aria-label':'Novidades de quem'},[['todos','Feed'],['comigo','Leitura conjunta']].map(([k,t])=>h('button',{'aria-pressed':String(abaNovas===k),onclick:()=>{abaNovas=k;telaNovas();$('v-novas').scrollTop=0}},t))):null;
+const abasNovas=()=>gente.ligado?h('div',{class:'abas donos',role:'group','aria-label':'O que ver no feed'},[['todos','Geral'],['comigo','Leitura conjunta']].map(([k,t])=>h('button',{'aria-pressed':String(abaNovas===k),onclick:()=>{abaNovas=k;telaNovas();$('v-novas').scrollTop=0}},t))):null;
 const estadoSeguir=u=>gente.vou[u]?.ok?'Seguindo':gente.vou[u]?'Pedido enviado':'';
 function cartaoFeito(y,semQuem){const v=y.v,x=y.x,{b,p,nome,band}=paradaDe(x),quero=b&&quer(b.id,eu),li=b&&lido(b.id,eu);
  return h('article',{class:'feito'},semQuem?null:h('button',{class:'quemfez',onclick:()=>abreGente(v.u)},bolaDe(v),h('span',{},h('b',{},v.nome),p?[' '+(x.f?'carimbou':x.n?'avaliou um livro:':'escreveu sobre um livro:')+' ',h('b',{},nome),' '+band]:x.f?' terminou':' avaliou')),

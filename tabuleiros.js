@@ -1,0 +1,64 @@
+/* Os três tabuleiros: a carta de Odisseu, a estrada de Dom Quixote e a toca de Alice.
+   Cada um tem rota, cenário e cores próprios. As regras dos selos ficam em sala.js. */
+const ILHAS=[10,25,50,75,90,100],ALTO=112,obraDe=id=>({d:'estrada',s:'alice'})[/^([ds])-/.exec(id)?.[1]]||'mar';
+// Troia fica a leste e Ítaca a oeste; a estrada vai da Mancha até o mar; Alice desce.
+const ROTAS=(()=>{const faz=(lado,y0,y1)=>{const v=[];let d=0;for(let i=0;i<=300;i++){const t=i/300,x=50+lado*34*Math.sin(3*Math.PI*t-Math.PI/2),y=y0+t*(y1-y0);if(i)d+=Math.hypot(x-v[i-1].x,y-v[i-1].y);v.push({x,y,d})}return v.map(p=>({...p,d:p.d/d*100}))};return{mar:faz(-1,101,16),estrada:faz(1,101,16),alice:faz(1,17,98)}})();
+const pontoRota=(pc,obra='mar')=>ROTAS[obra].find(p=>p.d>=pc-1e-6)||ROTAS[obra].at(-1);
+// Desenho de cada selo, em traço, num quadro de 24 x 24.
+const SELOTRACO={
+'🤝':'M9 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10zM15 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10z',
+'🌸':'M12 18c-3-2-4.200-5-4.200-7.300C7.800 8 9.800 5.500 12 3.500c2.200 2 4.200 4.500 4.200 7.200C16.200 13 15 16 12 18zM12 18c-4.500 1-8.500-1.300-9.500-6 2-.6 3.800-.3 5.300.6M12 18c4.500 1 8.500-1.300 9.500-6-2-.6-3.800-.3-5.300.6M6 21h12',
+'👁️':'M2.500 13c2.500-4 6-6 9.500-6s7 2 9.500 6c-2.500 4-6 6-9.500 6s-7-2-9.500-6zM12 16a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM12 4V2.500M6.500 5l-.8-1.400M17.500 5l.8-1.400',
+'🐖':'M6 8.500L4.500 4 9.300 6M18 8.500L19.500 4l-4.800 2M12 20.500c5 0 8-3 8-7.200S17 6 12 6s-8 3-8 7.300 3 7.200 8 7.200zM12 17.800c2 0 3.400-1 3.400-2.400S14 13 12 13s-3.400 1-3.400 2.400 1.400 2.400 3.400 2.400zM10.900 15.400v.01M13.100 15.400v.01M8.500 10.500v.01M15.500 10.500v.01',
+'🧜‍♀️':'M12 11.500c-1-3-6-2.500-8-7 4-1 7 .5 8 3 1-2.500 4-4 8-3-2 4.500-7 4-8 7zM12 11.500c-.8 2.500 1.600 4 .4 6.500M2.500 20c1.600-1.800 3.200-1.800 4.800 0s3.200 1.800 4.700 0 3.200-1.800 4.800 0 3.200 1.800 4.700 0',
+'🌀':'M12 12.500c0-1 1.600-1.300 2.200-.2.800 1.700-.8 3.400-2.700 3.200-2.800-.3-4-3.300-2.700-5.600 1.700-2.800 5.800-3 7.900-.6 2.600 3 1.300 7.600-2.200 9.200-4.500 2-9.500-1-10.200-5.800C3.500 7 7.500 2.800 13 3M19.500 6.500c1.500 2 2 4.500 1.500 7',
+'🏹':'M6 3l15 15M6 3c9-.8 15.800 6 15 15M3.500 20.500L18 6M13.800 6H18v4.200M3.500 16.500v4h4',
+'🏰':'M4 20.500V7h3v2.500h3.500V7h3v2.500H17V7h3v13.500zM10 20.500v-4a2 2 0 0 1 4 0v4M12 7V3l3 1-3 1',
+'🌬️':'M12 9L6.800 2.800 4.600 5zM12 9l5.200-6.200L19.400 5zM12 9l-7.800 3.300L5.600 15zM12 9l7.800 3.300L18.400 15zM10.300 13L9 21h6l-1.300-8M6 21h12',
+'⛰️':'M2.500 19.500l6.500-13 4.200 7.500 2.300-3.500 6 9zM7 10.500l1.700 1.600 2.200-1.700',
+'🕯️':'M9 10.500h6V20H9zM12 10.500V8.500M12 8.500c-2-1.200-1.800-3.300 0-5.500 1.800 2.200 2 4.300 0 5.500zM5.500 20h13M9 13.500c1 0 1 1.500 2 1.500',
+'🏝️':'M3 19.500c3.500-4 14.500-4 18 0zM12.500 16.700c.5-3.700 0-6.700-1.200-9.200M11.300 7.500c-2.200-2-5.300-1.700-6.800 1M11.300 7.500c-.8-2.300.7-4.300 3.200-4.200M11.300 7.500c2.200-1.700 5.700-.7 6.200 2.200M11.300 7.500C9 8.500 8 10.300 8.500 12.500',
+'🌊':'M2.500 9c1.600-2.200 3.200-2.200 4.800 0s3.200 2.200 4.700 0 3.200-2.200 4.800 0 3.200 2.200 4.700 0M2.500 14c1.600-2.200 3.200-2.200 4.800 0s3.200 2.200 4.700 0 3.200-2.200 4.800 0 3.200 2.200 4.700 0M2.500 19c1.600-2.200 3.200-2.200 4.800 0s3.200 2.200 4.700 0 3.200-2.200 4.800 0 3.200 2.200 4.700 0',
+'🐇':'M9 10.200C6.300 8 6 3.500 7.600 3S11 5.800 11.200 9.500M15 10.200c2.700-2.200 3-6.700 1.400-7.200S13 5.800 12.800 9.500M12 21c4 0 6.200-2.400 6.200-5.600 0-3.600-2.700-6-6.200-6s-6.200 2.400-6.200 6C5.800 18.600 8 21 12 21zM9.800 14.500v.01M14.200 14.500v.01M11 17.500l1 .8 1-.8',
+'🐛':'M2.500 19h19M3.500 19a3 3 0 0 1 6 0M8.800 17a3 3 0 0 1 5.700 0M14.500 17.500V10a3 3 0 0 1 6 0v6.500c0 1.500-.8 2.500-2 2.500M16.300 7.300L15 4.500M18.700 7.300L20 4.500M17 10.500v.01',
+'😸':'M3 11c1.800 6 5 8.500 9 8.500s7.200-2.500 9-8.500c-5.300 2.500-12.700 2.500-18 0zM8 12.700v5.700M12 13v6.500M16 12.700v5.700M6.500 6.500c.8-1.300 2.400-1.300 3.200 0M14.300 6.500c.8-1.300 2.400-1.300 3.200 0',
+'☕':'M4.500 9.500h12V14a4.500 4.500 0 0 1-4.500 4.500H9A4.500 4.500 0 0 1 4.500 14zM16.500 11H18a2.200 2.200 0 0 1 0 4.500h-1.700M3 21.500h15M8.500 6.500c-1.200-1.300 1-2.300 0-4M12.500 6.500c-1.200-1.300 1-2.300 0-4',
+'👑':'M4 17.500L3 7.500l5 4 4-7 4 7 5-4-1 10zM4.500 20.500h15',
+'🌅':'M2.500 17h19M6.500 17a5.500 5.500 0 0 1 11 0M12 8V5M5.500 10.500L3.500 8.500M18.500 10.500l2-2M7 20.500h10'};
+const desenhoSelo=e=>{const v=s('svg',{viewBox:'0 0 24 24',class:'tr','aria-hidden':'true'});v.append(s('path',{d:SELOTRACO[e]||''}));return v};
+const tomSelo=L=>L===QUIXOTE?'#a35b26':L===ALICE?'#6b4a86':'#1b6b73';
+const RESELO=new RegExp('('+Object.keys(SELOTRACO).join('|')+')');
+// Aviso de selo novo: os emojis do texto viram os desenhos.
+const comSelos=t=>t.split(RESELO).filter(Boolean).map(x=>SELOTRACO[x]?desenhoSelo(x):x);
+const cenaDe=(()=>{
+ const f=n=>n.toFixed(1),linha=(o,extra)=>`<path d="M${ROTAS[o].map(p=>f(p.x)+' '+f(p.y)).join('L')}" fill="none" stroke-linecap="round" vector-effect="non-scaling-stroke" ${extra}/>`;
+ const onda=(x,y,n=2)=>`<path d="M${x} ${y}${'q1.500-1.600 3 0t3 0'.repeat(n)}"/>`;
+ const mar=()=>{const p=ILHAS.map(i=>pontoRota(i,'mar')),ilha=(q,i)=>`<g transform="translate(${f(q.x)} ${f(q.y+1)}) rotate(${[8,-14,20,-8,12,-18][i]})"><path d="M-12.500 1c-1-5 4-8.500 9-8 4-2.500 11-1 13 3 3 4 1.500 9-3 10-4 3-9 1.500-12 1-4 0-6.500-2-7-6z" fill="#2f7d80"/><path d="M-10.500 1c-.8-4 3.200-6.800 7.500-6.300C.5-7.300 6.500-6 8.300-2.700c2.500 3.300 1.200 7.200-2.500 8-3.500 2.400-7.600 1.200-10 .8C-7.500 6-10 4.300-10.500 1z" fill="#ead9b4"/><path d="M-8 .8c-.5-2.800 2.500-4.800 5.500-4.300C0-5 5-4 6.300-1.700c1.700 2.500.6 5-2.200 5.700-2.700 1.600-5.600.8-7.600.5C-6 4.500-7.700 3-8 .8z" fill="#b9bf8a"/></g>`;
+  return`<rect width="100" height="112" fill="#1d5f66"/><path d="M0 0h100v40C78 30 60 52 38 44S10 52 0 46z" fill="#225a69"/><path d="M0 74c22-8 40 8 60 2s28-8 40-2v38H0z" fill="#1a555c"/>
+  <g stroke="#d9efe8" stroke-width=".18" opacity=".32" fill="none"><path d="M20 0v112M40 0v112M60 0v112M80 0v112M0 22h100M0 44h100M0 66h100M0 88h100"/><path d="M83 15L0 0M83 15L0 112M83 15L100 112M83 15L100 0"/></g>
+  <g stroke="#a7d3cc" stroke-width=".55" opacity=".55" fill="none" stroke-linecap="round">${onda(46,8)}${onda(5,34)}${onda(44,58,3)}${onda(8,92,3)}${onda(82,86)}${onda(30,106)}${onda(50,33)}</g>
+  <path d="M100 91c-7 0-9 4-15 5-6 1-10 5-9 9s4 5 5 7h19z" fill="#ead9b4"/><path d="M100 94c-6 0-8 4-13 5-5 1-8 4-7 7l3 6h17z" fill="#c9b27c"/>
+  <g transform="translate(83 15) scale(.85)"><circle r="9" fill="none" stroke="#ead9b4" stroke-width=".35"/><circle r="7.600" fill="none" stroke="#ead9b4" stroke-width=".25" stroke-dasharray=".5 .9"/><g fill="#ead9b4"><path d="M0-11L1.700-1.700 0 0zM11 0L1.700 1.700 0 0zM0 11L-1.700 1.700 0 0zM-11 0L-1.700-1.700 0 0z"/></g><g fill="#c58f3b"><path d="M0-11L-1.700-1.700 0 0zM11 0L1.700-1.700 0 0zM0 11L1.700 1.700 0 0zM-11 0L-1.700 1.700 0 0z"/></g></g>
+  <g transform="translate(20 53)"><path d="M-9 4h17c2-1 3-3 2.500-5.500C13-1 12 7 7 8.500H-5C-8 8.500-9 6-9 4z" fill="#7a3b22"/><path d="M0 4v-15" stroke="#f0e6cf" stroke-width=".8"/><path d="M-7-10C-3-8.500 3-8.500 7-10c1 3.500 1 6.500 0 10C3-1.500-3-1.500-7 0c-1-3.500-1-6.500 0-10z" fill="#f0e6cf"/><path d="M-7.600-6.500c4 1.300 11.200 1.300 15.200 0v2.500c-4 1.300-11.200 1.300-15.200 0z" fill="#b84a32"/><path d="M-5 6l-2 5M-1 6l-2 5M3 6l-2 5" stroke="#ead9b4" stroke-width=".7" stroke-linecap="round"/></g>
+  <path d="M74 62c3-6 9-6 11-1 2-4 7-3 7 2M70 64h25" fill="none" stroke="#a7d3cc" stroke-width=".8" stroke-linecap="round" opacity=".7"/>
+  ${p.map(ilha).join('')}${linha('mar','stroke="#f4e9cf" stroke-width="3" stroke-dasharray="1 10"')}`};
+ const moinho=(x,y,k,g)=>`<g transform="translate(${x} ${y}) scale(${k})"><path d="M-4 0l1.200-13h5.600L4 0z" fill="#f6ead0"/><path d="M-3.400-13L0-17l3.400 4z" fill="#7a3b22"/><path d="M-1.200 0v-4h2.400v4z" fill="#7a3b22"/><g transform="translate(0 -12.500) rotate(${g})" stroke="#4d2c1c" stroke-width=".7"><path d="M0-11V11M-11 0H11"/><path d="M.4-10.500h2.800v8H.4zM10.500.4v2.800h-8V.4zM-.4 10.500h-2.800v-8h2.800zM-10.500-.4v-2.800h8v2.800z" fill="#fff7e4" stroke-width=".4"/></g></g>`,oliva=(x,y,k=1)=>`<g transform="translate(${x} ${y}) scale(${k})"><path d="M0 0v-4" stroke="#5a3a22" stroke-width="1"/><circle cy="-6" r="3.600" fill="#6f7a45"/><circle cx="-2.400" cy="-4.600" r="2.500" fill="#7f8a50"/><circle cx="2.200" cy="-4.800" r="2.300" fill="#5f6a3b"/></g>`;
+ const estrada=()=>`<rect width="100" height="112" fill="#f4dcb0"/><circle cx="47" cy="13" r="7.500" fill="#e08a4a"/><path d="M56 30c8-1 6-12 18-13.500h26V30z" fill="#4f8f95"/><g stroke="#dcefe9" stroke-width=".5" fill="none" stroke-linecap="round" opacity=".8">${onda(64,20,1)}${onda(90,21,1)}${onda(62,25,2)}</g>
+  <path d="M0 24c10-9 24-9 36-1s30 5 64 3v86H0z" fill="#e3b473"/><path d="M0 45c18-8 38-3 54 1s32-1 46-6v72H0z" fill="#d49b57"/><path d="M0 66c22-6 36 2 56 2s30-6 44-5v49H0z" fill="#c08243"/><path d="M0 90c24-9 44-3 62 0s28 1 38-3v25H0z" fill="#a96c36"/>
+  <g stroke="#8a5528" stroke-width=".4" opacity=".45" fill="none"><path d="M58 104c14-3 28-3 42-6M56 108c16-3 30-3 44-6M2 78c10-3 18-3 26-1M2 82c10-3 18-3 24-1M60 50c12-1 26-4 40-8M62 54c12-1 24-3 38-7"/></g>
+  ${moinho(12,25,.85,18)}${moinho(27,21,.6,40)}${moinho(74,53,.8,10)}${oliva(90,58)}${oliva(58,57,.8)}${oliva(8,70)}${oliva(17,76,1.1)}${oliva(30,71,.8)}${oliva(66,97,1.1)}${oliva(94,95,.9)}
+  <g transform="translate(80 97) scale(.95)" fill="#3a231a"><path d="M-9-2c0-4 3-5 8-5 3 0 4-3 6-5l3 2-2 2-1 6v8h-1.300V0H-6v6h-1.300z"/><path d="M-2-7c0-4 .5-6 2-6.500 1.500.5 2 3 2 6.500zM0-14.500a1.700 1.700 0 1 0 0-3.400 1.700 1.700 0 0 0 0 3.400zM-2.500-17.500h5v.7h-5z"/><path d="M4 2L11-21" stroke="#3a231a" stroke-width=".7"/></g>
+  ${linha('estrada','stroke="#8a5528" stroke-width="17" opacity=".35"')}${linha('estrada','stroke="#f6e6c4" stroke-width="13"')}${linha('estrada','stroke="#c79a5e" stroke-width="1.600" stroke-dasharray="6 9"')}`;
+ const carta=(x,y,g,n,c)=>`<g transform="translate(${x} ${y}) rotate(${g})"><rect x="-4.500" y="-6.500" width="9" height="13" rx="1.200" fill="#f7eedd"/><path d="${n}" fill="${c}"/></g>`,COPAS='M0 3.500C-4 .5-3.500-3-1.500-3 -.5-3 0-1.800 0-1.800S.5-3 1.500-3C3.500-3 4 .5 0 3.500z',OUROS='M0-3.800L2.800 0 0 3.800-2.800 0z',PAUS='M0 0a1.600 1.600 0 1 0-1.300-2.500A1.600 1.600 0 1 0-2 1c.8 0 1.500-.3 2-.8L-.8 3.500H.8L0 .2C.5.700 1.200 1 2 1a1.600 1.600 0 1 0-.7-3.500z';
+ const alice=()=>{let xadrez='';for(let r=0;r<4;r++){const y=[97,100,104,108.500][r],y2=[100,104,108.500,114][r],k=v=>(v-50);for(let c=-7;c<7;c++)if((r+c)%2===0){const w=[8,9.700,12,15][r],w2=[9.700,12,15,18][r];xadrez+=`<path d="M${f(50+c*w)} ${y}H${f(50+(c+1)*w)}L${f(50+(c+1)*w2)} ${y2}H${f(50+c*w2)}z"/>`}}
+  return`<rect width="100" height="112" fill="#35274f"/><path d="M0 0h100v16c-14 7-30 1-44 5S16 25 0 19z" fill="#8fa77a"/><path d="M0 0h100v9c-20 6-34-1-54 3S14 15 0 11z" fill="#dbe6d2"/>
+  <path d="M0 22c16 6 34-1 56-3s30 4 44-1v24c-20 8-32-4-52 2S14 52 0 46z" fill="#4a3568"/><path d="M0 48c18 6 32-6 50-7s34 5 50 0v27c-18 8-34-3-52 2S14 76 0 70z" fill="#40305e"/>
+  <g stroke="#cbb7dd" stroke-width=".45" fill="none" opacity=".4"><path d="M4 26c-2 26 3 48-1 70M96 24c3 26-4 46 1 72"/><path d="M8 34c3 1 5 4 5 8M93 60c-4 1-5 5-5 9M8 84c4 0 5 3 6 6"/></g>
+  <g transform="translate(83 13)"><path d="M-1.500 6L-1-3h2l.5 9z" fill="#6b4a32"/><circle cy="-6" r="6" fill="#5f7a4e"/><circle cx="-5" cy="-3.500" r="4" fill="#6f8a5c"/><circle cx="5" cy="-3.500" r="4.200" fill="#54704a"/></g>
+  <g transform="translate(24 45)"><circle r="8.500" fill="#d8a84a"/><circle r="6.900" fill="#f7eedd"/><path d="M-1.600-8.200v-2.600h3.200v2.600M0-4.800V0l3 2" fill="none" stroke="#35274f" stroke-width="1" stroke-linecap="round"/><path d="M0-6.200v.01M6.200 0h.01M0 6.200v.01M-6.200 0h.01" stroke="#35274f" stroke-width="1" stroke-linecap="round"/></g>
+  <g transform="translate(43 43) rotate(-14)" fill="none" stroke="#d8a84a" stroke-width="1.300"><circle cx="-4" r="2.700"/><path d="M-1.300 0H7M4 0v2.600M6.500 0v2.600"/></g>
+  <g transform="translate(77 76) rotate(-14)"><path d="M-7-3H6v3c0 4-3 6-6.500 6S-7 4-7 0z" fill="#f7eedd"/><path d="M6-1.500c4-1 4.500 4.500-.8 4.200" fill="none" stroke="#f7eedd" stroke-width="1.200"/><path d="M-7-.8H6" stroke="#b84a5e" stroke-width="1"/><ellipse cx="-.5" cy="7.600" rx="8" ry="1.300" fill="#cbb7dd"/></g>
+  ${carta(70,62,18,OUROS,'#b8405a')}${carta(9,59,-16,PAUS,'#35274f')}${carta(94,85,12,COPAS,'#b8405a')}${carta(15,89,-20,COPAS,'#b8405a')}
+  <rect y="97" width="100" height="15" fill="#f1e4d3"/><g fill="#8c3a55">${xadrez}</g><path d="M0 97h100" stroke="#d8a84a" stroke-width=".6"/>
+  ${linha('alice','stroke="#241838" stroke-width="9" opacity=".45"')}${linha('alice','stroke="#e9d9f2" stroke-width="3" stroke-dasharray="1 9"')}`};
+ const feitos={},monta={mar,estrada,alice};return o=>feitos[o]||=monta[o]()})();
