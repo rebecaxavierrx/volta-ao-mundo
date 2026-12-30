@@ -80,7 +80,7 @@ async function entrega(env, uid, aviso) {
 const bom = u => typeof u === 'string' && /^[A-Za-z0-9]{1,128}$/.test(u);
 
 export default {
-  async fetch(req, env) {
+  async fetch(req, env, ctx) {
     const u = new URL(req.url), cors = { 'access-control-allow-origin': env.SITE, 'access-control-allow-headers': 'authorization,content-type', 'access-control-allow-methods': 'GET,POST', 'access-control-max-age': '86400', vary: 'origin' };
     const diz = (x, s = 200) => new Response(JSON.stringify(x), { status: s, headers: { ...cors, 'content-type': 'application/json;charset=utf-8', 'cache-control': 'no-store' } });
     if (req.method === 'OPTIONS') return new Response(null, { headers: cors });
@@ -99,6 +99,12 @@ export default {
         await guarda(env, q.uid, [{ endpoint: s.endpoint, keys: { p256dh: s.keys.p256dh, auth: s.keys.auth } }, ...l.filter(y => y.endpoint !== s.endpoint)].slice(0, MAXAPARELHOS)); return diz({ ok: true });
       }
       if (u.pathname === '/desliga') { await guarda(env, q.uid, (await aparelhos(env, q.uid)).filter(y => y.endpoint !== x.endpoint)); return diz({ ok: true }) }
+      // Teste com o app fechado: responde já e manda depois, dando tempo de sair do app.
+      if (u.pathname === '/teste' && x.depois === true) {
+        const n = (await aparelhos(env, q.uid)).length;
+        if (n) ctx.waitUntil(new Promise(r => setTimeout(r, 20000)).then(() => entrega(env, q.uid, { t: 'Volta ao mundo em livros', c: 'Chegou com o app fechado. Tudo certo.', k: 'teste' })).catch(() => 0));
+        return diz({ foi: n });
+      }
       if (u.pathname === '/teste') return diz({ foi: await entrega(env, q.uid, { t: 'Volta ao mundo em livros', c: 'Os avisos estão funcionando neste celular.', k: 'teste' }) });
       if (u.pathname === '/avisa') {
         const para = [...new Set(Array.isArray(x.para) ? x.para : [])].filter(y => bom(y) && y !== q.uid).slice(0, 10), frase = TEXTOS[x.tipo];
@@ -108,7 +114,10 @@ export default {
         const sala = x.sala && /^[A-Za-z0-9]{1,60}$/.test(x.sala) ? await le(env, q, 'salas/' + x.sala) : null;
         // Seguir: o aviso só sai se o pedido (ou o aceite) existe mesmo.
         const segue = x.tipo === 'segue' ? async y => !!await le(env, q, 'segue/' + q.uid + '_' + y) : x.tipo === 'seguiu' ? async y => (await le(env, q, 'segue/' + y + '_' + q.uid))?.ok === true : null;
-        const pode = async y => segue ? segue(y) : sala ? [...sala.pessoas || [], ...sala.chamadas || []].includes(y) : !x.sala && !!await le(env, q, 'lacos/' + [q.uid, y].sort().join('_'));
+        const laco = async y => !!await le(env, q, 'lacos/' + [q.uid, y].sort().join('_'));
+        // Postal e recado também vão para quem aceitou a pessoa como seguidora.
+        const sigo = async y => (await le(env, q, 'segue/' + q.uid + '_' + y))?.ok === true;
+        const pode = async y => segue ? segue(y) : sala ? [...sala.pessoas || [], ...sala.chamadas || []].includes(y) : !x.sala && (await laco(y) || ['postal', 'recado'].includes(x.tipo) && await sigo(y));
         const foi = await Promise.all(para.map(async y => await pode(y) ? entrega(env, y, { t: String(eu.nome || 'Alguém').slice(0, 30), c: corpo, k: x.tipo + (x.sala || '') + livro }) : 0));
         return diz({ foi: foi.reduce((a, b) => a + b, 0) });
       }

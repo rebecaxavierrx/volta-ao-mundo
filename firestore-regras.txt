@@ -136,7 +136,7 @@ service cloud.firestore {
           && d.busca is string && d.busca.size() <= 40 && d.get('lendo1', '').size() <= 120 && d.get('lp', '').size() <= 60 && d.em is int && d.em < request.time.toMillis() + 600000;
       }
       function cabePerfil(d) {
-        return d.keys().hasOnly(['nome', 'av', 'em', 'lendo', 'lidos', 'notas', 'pais', 'nov', 'bio']) && meuNome(d) && d.get('bio', '').size() <= 150
+        return d.keys().hasOnly(['nome', 'av', 'em', 'lendo', 'lidos', 'notas', 'pais', 'nov', 'bio', 'contos']) && meuNome(d) && d.get('bio', '').size() <= 150 && d.get('contos', []).size() <= 20
           && d.get('lendo', []).size() <= 30 && d.get('lidos', []).size() <= 400
           && d.get('notas', []).size() <= 150 && d.get('pais', []).size() <= 260;
       }
@@ -181,6 +181,28 @@ service cloud.firestore {
           && request.resource.data.nome == get(raiz('pessoas/' + eu())).data.nome && request.resource.data.get('av', '').size() <= 60
           && request.resource.data.t.size() <= 120 && request.resource.data.p.size() <= 60 && request.resource.data.em is int
           && request.resource.data.em < request.time.toMillis() + 600000;
+        allow delete: if entrou() && (resource.data.de == eu() || resource.data.para == eu());
+      }
+
+      // Postal ou recado para quem me aceitou como seguidor. Só os dois leem, e qualquer um dos dois apaga. Postal: um por livro e por pessoa.
+      function cabePostal(d, k) {
+        return k == eu() + '_' + d.para + '_' + d.livro && d.txt.size() > 0 && d.txt.size() <= 220 && !d.keys().hasAny(['tp', 'o', 'ate']);
+      }
+      function cabeRecado(d, k) {
+        return k.matches(eu() + '_' + d.para + '_c[0-9]{10,16}') && d.txt.size() <= 600 && d.ate is string && d.ate.size() <= 40
+          && d.o in ['', 'amei', 'indico', 'meio', 'arrasta', 'nao'] && (d.txt.size() > 0 || d.o != '');
+      }
+      match /postal/{k} {
+        allow read: if entrou() && (resource.data.de == eu() || resource.data.para == eu());
+        allow create: if membro() && request.resource.data.keys().hasOnly(['de', 'para', 'nome', 'av', 'pn', 'pa', 'livro', 't', 'p', 'x', 'txt', 'fr', 'em', 'tp', 'o', 'ate'])
+          && request.resource.data.de == eu() && request.resource.data.para != eu()
+          && get(raiz('segue/' + eu() + '_' + request.resource.data.para)).data.ok == true
+          && request.resource.data.nome == get(raiz('pessoas/' + eu())).data.nome && request.resource.data.get('av', '').size() <= 60
+          && request.resource.data.get('pn', '').size() <= 16 && request.resource.data.get('pa', '').size() <= 60
+          && request.resource.data.livro.size() <= 120 && request.resource.data.t.size() <= 120 && request.resource.data.p.size() <= 60
+          && request.resource.data.x in [0, 1] && request.resource.data.txt is string && request.resource.data.get('fr', '').size() <= 60
+          && (request.resource.data.get('tp', '') == 'c' ? cabeRecado(request.resource.data, k) : cabePostal(request.resource.data, k))
+          && request.resource.data.em is int && request.resource.data.em < request.time.toMillis() + 600000;
         allow delete: if entrou() && (resource.data.de == eu() || resource.data.para == eu());
       }
 

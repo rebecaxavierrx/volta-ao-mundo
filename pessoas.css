@@ -21,7 +21,7 @@
 .tabuleiro{position:relative;aspect-ratio:100/112;background:var(--obra);border-radius:22px;overflow:hidden}.tabuleiro>svg{position:absolute;inset:0;width:100%;height:100%}
 
 
-.tabuleiro .peao{position:absolute;width:46px;height:46px;margin:-46px 0 0 -23px;border:3px solid #fff;box-shadow:0 3px 0 rgba(21,36,34,.45);transform:translate(var(--dx,0),var(--dy,0));z-index:3}.tabuleiro .peao.junto{width:38px;height:38px;margin:-38px 0 0 -19px}.tabuleiro .peao.anda{animation:pula .42s ease-in-out infinite}@keyframes pula{50%{transform:translate(var(--dx,0),-9px)}}
+.tabuleiro .peao{position:absolute;width:40px;height:40px;margin:-48px 0 0 -20px;border:3px solid #fff;border-radius:50% 50% 50% 0;box-shadow:-2px 2px 0 rgba(21,36,34,.45);transform:translate(var(--dx,0),var(--dy,0)) rotate(-45deg);z-index:3}.tabuleiro .peao>*{transform:rotate(45deg)}.tabuleiro .peao.noselo{margin-top:-66px}.tabuleiro .peao.junto{width:34px;height:34px;margin:-41px 0 0 -17px}.tabuleiro .peao.junto.noselo{margin-top:-59px}.tabuleiro .peao.anda{animation:pula .42s ease-in-out infinite}@keyframes pula{50%{transform:translate(var(--dx,0),-9px) rotate(-45deg)}}
 .quemjoga{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.quemjoga .chip{display:flex;gap:8px;align-items:center;text-align:left;justify-content:flex-start;background:#fff;padding:8px 10px;width:100%}.quemjoga .bola{flex:none;width:34px;height:34px;margin:0}.quemjoga b,.quemjoga small{display:block;overflow-wrap:anywhere}.quemjoga small{font-weight:400;font-size:13px}
 .selos{display:flex;gap:6px;justify-content:center;width:100%;padding:6px 0}.meusselos{text-align:center}.meusselos .lapis{margin:0 auto}
 
@@ -82,3 +82,13 @@
 #festa .tr{width:1.15em;height:1.15em;vertical-align:-.2em;margin:0 .1em}
 .niveis{margin:0 0 14px}
 .nivel>.fraco{margin:0 0 20px;text-align:center}
+
+/* Três níveis: aba é bloco cheio; o que sai dela é botão menor, só com contorno; pessoa tem avatar. */
+.chip[aria-pressed],#folha .chip[aria-pressed]{background:#fff;color:var(--fraco);border:1px solid var(--linha);border-radius:99px;min-height:36px;padding:6px 13px;font-weight:400}
+.chip[aria-pressed=true],#folha .chip[aria-pressed=true]{background:var(--claro);color:var(--marca);border-color:var(--marca);font-weight:700}
+.modos~.abas button[aria-pressed=true],#v-estantes .abas button[aria-pressed=true],#v-estantes .gente+.abas button[aria-pressed=true]{background:var(--claro);color:var(--marca)}
+:is(#regioes,#br-regioes) button[aria-pressed=true]{background:var(--claro);color:var(--marca);box-shadow:inset 0 0 0 1.5px var(--marca)}
+#folha .col>.livrinho{text-align:left;justify-items:start}
+#mundo .ponta,#brasil .ponta{stroke:#fff;stroke-width:1.5;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.feedinho{margin:10px 0;text-align:left}.feedinho small{display:block;font-weight:400;font-size:12px}.feedinho .bola{background:var(--claro);color:var(--marca);margin:0;width:32px;height:32px}.conto .opiniao{font-weight:700;margin-top:2px}
+.feito .veu{background:var(--claro);color:var(--marca);font-weight:700;padding:10px 14px;justify-content:center;margin-top:8px}.feito .mini button{padding:6px 12px;background:#fff}

@@ -3,14 +3,16 @@
    vitrine/UID é o resumo, leve, que o feed carrega aos poucos; vitrine/UID/so/todos é o perfil inteiro, lido só quando alguém o abre;
    vitrine/UID/so/seguem é para quem ela aceitou como seguidor. */
 const MOSTRA=[['lendo','📖','Lendo agora'],['lidos','☑️','Livros que terminei'],['notas','⭐','Avaliações (estrelas)'],['resenhas','✍️','Resenhas (texto)'],['pais','🌍','Países que visitei']],PARAQUEM=[['','Ninguém'],['seguem','Seguidores'],['todos','Todos']];
-const gente={ligado:false,cfg:null,certo:false,v:{},cheia:{},so:{},fios:{},vou:{},vem:{},acenos:{},dei:{},ordem:[],fim:false,ate:0,indo:false,em:0,mostra:15,sigoAte:12};
+const gente={ligado:false,cfg:null,certo:false,v:{},cheia:{},so:{},fios:{},vou:{},vem:{},acenos:{},dei:{},post:{},postei:{},postOk:false,ordem:[],fim:false,ate:0,indo:false,em:0,mostra:15,sigoAte:12};
 const meuMostra=()=>{const g=gente.cfg||{},r={on:g.on===true,avisa:g.avisa||0};for(const[k]of MOSTRA)r[k]=menor()&&g[k]==='todos'?'seguem':g[k]||'';return r};
-function comecaGente(){const u=loja.uid,falhou=()=>{gente.ligado=false},muda=()=>{for(const u in gente.so)if(!gente.vou[u]?.ok)delete gente.so[u];ouveAvisos();sigoPares();publicaLogo();loja.avisar('gente')};
+function comecaGente(){const u=loja.uid,falhou=()=>{gente.ligado=false},muda=()=>{for(const u in gente.vou)if(!gente.vou[u].pn&&gente.vem[u])Object.assign(gente.vou[u],{pn:gente.vem[u].nome,pa:gente.vem[u].av||''});for(const u in gente.so)if(!gente.vou[u]?.ok)delete gente.so[u];ouveAvisos();sigoPares();publicaLogo();loja.avisar('gente')};
  nuvem.ouvirUm('pessoas/'+u+'/privado/vitrine',(x,cache)=>{gente.cfg=x;if(!cache)gente.certo=true;ouveAvisos();sigoPares();publicaLogo();loja.avisar('gente')},()=>{});
  // Enquanto as regras novas não estiverem no Firebase, o servidor recusa e o app não mostra nada disto.
  nuvem.ouvir('segue',o=>{const antes=gente.vou;gente.vou=Object.fromEntries(Object.values(o).map(x=>[x.para,x]));gente.ligado=true;for(const u in gente.vou)if(gente.vou[u].ok&&antes[u]&&!antes[u].ok)pegaSo(u).then(()=>loja.avisar('gente'));muda()},falhou,['de','==',u]);
  nuvem.ouvir('segue',o=>{gente.vem=Object.fromEntries(Object.values(o).map(x=>[x.de,x]));gente.vemOk=true;muda()},falhou,['para','==',u]);
  nuvem.ouvir('aceno',o=>{const velho=Date.now()-90*864e5;gente.acenos={};for(const[k,x]of Object.entries(o))if(x.em<velho)nuvem.lote([['tira','aceno/'+k]]).catch(()=>{});else gente.acenos[k]=x;loja.avisar('gente')},()=>{},['para','==',u]);
+ // Postais entre quem se segue. Se as regras ainda não os aceitarem, o botão não aparece.
+ nuvem.ouvir('postal',o=>{gente.post=o;gente.postOk=true;loja.avisar('gente')},()=>{gente.postOk=false},['para','==',u]);nuvem.ouvir('postal',o=>{gente.postei=o;loja.avisar('gente')},()=>{},['de','==',u]);
  nuvem.ouvir('aceno',o=>{gente.dei=o;loja.avisar('gente')},()=>{},['de','==',u])}
 // Só acompanha ao vivo quem eu sigo, e só se eu pedi aviso no sininho. O resto é lido quando a tela pede.
 function ouveAvisos(){const quero=!!gente.cfg?.avisa;for(const u in gente.fios)if(!quero||!gente.vou[u]?.ok){gente.fios[u].forEach(f=>f());delete gente.fios[u]}
@@ -40,7 +42,7 @@ function montaVitrine(){const g=meuMostra(),m=partesMinhas(),base={nome:loja.eu.
  for(const[k]of MOSTRA)if(k!=='notas'&&k!=='resenhas'&&g[k])(g[k]==='todos'?todos:seguem)[k]=m[k];
  const nt=notas(g.notas==='todos',g.resenhas==='todos');if(g.notas==='todos'||g.resenhas==='todos')todos.notas=nt;if(g.notas==='seguem'||g.resenhas==='seguem')seguem.notas=notas(!!g.notas,!!g.resenhas);
  todos.nov=novDe(todos);seguem.nov=novDe({lidos:todos.lidos,notas:todos.notas,...seguem});
- const tem=x=>PARTES_V.some(k=>k in x),resumo={...base,busca:cru(base.nome).slice(0,40),mais:tem(seguem),aberto:tem(todos),nov:todos.nov};if(todos.lendo?.length){resumo.lendo1=todos.lendo[0].x?'':todos.lendo[0].t;resumo.lp=todos.lendo[0].x?'':todos.lendo[0].p}if(todos.lidos)resumo.nl=todos.lidos.length;
+ const tem=x=>PARTES_V.some(k=>k in x),contos=gente.postOk?meusContos():[];if(contos.length)seguem.contos=contos;const resumo={...base,busca:cru(base.nome).slice(0,40),mais:tem(seguem)||contos.length>0,aberto:tem(todos),nov:todos.nov};if(todos.lendo?.length){resumo.lendo1=todos.lendo[0].x?'':todos.lendo[0].t;resumo.lp=todos.lendo[0].x?'':todos.lendo[0].p}if(todos.lidos)resumo.nl=todos.lidos.length;
  // A bio de menor de idade só vai para seguidores.
  if(bio)(menor()?seguem:resumo).bio=bio;if(resumo.aberto||resumo.mais){resumo.nsr=meusSeguidores().length;resumo.nsg=quemSigo().length}return{resumo,todos,seguem}}
 const PARTES_V=['lendo','lidos','notas','pais'];
@@ -51,9 +53,10 @@ const publicaLogo=(t=4000)=>{clearTimeout(tVitrine);tVitrine=setTimeout(()=>publ
 async function publicaVitrine(forca){if(!loja.v2||!gente.ligado||!gente.certo||!gente.cfg?.on||!eu||!loja.eu||!loja.gostoChegou||!navigator.onLine||loja.chegou.size<COLECOES.length)return;
  const v=montaVitrine(),j=JSON.stringify(v);if(!forca&&guarda.ler(chaveVitrine())===j)return;const em=Date.now();
  await nuvem.lote([['põe','vitrine/'+loja.uid,{...v.resumo,em}],...['todos','seguem'].map(k=>['põe','vitrine/'+loja.uid+'/so/'+k,{...v[k],em}])]);guarda.pôr(chaveVitrine(),j)}
-async function mudaMostra(x){const antes=gente.cfg,g={...gente.cfg,...x,em:Date.now()};gente.cfg=g;desenhaFolha();
+// quieto: não redesenha a tela aberta, para não apagar o que a pessoa está escrevendo.
+async function mudaMostra(x,quieto){const antes=gente.cfg,g={...gente.cfg,...x,em:Date.now()};gente.cfg=g;quieto||desenhaFolha();
  try{await nuvem.lote([['põe','pessoas/'+loja.uid+'/privado/vitrine',g]]);if(x.on===false){const l=[['tira','vitrine/'+loja.uid+'/so/todos'],['tira','vitrine/'+loja.uid+'/so/seguem'],['tira','vitrine/'+loja.uid]];for(const u in gente.vem)l.push(['tira','segue/'+u+'_'+loja.uid]);for(const k in gente.acenos)l.push(['tira','aceno/'+k]);await nuvem.lote(l);guarda.pôr(chaveVitrine(),'')}else if(!('avisa'in x))await publicaVitrine(true);return true}
- catch(e){gente.cfg=antes;desenhaFolha();avisa('Não salvou. Tente de novo.');return false}}
+ catch(e){gente.cfg=antes;quieto||desenhaFolha();avisa('Não salvou. Tente de novo.');return false}}
 /* ---------- seguir ---------- */
 const elo=(de,para)=>'segue/'+de+'_'+para;
 async function tenta(f,falha='Não consegui. Confira a internet.'){try{await f();return true}catch(e){avisa(falha);return false}}
@@ -75,9 +78,9 @@ const tiraSeguidor=(u,deVez)=>leComigo(u)&&!deVez?respondeSeguir(u,false):tenta(
 const pedidosSeguir=()=>Object.values(gente.vem).filter(x=>!x.ok&&!x.nao),meusSeguidores=()=>Object.values(gente.vem).filter(x=>x.ok);
 const podeVer=x=>!(menor()&&(x.x||ehAdulto(x.i)));
 // Quem segue vê a parte de todos mais a de seguidores. Menor de idade não vê livro +18.
-function vitrineDe(u){const eu_=u===loja.uid,m=eu_&&gente.cfg?.on?montaVitrine():null,a=eu_?m?.resumo:gente.v[u];if(!a)return null;const b=m?olhar==='seguem'?m.seguem:{}:gente.vou[u]?.ok?gente.so[u]||{}:{},c=m?m.todos:gente.cheia[u]||{},r={u,nome:a.nome,av:a.av,mais:a.mais===true,aberto:a.aberto===true||PARTES_V.some(k=>k in b),lendo1:b.lendo?.filter(podeVer)[0]?.t||a.lendo1||'',lp:b.lendo?.filter(podeVer)[0]?.p||a.lp||'',nl:b.lidos?.length??a.nl,bio:b.bio||a.bio||'',nsr:a.nsr,nsg:a.nsg};
- r.nov=(b.nov||a.nov||[]).filter(podeVer);for(const k of PARTES_V){const l=b[k]||c[k];if(Array.isArray(l))r[k]=k==='pais'?l:l.filter(podeVer)}return r}
-const livroDela=x=>acha(x.i)||{id:x.i,t:x.t,a:x.a,p:x.p||''},feitosDe=v=>v.nov.map(x=>({x,em:x.em,v}));
+function vitrineDe(u){const eu_=u===loja.uid,m=eu_&&gente.cfg?.on?montaVitrine():null,a=eu_?m?.resumo:gente.v[u];if(!a)return null;const b=m?olhar==='seguem'?m.seguem:{}:gente.vou[u]?.ok?gente.so[u]||{}:{},c=m?m.todos:gente.cheia[u]||{},r={u,nome:a.nome,av:a.av,mais:a.mais===true,aberto:a.aberto===true||PARTES_V.some(k=>k in b)||!!b.contos?.length,lendo1:b.lendo?.filter(podeVer)[0]?.t||a.lendo1||'',lp:b.lendo?.filter(podeVer)[0]?.p||a.lp||'',nl:b.lidos?.length??a.nl,bio:b.bio||a.bio||'',nsr:a.nsr,nsg:a.nsg};
+ r.nov=(b.nov||a.nov||[]).filter(podeVer);r.contos=(b.contos||[]).filter(podeVer);for(const k of PARTES_V){const l=b[k]||c[k];if(Array.isArray(l))r[k]=k==='pais'?l:l.filter(podeVer)}return r}
+const livroDela=x=>acha(x.i)||{id:x.i,t:x.t,a:x.a,p:x.p||''},feitosDe=v=>[...v.nov,...v.contos.map(x=>({...x,c:1}))].map(x=>({x,em:x.em,v}));
 const carregadas=()=>(soSigo?quemSigo().filter(u=>gente.v[u]):gente.ordem).filter(u=>u!==loja.uid).map(vitrineDe).filter(Boolean),feitos=()=>carregadas().flatMap(feitosDe).sort((a,b)=>b.em-a.em);
 /* ---------- a viagem: cada leitura é uma parada num país ---------- */
 const UFNOME=Object.assign({},...Object.values(UFS)),paradaDe=x=>{const b=acha(x.i),p=b?.p||x.p||'';return{p:p==='Outros'?'':p,nome:!p||p==='Outros'?'':p+(p==='Brasil'&&UFNOME[b?.uf]?' · '+UFNOME[b.uf]:''),b,band:BANDEIRA[p]||'📖'}};
@@ -96,6 +99,47 @@ document.addEventListener('click',e=>{if(!e.target.closest?.('.reacao'))fechaGes
 // O que as pessoas mandaram para mim.
 const recebidas=()=>Object.values(gente.acenos).sort((a,b)=>b.em-a.em),oQueReagiu=x=>(GESTOS.some(([e])=>e===x.r)?x.r:'👋')+' '+(x.livro==='viagem'?'reagiu ao seu perfil':'reagiu a “'+x.t+'”');
 const fRecebidas=()=>[h('h1',{},'Reações'),recebidas().slice(0,60).map(x=>h('button',{class:'pessoa',onclick:()=>abreGente(x.de)},bolaDe(x),h('span',{},h('b',{},x.nome),h('small',{},oQueReagiu(x)+' · '+quando(x.em))),h('i',{'aria-hidden':'true'},'›')))];
+/* ---------- postal para quem eu sigo ---------- */
+const sigoFora=()=>loja.v2&&gente.postOk?quemSigo().filter(u=>!loja.pares.some(p=>p.uid===u)).map(u=>({uid:u,nome:gente.v[u]?.nome||gente.vou[u].pn||'Leitor',av:gente.v[u]?.av||gente.vou[u].pa||''})):[];
+const podePostal=()=>!sozinha()||sigoFora().length>0,chavePostal=(u,id)=>loja.uid+'_'+u+'_'+id;
+const daCaixa=c=>[...Object.entries(gente.post),...Object.entries(gente.postei)].filter(([,x])=>(x.tp==='c')===c&&podeVer({i:x.livro,x:x.x})).sort((a,b)=>b[1].em-a[1].em),postaisFora=()=>daCaixa(false),contosFora=()=>daCaixa(true);
+// Quem lê comigo vem primeiro. Com muita gente, a lista ganha busca.
+function paraPostal(b,ja,muda){const v=new Set(ja?[ja]:[]),l=[...loja.pares.map(p=>({...p,par:true})),...sigoFora()],nomes=()=>nomesE(l.filter(p=>v.has(p.uid)).map(p=>p.nome)),box=h('div',{class:'chips paraquem',role:'group','aria-label':'Para quem'}),
+  foi=p=>!!b&&!p.par&&chavePostal(p.uid,b.id)in gente.postei,pinta=k=>{const ac=l.filter(p=>k?cru(p.nome).includes(k):true).sort((x,y)=>v.has(y.uid)-v.has(x.uid)),vejo=ac.slice(0,8);box.replaceChildren(...vejo.map(p=>h('button',{class:'pessoinha','data-para':p.uid,disabled:foi(p),'aria-pressed':String(v.has(p.uid)),onclick:e=>{v.has(p.uid)?v.delete(p.uid):v.add(p.uid);e.currentTarget.setAttribute('aria-pressed',String(v.has(p.uid)));muda?.(nomes())}},bolaDe(p),p.nome+(foi(p)?' (já mandou)':''))),...ac.length>vejo.length?[h('small',{class:'fraco'},'Mais '+(ac.length-vejo.length)+'. Busque pelo apelido.')]:[])};pinta('');
+ return{el:h('div',{},h('h3',{},'Para quem?'),l.length>8?h('input',{type:'search',placeholder:'Buscar pelo apelido','aria-label':'Buscar pelo apelido',oninput:e=>pinta(cru(e.target.value))}):null,box),uids:v,nomes,pares:()=>l.filter(p=>p.par&&v.has(p.uid)).map(p=>p.uid),fora:()=>l.filter(p=>!p.par&&v.has(p.uid))}}
+async function mandaPostal(b,txt,fr,q){const ps=q.pares(),fs=q.fora();if(!q.uids.size){avisa('Escolha para quem vai.');return false}
+ const deram=[],falhou=[],vai=async(nomes,uids,f)=>{const p=f();p.catch(()=>{});if(!navigator.onLine)return;try{await p;deram.push(...uids);uids.forEach(u=>q.uids.delete(u))}catch(e){falhou.push(...nomes)}};
+ if(ps.length)await vai(loja.pares.filter(p=>ps.includes(p.uid)).map(p=>p.nome),ps,()=>loja.manda('postais',novoId('p'),{livro:b.id,txt,de:eu,fr},ps));
+ for(const p of fs)await vai([p.nome],[p.uid],()=>nuvem.lote([['põe','postal/'+chavePostal(p.uid,b.id),{de:loja.uid,para:p.uid,nome:loja.eu.nome,av:loja.eu.av||'',pn:p.nome.slice(0,16),pa:p.av,livro:b.id,t:String(b.t).slice(0,120),p:String(b.p||'').slice(0,60),x:ehAdulto(b.id)?1:0,txt,fr,em:Date.now()}]]));
+ if(deram.length)cutuca(deram,'postal',b.id);if(!navigator.onLine){avisa('Sem internet. Vai enviar quando ela voltar.');return true}
+ if(falhou.length){avisa('Não enviou para '+nomesE(falhou)+'. Tente de novo.');return false}return true}
+/* ---------- contar ----------
+   Três destinos: o meu feed (quem me segue vê), quem eu sigo e quem lê comigo. */
+const contaNova=()=>loja.v2&&gente.postOk,podeContar=()=>!sozinha()||contaNova(),contarA=()=>contaNova()?'Contar':'Contar para '+aQuem();
+function paraConto(ja){const q=paraPostal(null,ja||(loja.pares.length===1?loja.pares[0].uid:'')),b=h('button',{class:'pessoinha feedinho',id:'nomeufeed','aria-pressed':'false',onclick:()=>{if(!meuMostra().on){avisa('Primeiro, abra seu perfil.');abre(fMostra);return}q.feed=!q.feed;b.setAttribute('aria-pressed',String(q.feed))}},h('span',{class:'bola','aria-hidden':'true'},'📣'),h('span',{},'Meu feed',h('small',{},'Seus seguidores veem')));
+ q.feed=false;const box=q.el.children[1];q.el.insertBefore(b,box);return q}
+async function mandaConto(b,txt,o,ate,q){if(!q.feed&&!q.uids.size){avisa('Escolha para quem vai.');return false}if(!navigator.onLine){avisa('Sem internet. Tente quando ela voltar.');return false}
+ const base={t:String(b.t).slice(0,120),p:String(b.p||'').slice(0,60),x:ehAdulto(b.id)?1:0,txt,o,ate},ps=q.pares(),fs=q.fora(),foi=[],nao=[],tentar=async(n,f)=>{try{await f();foi.push(n);return true}catch(e){nao.push(n);return false}},novos=[];
+ if(q.feed&&await tentar('seu feed',async()=>{if(!await mudaMostra({contos:[{i:b.id,a:String(b.a||'').slice(0,120),...base,em:Date.now()},...meusContos()].slice(0,20)},true))throw 0})){q.feed=false;document.getElementById('nomeufeed')?.setAttribute('aria-pressed','false')}
+ if(ps.length&&await tentar(nomesE(loja.pares.filter(p=>ps.includes(p.uid)).map(p=>p.nome)),()=>loja.manda('comentarios',novoId('c'),{livro:b.id,txt,ate,...o?{o}:{}},ps)))novos.push(...ps);
+ for(const p of fs)if(await tentar(p.nome,()=>nuvem.lote([['põe','postal/'+loja.uid+'_'+p.uid+'_c'+Date.now(),{de:loja.uid,para:p.uid,nome:loja.eu.nome,av:loja.eu.av||'',pn:p.nome.slice(0,16),pa:p.av,livro:b.id,tp:'c',...base,em:Date.now()}]])))novos.push(p.uid);
+ novos.forEach(u=>q.uids.delete(u));if(novos.length)cutuca(novos,'recado',b.id);
+ if(nao.length){avisa('Não enviou para '+nomesE(nao)+'. Tente de novo.');return false}avisa('Enviado para '+nomesE(foi)+'.');return true}
+const meusContos=()=>Array.isArray(gente.cfg?.contos)?gente.cfg.contos:[],veusFora=new Set(),redesenha=()=>pilha.length?desenhaFolha():telaNovas();
+// Um relato: a opinião, o livro e o texto, coberto quando pode ter spoiler.
+function corpoConto(k,x,meu){const b=acha(x.i),cobre=!meu&&x.txt&&x.ate&&!veusFora.has(k);return[h(b?'button':'div',{class:'livrinho',onclick:b?()=>abreLivro(b.id):null},capa(livroDela(x),false),h('span',{},h('b',{},x.t),OPINA[x.o]?h('span',{class:'opiniao'},OPINA[x.o].join(' ')):null,x.ate?h('small',{},'Leu até '+x.ate):null)),
+ !x.txt?null:cobre?h('button',{class:'veu',onclick:()=>{veusFora.add(k);redesenha()}},'Pode ter spoiler. Toque para ler'):h('p',{class:'disse'},'“'+x.txt+'”')]}
+function cartaoConto(y,semQuem){const{v,x}=y,meu=v.u===loja.uid;return h('article',{class:'feito conto'},semQuem?null:h('button',{class:'quemfez',onclick:()=>abreGente(v.u)},bolaDe(v),h('span',{},h('b',{},v.nome),' contou o que está achando')),corpoConto(v.u+x.em,x,meu),
+ meu?h('div',{class:'mini'},duasVezes('Apagar','Apagar mesmo?',()=>mudaMostra({contos:meusContos().filter(c=>c.em!==x.em)}))):h('div',{class:'gestos'},botaoReage(v,x)))}
+function contoFora([k,x]){const meu=x.de===loja.uid;return h('article',{class:'feito conto'},h('button',{class:'quemfez',onclick:()=>abreGente(meu?x.para:x.de)},bolaDe(meu?{av:x.pa}:x),h('span',{},meu?['Você contou para ',h('b',{},x.pn||'Leitor')]:[h('b',{},x.nome),' contou para você'],' · '+quando(x.em))),corpoConto(k,{...x,i:x.livro,a:acha(x.livro)?.a||''},meu),
+ h('div',{class:'mini'},duasVezes('Apagar','Some para os dois. Apagar?',()=>tenta(()=>nuvem.lote([['tira','postal/'+k]])))))}
+let quantosContos=12;
+const fContos=()=>{const l=contosFora();return[h('h1',{},'Recados'),h('p',{class:'fraco'},'O que você e quem você segue contaram um ao outro.'),l.length?h('div',{class:'folha-dia'},l.slice(0,quantosContos).map(contoFora)):h('p',{},'Nenhum recado agora.'),l.length>quantosContos?h('button',{onclick:()=>{quantosContos+=12;desenhaFolha()}},'Ver mais'):null]};
+function postalFora([k,x]){const meu=x.de===loja.uid,b=livroDela({i:x.livro,t:x.t,a:'',p:x.p}),m=cartao(b,{...x,de:meu?eu:'prima',nd:x.nome,np:meu?x.pn||'Leitor':loja.eu.nome,sel:bolaDe({av:x.av})});
+ return h('article',{class:'postaenvio'},m.e,h('div',{class:'chips'},m.bt,acha(x.livro)?h('button',{class:'chip',onclick:()=>abreLivro(x.livro)},'Ver o livro'):null,meu?null:h('button',{class:'chip',onclick:()=>abreGente(x.de)},'Ver perfil'),duasVezes('Apagar','Some para os dois. Apagar?',()=>tenta(()=>nuvem.lote([['tira','postal/'+k]])),'chip')))}
+// Do perfil de alguém: primeiro o livro, depois o postal.
+function fPostalPara(u){const nome=gente.v[u]?.nome||gente.vou[u]?.pn||'Leitor',fora=!loja.pares.some(p=>p.uid===u),l=osLidos(eu).filter(b=>fora?!(chavePostal(u,b.id)in gente.postei):acha(b.id)),box=h('div',{class:'col'}),pinta=k=>{const ac=l.filter(b=>!k||cru(b.t+' '+b.a+' '+(b.p||'')).includes(k));box.replaceChildren(...ac.slice(0,15).map(b=>h('button',{class:'livrinho','data-livro':b.id,onclick:()=>{volta();setTimeout(()=>abre(()=>fPostal(acha(b.id)||b,u),true),80)}},capa(b,false),h('span',{},h('b',{},b.t),h('small',{},b.a)))),...ac.length>15?[h('p',{class:'fraco'},'Mais '+(ac.length-15)+'. Busque pelo nome.')]:ac.length?[]:[h('p',{},'Nenhum livro com esse nome.')])};pinta('');
+ return[h('h1',{},'Postal para '+nome),l.length?[h('p',{},'De qual livro que você leu?'),l.length>8?h('input',{type:'search',placeholder:'Buscar livro','aria-label':'Buscar livro',oninput:e=>pinta(cru(e.target.value))}):null,box]:h('p',{},osLidos(eu).length?'Você já mandou postal de todos os livros que leu.':'O postal sai de um livro que você terminou. Ainda não há nenhum marcado.')]}
 /* ---------- telas ---------- */
 let abaNovas='todos',buscaGente='',soSigo=false;
 /* O alto da aba Eu: quem eu sou para os outros, com as contagens e a porta do perfil. */
@@ -110,7 +154,7 @@ const daConjunta=()=>loja.par?novidades().filter(x=>{if(x.q===eu)return false;co
  const id=c==='impressoes'?T.impressoes[r[0]]?.livro:['marcas','rotas','avaliacoes','progresso'].includes(c)?r.slice(0,-1).join('--'):'';return!!id&&(naDupla(id)||emDupla(id))}):[];
 const abasNovas=()=>gente.ligado?h('div',{class:'abas donos',role:'group','aria-label':'O que ver no feed'},[['todos','Geral'],['comigo','Leitura conjunta']].map(([k,t])=>h('button',{'aria-pressed':String(abaNovas===k),onclick:()=>{abaNovas=k;telaNovas();$('v-novas').scrollTop=0}},t))):null;
 const estadoSeguir=u=>gente.vou[u]?.ok?'Seguindo':gente.vou[u]?'Pedido enviado':'';
-function cartaoFeito(y,semQuem){const v=y.v,x=y.x,{b,p,nome,band}=paradaDe(x),quero=b&&quer(b.id,eu),li=b&&lido(b.id,eu);
+function cartaoFeito(y,semQuem){if(y.x.c)return cartaoConto(y,semQuem);const v=y.v,x=y.x,{b,p,nome,band}=paradaDe(x),quero=b&&quer(b.id,eu),li=b&&lido(b.id,eu);
  return h('article',{class:'feito'},semQuem?null:h('button',{class:'quemfez',onclick:()=>abreGente(v.u)},bolaDe(v),h('span',{},h('b',{},v.nome),p?[' '+(x.f?'carimbou':x.n?'avaliou um livro:':'escreveu sobre um livro:')+' ',h('b',{},nome),' '+band]:x.f?' terminou':' avaliou')),
  h('div',{class:'oque'},h(b?'button':'div',{class:'livrinho',onclick:b?()=>abreLivro(b.id):null},capa(livroDela(x),false),h('span',{},h('b',{},x.t),h('small',{},x.a),x.n?h('span',{class:'notinha',role:'img','aria-label':x.n+' de 5 estrelas'},est(x.n)):null)),
  v.u===loja.uid?null:h('div',{class:'gestos'},botaoReage(v,x),!b||li?null:h('button',{class:'queroir','aria-pressed':String(!!quero),'aria-label':quero?'Tirar de Quero ler':'Pôr em Quero ler',onclick:async e=>{const k=e.currentTarget;k.disabled=true;await trocaDesejo(b);if(k.isConnected)k.disabled=false}},FITA()))),x.txt?h('p',{class:'disse'},'“'+(x.txt.length>140?x.txt.slice(0,140).trim()+'…':x.txt)+'”'):null)}
@@ -118,7 +162,7 @@ function cartaoFeito(y,semQuem){const v=y.v,x=y.x,{b,p,nome,band}=paradaDe(x),qu
 function cartaoVarias(v,l){const ps=[...new Set(l.map(y=>paradaDe(y.x).p).filter(Boolean))];return h('article',{class:'feito'},h('button',{class:'quemfez',onclick:()=>abreGente(v.u)},bolaDe(v),h('span',{},h('b',{},v.nome),ps.length>1?[' carimbou ',h('b',{},nPaises(ps.length)),' '+ps.slice(0,5).map(p=>BANDEIRA[p]||'').join(' ')]:[' terminou ',h('b',{},l.length+' livros'),ps[0]?' '+(BANDEIRA[ps[0]]||''):''])),
  h('div',{class:'fileirinha rolo'},l.map(y=>capa(livroDela(y.x),!!acha(y.x.i)))))}
 function porDia(l){const dias=new Map();for(const y of l){const d=quando(y.em);dias.has(d)||dias.set(d,[]);dias.get(d).push(y)}
- return[...dias].map(([d,ys])=>{const feitas=new Set(),so=y=>!y.x.n&&!y.x.txt;return[h('h2',{class:'dia'},d[0].toUpperCase()+d.slice(1)),h('div',{class:'folha-dia'},ys.map(y=>{const g=so(y)?ys.filter(z=>z.v.u===y.v.u&&so(z)):[];if(g.length<3)return cartaoFeito(y);if(feitas.has(y.v.u))return null;feitas.add(y.v.u);return cartaoVarias(y.v,g)}))]})}
+ return[...dias].map(([d,ys])=>{const feitas=new Set(),so=y=>!y.x.c&&!y.x.n&&!y.x.txt;return[h('h2',{class:'dia'},d[0].toUpperCase()+d.slice(1)),h('div',{class:'folha-dia'},ys.map(y=>{const g=so(y)?ys.filter(z=>z.v.u===y.v.u&&so(z)):[];if(g.length<3)return cartaoFeito(y);if(feitas.has(y.v.u))return null;feitas.add(y.v.u);return cartaoVarias(y.v,g)}))]})}
 const linhaGente=v=>h('button',{class:'pessoa',onclick:()=>abreGente(v.u)},bolaDe(v),h('span',{},h('b',{},v.nome),h('small',{},[estadoSeguir(v.u),!v.aberto?'🔒 Perfil fechado':v.lendo1?(BANDEIRA[v.lp]?'Agora: '+BANDEIRA[v.lp]+' '+v.lp+', com “':'Lendo “')+v.lendo1+'”':v.nl!=null?v.nl+(v.nl===1?' livro lido':' livros lidos'):''].filter(Boolean).join(' · '))),h('i',{'aria-hidden':'true'},'›'));
 let achadas=null,vezBusca=0,tBusca=0;
 // A busca vai ao banco: acha também quem ainda não foi carregado.
@@ -128,6 +172,7 @@ function telaGente(){abreFeed();const g=meuMostra(),ped=pedidosSeguir().length,t
  campo=h('input',{type:'search',id:'busca-gente',placeholder:'Buscar pelo apelido','aria-label':'Buscar pessoa pelo apelido',value:buscaGente,oninput:e=>buscaPessoa(e.target.value,pinta)}),tudo=feitos(),fez=tudo.slice(0,gente.mostra),resta=tudo.length>fez.length||!acabou();pinta();
  return[ped?h('button',{class:'forte',id:'pedidos',onclick:()=>abre(fSeguidores)},ped===1?'1 pedido para seguir você':ped+' pedidos para seguir você'):null,
  g.on?recebidas().length?h('div',{class:'chips'},h('button',{class:'chip',id:'recebidas',onclick:()=>abre(fRecebidas)},'🙂 Reações ('+recebidas().length+')')):null:h('section',{id:'convite-gente'},h('p',{},h('b',{},'Quer aparecer aqui?'),h('br'),'Você escolhe o que mostrar.'),h('button',{class:'forte',onclick:()=>abre(fMostra)},'Escolher')),
+ contosFora().length?h('div',{class:'chips'},h('button',{class:'chip',id:'recados-fora',onclick:()=>{quantosContos=12;abre(fContos)}},'💬 Recados ('+contosFora().length+')')):null,
  campo,box,sigo.length?[h('div',{class:'cabeca'},h('h2',{},'Você segue'),h('button',{class:'lapis',onclick:()=>abre(fSeguindo)},'Ver lista')),h('div',{class:'fileira rolo',id:'rostos-sigo',role:'group','aria-label':'Você segue'},sigo.map(u=>{const v=vitrineDe(u)||{u,nome:gente.vou[u].pn||'Leitor',av:gente.vou[u].pa||''};return h('button',{class:'rosto-gente',onclick:()=>abreGente(u)},bolaDe(v),h('span',{},v.nome),BANDEIRA[v.lp]?h('small',{role:'img','aria-label':'Agora: '+v.lp},BANDEIRA[v.lp]):null)}),outros.length?h('button',{class:'rosto-gente',id:'mais-pessoas',onclick:()=>abre(fOutros)},h('span',{class:'bola','aria-hidden':'true'},'➕'),h('span',{},'Conhecer')):null)]:null,
  outros.length&&!sigo.length?[h('h2',{},'Pessoas'),h('div',{class:'fileira rolo',role:'group','aria-label':'Pessoas que você não segue'},outros.map(v=>h('button',{class:'rosto-gente',onclick:()=>abreGente(v.u)},bolaDe(v),h('span',{},v.nome),!v.aberto?h('small',{role:'img','aria-label':'Perfil fechado'},'🔒'):BANDEIRA[v.lp]?h('small',{role:'img','aria-label':'Agora: '+v.lp},BANDEIRA[v.lp]):null)))]:null,
  todas.length||soSigo?h('div',{class:'chips',role:'group','aria-label':'Filtrar'},[[false,'Todos'],[true,'Quem eu sigo']].map(([k,t])=>h('button',{class:'chip','aria-pressed':String(soSigo===k),onclick:()=>{soSigo=k;gente.mostra=15;telaNovas()}},t))):null,
@@ -141,11 +186,12 @@ function rotasCruzadas(v){const comum=v.pais.filter(i=>visitou(i,eu)),nova=v.pai
  nova.length?[h('p',{},v.nome+' já leu, e você ainda não:'),h('div',{class:'chips'},nova.slice(0,6).map(i=>h('button',{class:'chip',onclick:()=>abrePais(i)},(BANDEIRA[NOMEPAIS[i]]||'')+' '+NOMEPAIS[i])))]:null)}
 let todosPais='';
 const contaGente=(n,um,mais)=>n==null?null:n+' '+(n===1?um:mais);
-function fGente(u){const meu=u===loja.uid,v=vitrineDe(u);if(!v)return h('p',{},meu||gente.cheia[u]?'Este perfil não aparece por aqui.':'Abrindo…');const e=gente.vou[u],meuPar=loja.pares.some(p=>p.uid===u),faz=(f,...a)=>async ev=>{const b=ev.currentTarget;b.disabled=true;await f(...a);if(b.isConnected)b.disabled=false};
+function fGente(u){const meu=u===loja.uid,v=vitrineDe(u);if(!v){const x=gente.vou[u];return!meu&&x?.ok&&gente.postOk?[h('div',{class:'cartao passe prima'},bolaDe({av:x.pa}),h('div',{},h('h1',{},x.pn||'Leitor'),h('p',{},'Ainda não abriu o perfil'))),h('div',{class:'mini'},h('button',{id:'mandapostal',onclick:()=>abre(()=>fPostalPara(u))},'💌 Mandar postal'))]:h('p',{},meu||gente.cheia[u]?'Este perfil não aparece por aqui.':'Abrindo…')}const e=gente.vou[u],meuPar=loja.pares.some(p=>p.uid===u),faz=(f,...a)=>async ev=>{const b=ev.currentTarget;b.disabled=true;await f(...a);if(b.isConnected)b.disabled=false};
  return[h('div',{class:'cartao passe '+(meu?'eu':'prima')},bolaDe(v),h('div',{},h('h1',{},v.nome),h('p',{},[v.pais?.length?nPaises(v.pais.length):'',meuPar?'Lê com você':'',meu?'':mutuo(u)].filter(Boolean).join(' · ')||null)),v.aberto?botaoReage(v,VIAGEM):null),
  v.bio?h('p',{class:'bio'},v.bio):null,
  h('div',{class:'mini'},meu?[h('button',{id:'seguidores2',onclick:()=>abre(fSeguidores)},contaGente(meusSeguidores().length,'seguidor','seguidores')),h('button',{id:'seguindo',onclick:()=>abre(fSeguindo)},quemSigo().length+' seguindo'),h('button',{id:'bio',onclick:()=>abre(fMinhaBio)},'✎ Bio'),h('button',{onclick:()=>abre(fMostra)},'👀 O que mostro')]:[
   e?.ok?duasVezes('✓ Seguindo','Deixar de seguir?',()=>deixaSeguir(u)):e?e.nao?h('span',{},'Pedido enviado'):duasVezes('Pedido enviado','Cancelar o pedido?',()=>deixaSeguir(u)):h('button',{class:'forte',id:'seguir',onclick:faz(pedeSeguir,u,v)},leComigo(u)?'Seguir':'Pedir para seguir'),
+  gente.postOk&&(e?.ok||meuPar)?h('button',{id:'mandapostal',onclick:()=>abre(()=>fPostalPara(u))},'💌 Mandar postal'):null,
   v.nsr==null?null:h('span',{},contaGente(v.nsr,'seguidor','seguidores')),v.nsg==null?null:h('span',{},v.nsg+' seguindo')]),
  meu?h('div',{class:'mini vendo',role:'group','aria-label':'Vendo como'},h('span',{},'Vendo como:'),[['todos','Todos'],['seguem','Seguidores']].map(([k,n])=>h('button',{'aria-pressed':String(olhar===k),onclick:()=>{olhar=k;desenhaFolha()}},n))):null,
  !meu&&!gente.cheia[u]?h('p',{role:'status'},'Abrindo…'):!v.aberto&&!(meu&&olhar==='seguem'&&v.mais)?h('p',{class:'fechado'},h('span',{'aria-hidden':'true'},'🔒 '),v.mais&&!e?.ok?(meu?'Você':v.nome)+' só mostra as leituras para seguidores.':'Perfil fechado.'):v.mais&&!e?.ok&&!meu?h('p',{class:'fraco'},'Seguidores veem mais.'):null,
@@ -154,11 +200,12 @@ function fSeguindo(){const l=Object.values(gente.vou).sort((a,b)=>b.em-a.em);ret
 function fMinhaBio(){const c=h('small',{class:'fraco','aria-live':'polite'}),i=h('textarea',{id:'bio-txt',rows:3,maxlength:'150','aria-label':'Sua bio',placeholder:'O que você gosta de ler?',oninput:()=>conta()},gente.cfg?.bio||''),conta=()=>c.textContent=i.value.length+' de 150';conta();
  return[h('h1',{},'Sua bio'),i,c,h('p',{class:'fraco'},(menor()?'Só seus seguidores veem.':'Todos que usam o app veem.')+' Deixe em branco para não ter bio.'),h('button',{class:'forte salva',onclick:async e=>{const b=e.currentTarget;b.disabled=true;if(await mudaMostra({bio:i.value.trim().replace(/\s+/g,' ')}))volta();else b.disabled=false}},'Salvar')]}
 // Leituras vem primeiro: é o que se vem ver. A aba de viagem só existe se a pessoa mostra os países.
-let abaDela='livros',abaDeQuem='';
-function abasDela(v){const u=v.u,ls=v.lidos||[],ns=v.notas||[],ld=v.lendo||[],resto=(l,n,k)=>l.length>n?h('button',{class:'lapis','data-tudo':k,'aria-label':'Ver mais: '+({lendo:'lendo agora',notas:'avaliações',lidos:'livros lidos'})[k],onclick:()=>{quantosDela=12;ordemDela='novos';abre(()=>fTudoDela(u,k))}},'Ver mais'):null,titulo=(t,l,n,k)=>h('div',{class:'cabeca'},h('h2',{},t),resto(l,n,k)),temLivros=!!(ld.length||ns.length||ls.length),temPais=!!v.pais?.length;if(abaDeQuem!==u){abaDeQuem=u;abaDela='livros'}const aba=!temLivros?'pais':!temPais?'livros':abaDela;
+let abaDela='livros',abaDeQuem='',quantosConta=2;
+function abasDela(v){const u=v.u,ls=v.lidos||[],ns=v.notas||[],ld=v.lendo||[],resto=(l,n,k)=>l.length>n?h('button',{class:'lapis','data-tudo':k,'aria-label':'Ver mais: '+({lendo:'lendo agora',notas:'avaliações',lidos:'livros lidos'})[k],onclick:()=>{quantosDela=12;ordemDela='novos';abre(()=>fTudoDela(u,k))}},'Ver mais'):null,titulo=(t,l,n,k)=>h('div',{class:'cabeca'},h('h2',{},t),resto(l,n,k)),ct=v.contos||[],temLivros=!!(ld.length||ns.length||ls.length||ct.length),temPais=!!v.pais?.length;if(abaDeQuem!==u){abaDeQuem=u;abaDela='livros';quantosConta=2}const aba=!temLivros?'pais':!temPais?'livros':abaDela;
  return[temLivros&&temPais?h('div',{class:'abas donos',id:'abas-dela',role:'group','aria-label':'Perfil de '+v.nome},[['livros','Leituras'],['pais','Países']].map(([k,t])=>h('button',{'aria-pressed':String(aba===k),onclick:()=>{abaDela=k;desenhaFolha()}},t))):null,
  ...aba==='pais'?temPais?[carimbosDe(v),u===loja.uid?null:rotasCruzadas(v)]:[]:[
  ld.length?[titulo('Lendo agora',ld,3,'lendo'),gradeLivros(ld.slice(0,3),v,true)]:null,
+ ct.length?[h('h2',{},'Contou'),h('div',{class:'folha-dia'},ct.slice(0,quantosConta).map(x=>cartaoConto({x,em:x.em,v},true))),ct.length>quantosConta?h('button',{class:'lapis',onclick:()=>{quantosConta=20;desenhaFolha()}},'Ver mais'):null]:null,
  // Na primeira página, as resenhas passam na frente.
  ns.length?[titulo('Avaliações',ns,2,'notas'),h('div',{class:'folha-dia'},[...ns].sort((a,b)=>!!b.txt-!!a.txt).slice(0,2).map(x=>cartaoFeito({x,em:x.em,v},true)))]:null,
  ls.length?[titulo(ls.length===1?'1 livro lido':ls.length+' livros lidos',ls,3,'lidos'),gradeLivros(ls.slice(0,3),v)]:null]]}
@@ -187,4 +234,5 @@ function fSeguidores(){const p=pedidosSeguir(),s=meusSeguidores(),nao=Object.val
 function avisosGente(geral){if(!gente.ligado)return;for(const x of pedidosSeguir())geral('sg-'+x.de+x.em,x.em,x.nome,'quer seguir você',()=>abre(fSeguidores),x);
  for(const[u,x]of Object.entries(gente.vou))if(x.ok&&x.em2)geral('sa-'+u+x.em,x.em2||x.em,gente.v[u]?.nome||x.pn||'Alguém','aceitou seu pedido para seguir',()=>abreGente(u),{av:gente.v[u]?.av||x.pa||''});
  for(const[k,x]of Object.entries(gente.acenos))geral('ac-'+k,x.em,x.nome,oQueReagiu(x),()=>abreGente(x.de),x);
+ for(const[k,x]of Object.entries(gente.post))if(podeVer({i:x.livro,x:x.x}))geral('po-'+k+x.em,x.em,x.nome,x.tp==='c'?falouDe(x)+'“'+x.t+'”':'mandou um postal de “'+x.t+'”',()=>x.tp==='c'?abre(()=>[h('h2',{},'Recado'),gente.post[k]?contoFora([k,gente.post[k]]):h('p',{},'Este recado foi apagado.')]):abre(()=>[h('h2',{},'Postal'),gente.post[k]?postalFora([k,gente.post[k]]):h('p',{},'Este postal foi apagado.')]),x);
  const desde=meuMostra().avisa;if(desde)for(const u in gente.vou)if(gente.vou[u].ok){const v=vitrineDe(u);if(v)for(const y of feitosDe(v))if(y.x.f&&y.em>desde)geral('st-'+u+y.x.i,y.em,v.nome,(paradaDe(y.x).p?'carimbou '+paradaDe(y.x).p+' com “':'terminou “')+y.x.t+'”',()=>abreGente(u),v)}}
