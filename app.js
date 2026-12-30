@@ -141,7 +141,7 @@ function aoLugar(el,l){for(const e of el.querySelectorAll('details')){const a=l.
 // Enquanto o dedo está na tela ou ela ainda desliza, o redesenho espera.
 let dedos=0,deslizou=0;for(const e of['touchstart','touchend','touchcancel'])document.addEventListener(e,x=>{dedos=x.touches.length},{passive:true,capture:true});document.addEventListener('scroll',()=>{deslizou=performance.now()},{passive:true,capture:true});
 const parada=()=>!dedos&&performance.now()-deslizou>250;let naFolha=null;
-function abre(fn,fixa){pilha.push({fn,fixa});historico(1);desenhaFolha();$('folha-corpo').scrollTop=0;if(!$('folha').open)$('folha').showModal()}
+function abre(fn,fixa){pilha.push({fn,fixa});historico(1);desenhaFolha();$('folha-corpo').scrollTop=0;if(!$('folha').open){$('folha').showModal();$('folha-corpo').scrollTop=0}}
 /* ---------- ditar ---------- */
 // Usa o reconhecimento de voz do navegador. Sem suporte, o botão não aparece.
 const Voz=window.SpeechRecognition||window.webkitSpeechRecognition;let calaVoz=()=>{};
@@ -187,7 +187,7 @@ function criaMundo(){const g=s('g',{});for(const c of MAPA.C){const p=s('path',{
 function regioes(){for(const b of $('regioes').children)b.setAttribute('aria-pressed',b.dataset.r===regiao)}
 /* ---------- de quem é o mapa ---------- */
 // Vazio = todo mundo. Tocar num nome mostra só aquela pessoa; tocar em outros soma.
-let noMapa=null,rolaMapa=0;const doMapa=()=>loja.v2?['eu',...loja.pares.map(p=>p.uid)]:[...QUEM],parDe=q=>loja.v2&&q!=='eu'?loja.pares.find(p=>p.uid===q):null,comoQ=q=>parDe(q)===loja.par?'prima':q,
+let noMapa=null;const doMapa=()=>loja.v2?['eu',...loja.pares.map(p=>p.uid)]:[...QUEM],parDe=q=>loja.v2&&q!=='eu'?loja.pares.find(p=>p.uid===q):null,comoQ=q=>parDe(q)===loja.par?'prima':q,
  nomeMapa=q=>parDe(q)?.nome||NOME[q],avMapa=q=>AVATARES[parDe(q)?.av]?parDe(q).av:avatar(q==='eu'?'eu':'prima'),
  trancado=q=>q!=='eu'&&loja.v2&&(comoQ(q)==='prima'?!loja.vejo('leituras'):loja.leiturasDe(q).fechado===true);
 const escolhidos=()=>{noMapa??=(()=>{try{return JSON.parse(guarda.ler('volta-mapa-'+loja.uid))||[]}catch(e){return[]}})();const d=doMapa(),v=noMapa.filter(q=>d.includes(q));return v.length?v:d};
@@ -198,10 +198,14 @@ function testaLugar(tipo){const g={};return(x,q)=>{const c=comoQ(q);if(trancado(
 function quemNoMapa(conta,um,varios){const d=doMapa(),v=escolhidos(),todos=v.length===d.length,frase=k=>k===0?'pronta para embarcar':k===1?'1 '+um:k+' '+varios;
  if(d.length<2)return h('p',{},h('span',{},bola('eu'),NOME.eu+': '+frase(conta('eu'))));
  const muda=l=>{noMapa=l.length===d.length?[]:l;guarda.pôr('volta-mapa-'+loja.uid,JSON.stringify(noMapa));PINTA[vista]()};
- const e=h('div',{class:'quemapa rolo',onscroll:x=>{rolaMapa=x.currentTarget.scrollLeft},role:'group','aria-label':'De quem mostrar no mapa'},h('button',{'aria-pressed':String(todos),onclick:()=>muda([])},'Todos'),
-  d.map(q=>{const f=trancado(q),n=f?0:conta(q);return h('button',{class:f?'tranca':'','aria-pressed':String(!todos&&v.includes(q)),'aria-label':nomeMapa(q)+': '+(f?'leituras fechadas':frase(n)),onclick:()=>{if(f){avisa(nomeMapa(q)+' não abriu as leituras para você.');return}muda(todos?[q]:v.includes(q)?v.filter(x=>x!==q):[...v,q])}},parDe(q)?bolaDe(parDe(q)):bola(q),nomeMapa(q)+' ',h('b',{},f?'🔒':String(n)))})),onde=rolaMapa;requestAnimationFrame(()=>{e.scrollLeft=onde});return e}
+ const so=v.length===1&&v[0],outros=!(so==='eu'),unica=so&&so!=='eu'?so:null,cara=q=>parDe(q)?bolaDe(parDe(q)):bola(q);
+ return h('div',{class:'quemapa',role:'group','aria-label':'De quem mostrar no mapa'},h('button',{'aria-pressed':String(so==='eu'),'aria-label':'Só eu: '+frase(conta('eu')),onclick:()=>muda(['eu'])},bola('eu'),'Eu ',h('b',{},String(conta('eu')))),
+  h('button',{class:'outrem','aria-pressed':String(outros),'aria-haspopup':'dialog',onclick:()=>abre(()=>fNoMapa(conta,frase,muda))},unica?cara(unica):h('span',{class:'montinho','aria-hidden':'true'},v.slice(0,3).map(cara)),h('span',{class:'corta'},unica?nomeMapa(unica)+' ':todos?'Todos':v.length+' pessoas'),unica?h('b',{},String(conta(unica))):null,h('i',{'aria-hidden':'true'},'▾')))}
+function fNoMapa(conta,frase,muda){const d=doMapa(),v=escolhidos(),todos=v.length===d.length,troca=l=>{muda(l);desenhaFolha()};
+ return[h('h1',{},'Quem aparece no mapa'),h('button',{class:'pessoa','aria-pressed':String(todos),onclick:()=>{muda([]);volta()}},h('span',{class:'bola','aria-hidden':'true'},'🌍'),h('span',{},h('b',{},'Todos')),h('i',{'aria-hidden':'true'},todos?'✓':'')),
+ listaPessoas(d.map(q=>({q,nome:nomeMapa(q)})),({q,nome})=>{const f=trancado(q),on=!todos&&v.includes(q);return h('button',{class:'pessoa','aria-pressed':String(on),onclick:()=>{if(f){avisa(nome+' não abriu as leituras para você.');return}troca(todos?[q]:on?v.filter(x=>x!==q):[...v,q])}},parDe(q)?bolaDe(parDe(q)):bola(q),h('span',{},h('b',{},nome),h('small',{},f?'🔒 Leituras fechadas':frase(conta(q)))),h('i',{'aria-hidden':'true'},on?'✓':''))})]}
 function pintaMundo(){const pinos=[],tem=new Set(B.map(b=>NUM[b.p]));const foi=testaLugar('pais'),quais=escolhidos();for(const i in formas){const l=quais.filter(q=>foi(i,q)),a=l.includes('eu'),b=l.some(q=>q!=='eu'),cl=a&&b?'v-duas':a?'v-eu':b?'v-prima':tem.has(i)?'tem':'';for(const p of formas[i])p.setAttribute('class',cl);
-  if(a||b){const[x,y,w,al]=FORMA[i].b,g=s('g',{class:'pino'});g.dataset.p=(x+w/2)+' '+(y+al/2);l.forEach((q,n)=>{const dx=(n-(l.length-1)/2)*24,d=desenho(AVATARES[avMapa(q)][1]);for(const[k,v]of Object.entries({x:dx-11,y:-11,width:22,height:22}))d.setAttribute(k,v);g.append(s('circle',{cx:dx,cy:0,r:14,style:'fill:var(--'+(q==='eu'?'eu':'prima')+')'}),d)});pinos.push(g)}}
+  if(a||b){const[x,y,w,al]=FORMA[i].b,g=s('g',{class:'pino'});g.dataset.p=(x+w/2)+' '+(y+al/2);const cabe=l.length>4?l.slice(0,3):l,vagas=cabe.length+(l.length>4?1:0);if(l.length>4){const dx=(3-(vagas-1)/2)*24,tx=s('text',{x:dx,y:5,'text-anchor':'middle',class:'maisgente'});tx.textContent='+'+(l.length-3);g.append(s('circle',{cx:dx,cy:0,r:14,style:'fill:#2b0f33'}),tx)}cabe.forEach((q,n)=>{const dx=(n-(vagas-1)/2)*24,d=desenho(AVATARES[avMapa(q)][1]);for(const[k,v]of Object.entries({x:dx-11,y:-11,width:22,height:22}))d.setAttribute(k,v);g.append(s('circle',{cx:dx,cy:0,r:14,style:'fill:var(--'+(q==='eu'?'eu':'prima')+')'}),d)});pinos.push(g)}}
  $('pinos').replaceChildren(...pinos);mundo.aoPintar();
  $('placar').replaceChildren(botaoSino(),h('h1',{},'Volta ao mundo em livros'),quemNoMapa(q=>TODOS.filter(i=>foi(i,q)).length,'país','países'))}
 // Países e estados onde uma das duas já esteve podem ficar fora do sorteio. A escolha fica guardada no aparelho.
@@ -1019,8 +1023,12 @@ function telaPostar(qual,alt,partes,arquivo,desenha,lugares){const im=h('img',{c
 let abaPass='carimbos';
 const ultimo=l=>l.reduce((m,b)=>Math.max(m,T.marcas[b.id+'--'+dono]?.em||0),0);
 // Eu e cada pessoa que lê comigo, em qualquer aba. Com uma companhia só, as telas usam os botões de sempre.
-function comQuem(q,muda){if(!variasPessoas())return null;const b=(on,bl,n,f)=>h('button',{'aria-pressed':String(on),onclick:f},bl,n);
- return h('div',{class:'quemapa rolo gente',role:'group','aria-label':'De quem'},b(q===eu,bola(eu),'Eu',()=>muda(eu)),loja.pares.map(p=>b(q!==eu&&p===loja.par,bolaDe(p),p.nome,()=>{if(p!==loja.par)loja.escolhe(p);muda('prima')})))}
+// Dois botões que não crescem, por mais gente que haja: eu, e um que abre a lista.
+function comQuem(q,muda){if(!variasPessoas())return null;const outro=q!==eu&&loja.par;
+ return h('div',{class:'quemapa gente',role:'group','aria-label':'De quem'},h('button',{'aria-pressed':String(!outro),onclick:()=>muda(eu)},bola(eu),'Eu'),h('button',{class:'outrem','aria-pressed':String(!!outro),'aria-haspopup':'dialog',onclick:()=>abre(()=>fEscolhe(outro,p=>{volta();if(p!==loja.par)loja.escolhe(p);muda('prima')}))},outro?bolaDe(outro):null,h('span',{class:'corta'},outro?outro.nome:'Outra pessoa'),h('i',{'aria-hidden':'true'},'▾')))}
+// A lista de pessoas. Com mais de sete, ganha busca.
+function listaPessoas(l,linha){const box=h('div',{class:'col'}),pinta=k=>box.replaceChildren(...l.filter(p=>!k||cru(p.nome).includes(k)).map(linha));pinta('');return[l.length>7?h('input',{type:'search',placeholder:'Buscar pelo apelido','aria-label':'Buscar pelo apelido',oninput:e=>pinta(cru(e.target.value))}):null,box]}
+const fEscolhe=(atual,f)=>[h('h1',{},'De quem?'),listaPessoas([...loja.pares].sort((a,b)=>abc(a.nome,b.nome)),p=>h('button',{class:'pessoa','aria-pressed':String(p===atual),onclick:()=>f(p)},bolaDe(p),h('span',{},h('b',{},p.nome)),h('i',{'aria-hidden':'true'},p===atual?'✓':'›')))];
 function passaporte(){if(sozinha())dono=eu;dono||=eu;const q=dono,l=B.filter(b=>lido(b.id,q)),feitos=TODOS.filter(i=>visitou(i,q)).map(i=>{const p=NOMEPAIS[i];return{i,p,ls:l.filter(b=>b.p===p)}}).sort((a,b)=>ultimo(b.ls)-ultimo(a.ls)),n=feitos.length;
  const cab=[h('div',{class:'topo'},h('h1',{},'Passaporte'),variasPessoas()?null:h('div',{class:'donas'},QUEM.map(x=>h('button',{'aria-pressed':String(x===q),'aria-label':'Passaporte de '+NOME[x],onclick:()=>{dono=x;passaporte()}},bola(x))))),comQuem(q,x=>{dono=x;passaporte()}),h('div',{class:'abas'},[['carimbos','Carimbos'],['mapa','Mapa'],['conquistas','Conquistas']].map(([k,t])=>h('button',{class:q,'aria-pressed':String(abaPass===k),onclick:()=>{abaPass=k;passaporte()}},t)))];
  if(q!==eu&&!loja.vejo('leituras')){enche('v-passaporte',cab,fechado('leituras'));return}

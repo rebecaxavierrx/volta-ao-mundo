@@ -61,4 +61,9 @@
 .passe{position:relative}.passe .reacao{position:absolute;right:10px;top:10px}.passe .acena{background:rgba(255,255,255,.18);color:#fff}.passe .gestinhos{bottom:auto;top:48px}
 #folha .comgesto .capa .bola{display:none}
 #folha .passe{display:flex;text-align:left;align-items:center;gap:14px;padding:14px 56px 14px 14px}.passe>div{flex:1;min-width:0}.passe .bola{width:68px;height:68px;flex:none;margin:0}.passe h1{font-size:30px;margin:0;line-height:1.05}.passe small{letter-spacing:3px;font-size:12px;font-weight:700}.passe p{margin:4px 0 0;font-size:16px;line-height:1.3}
-.verdela{width:100%}.dequem{display:flex;align-items:center;gap:10px}.dequem .bola{width:36px;height:36px;margin:0;flex:none}
+.dequem{display:flex;align-items:center;gap:10px}.dequem .bola{width:36px;height:36px;margin:0;flex:none}
+.mini{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.mini button{width:auto;flex:none;min-height:40px;padding:7px 14px;font-size:15px;border-radius:20px}.mini span{font-size:15px;color:var(--fraco)}.bio{margin:0;font-size:17px;line-height:1.4;overflow-wrap:anywhere}
+.cabeca{display:flex;align-items:center;justify-content:space-between;gap:10px}.cabeca .lapis{align-self:center;flex:none}#folha .carimbos .lapis{margin:0 auto}.linha{display:flex!important;align-items:center;gap:8px}.linha .quemfez{background:none;padding:0;text-align:left;flex:1}.linha .mini{flex:none}
+.vendo button[aria-pressed=true]{background:var(--tinta);color:#fff}
+.quemapa .outrem{flex:0 1 auto;min-width:0;padding:4px 14px 4px 6px}.quemapa .outrem>.corta:first-child{padding-left:8px}.corta{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.quemapa i{font-style:normal;font-size:14px}.montinho{display:inline-flex;flex:none}.montinho .bola+.bola{margin-left:-14px}.quemapa button:first-child{padding:4px 16px 4px 6px}
+.maisgente{font:700 13px Atkinson,sans-serif;fill:#fff}#folha .pessoa[aria-pressed=true]{box-shadow:inset 0 0 0 3px var(--tinta)}

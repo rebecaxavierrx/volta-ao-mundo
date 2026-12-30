@@ -131,11 +131,12 @@ service cloud.firestore {
       // Todo mundo: cada pessoa publica só o que escolheu. Uma parte é para quem usa o app; a outra, para quem ela aceitou como seguidor.
       function meuNome(d) { return d.nome == get(raiz('pessoas/' + eu())).data.nome && d.get('av', '').size() <= 60 && d.get('nov', []).size() <= 10; }
       function cabeResumo(d) {
-        return d.keys().hasOnly(['nome', 'av', 'busca', 'em', 'mais', 'aberto', 'lendo1', 'lp', 'nl', 'nov']) && meuNome(d)
+        return d.keys().hasOnly(['nome', 'av', 'busca', 'em', 'mais', 'aberto', 'lendo1', 'lp', 'nl', 'nov', 'bio', 'nsr', 'nsg']) && meuNome(d)
+          && d.get('bio', '').size() <= 150 && d.get('nsr', 0) is int && d.get('nsg', 0) is int
           && d.busca is string && d.busca.size() <= 40 && d.get('lendo1', '').size() <= 120 && d.get('lp', '').size() <= 60 && d.em is int && d.em < request.time.toMillis() + 600000;
       }
       function cabePerfil(d) {
-        return d.keys().hasOnly(['nome', 'av', 'em', 'lendo', 'lidos', 'notas', 'pais', 'nov']) && meuNome(d)
+        return d.keys().hasOnly(['nome', 'av', 'em', 'lendo', 'lidos', 'notas', 'pais', 'nov', 'bio']) && meuNome(d) && d.get('bio', '').size() <= 150
           && d.get('lendo', []).size() <= 30 && d.get('lidos', []).size() <= 400
           && d.get('notas', []).size() <= 150 && d.get('pais', []).size() <= 260;
       }
