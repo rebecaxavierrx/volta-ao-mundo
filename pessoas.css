@@ -59,3 +59,4 @@
 .gestinhos{position:absolute;right:0;bottom:46px;z-index:9;display:flex;background:#fff;border-radius:30px;padding:3px 5px;box-shadow:0 4px 16px rgba(43,15,51,.35)}.gestinhos button{width:44px;height:44px;min-height:0;padding:0;display:grid;place-items:center;background:none;border-radius:50%;font-size:23px;line-height:1}.gestinhos button[aria-pressed=true]{background:#ffe08a}
 .comgesto{position:relative}.comgesto .reacao{position:absolute;left:4px;bottom:4px}.comgesto .acena{width:40px;height:40px;background:rgba(255,253,247,.94);color:var(--tinta);box-shadow:0 1px 4px rgba(43,15,51,.4)}.comgesto .gestinhos{left:-4px;right:auto;padding:2px}.comgesto .gestinhos button{width:38px;height:42px;font-size:21px}
 .passe{position:relative}.passe .reacao{position:absolute;right:10px;top:10px}.passe .acena{background:rgba(255,255,255,.18);color:#fff}.passe .gestinhos{bottom:auto;top:48px}
+#folha .comgesto .capa .bola{display:none}

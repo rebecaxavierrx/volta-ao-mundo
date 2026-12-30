@@ -84,7 +84,7 @@ const mandaGesto=(v,x,r)=>tenta(async()=>{const k='aceno/'+chaveAceno(v.u,x);awa
 const ROSTO=()=>s('svg',{viewBox:'0 0 24 24','aria-hidden':'true'},s('path',{d:'M20.5 9.5A9 9 0 1 1 14.5 3.4M8.5 14.5c1.8 2.2 5.2 2.2 7 0M9 9.5v.5M15 9.5v.5M19 2v6M16 5h6'}));
 const FITA=()=>s('svg',{viewBox:'0 0 24 24','aria-hidden':'true'},s('path',{d:'M6.5 3.5h11V20.5L12 16.3 6.5 20.5z'}));
 function botaoReage(v,x){if(!podeReagir(v))return null;const r=meuGesto(v.u,x),cx=h('span',{class:'reacao'}),b=h('button',{class:'acena','aria-pressed':String(!!r),'aria-expanded':'false','aria-label':r?'Sua reação: '+GESTOS.find(([e])=>e===r)?.[1]+'. Trocar':x.i==='viagem'?'Reagir a esta viagem':'Reagir a '+x.t,onclick:()=>{const ja=cx.querySelector('.gestinhos');fechaGestos();if(ja)return;b.setAttribute('aria-expanded','true');
-  cx.append(h('span',{class:'gestinhos',role:'group','aria-label':'Reações'},GESTOS.map(([e,t])=>h('button',{'data-gesto':e,'aria-label':t,title:t,'aria-pressed':String(r===e),onclick:async()=>{fechaGestos();b.disabled=true;await mandaGesto(v,x,r===e?'':e);if(b.isConnected)b.disabled=false}},e))))}},r||ROSTO());cx.append(b);return cx}
+  cx.append(h('span',{class:'gestinhos',role:'group','aria-label':'Reações'},GESTOS.map(([e,t])=>h('button',{'data-gesto':e,'aria-label':t,title:t,'aria-pressed':String(r===e),onclick:async()=>{fechaGestos();b.disabled=true;await mandaGesto(v,x,r===e?'':e);if(b.isConnected)b.disabled=false}},e))));const g=cx.lastChild,m=g.getBoundingClientRect(),d=m.right>innerWidth-8?innerWidth-8-m.right:m.left<8?8-m.left:0;if(d)g.style.transform='translateX('+Math.round(d)+'px)'}},r||ROSTO());cx.append(b);return cx}
 const fechaGestos=()=>document.querySelectorAll('.gestinhos').forEach(g=>{g.parentNode.querySelector('.acena')?.setAttribute('aria-expanded','false');g.remove()});
 document.addEventListener('click',e=>{if(!e.target.closest?.('.reacao'))fechaGestos()});
 // O que as pessoas mandaram para mim.
@@ -123,14 +123,19 @@ function rotasCruzadas(v){const comum=v.pais.filter(i=>visitou(i,eu)),nova=v.pai
  nova.length?[h('p',{},v.nome+' já foi, e você ainda não:'),h('div',{class:'chips'},nova.slice(0,6).map(i=>h('button',{class:'chip',onclick:()=>abrePais(i)},(BANDEIRA[NOMEPAIS[i]]||'')+' '+NOMEPAIS[i])))]:null)}
 let todosPais='';
 let todosDela='';
-function fGente(u){const v=vitrineDe(u);if(!v)return h('p',{},gente.cheia[u]?'Esta pessoa não aparece mais por aqui.':'Abrindo…');const e=gente.vou[u],meuPar=loja.pares.some(p=>p.uid===u),faz=(f,...a)=>async ev=>{const b=ev.currentTarget;b.disabled=true;await f(...a);if(b.isConnected)b.disabled=false},ls=v.lidos||[],mostra=todosDela===u?ls:ls.slice(0,9);
+function fGente(u){const v=vitrineDe(u);if(!v)return h('p',{},gente.cheia[u]?'Esta pessoa não aparece mais por aqui.':'Abrindo…');const e=gente.vou[u],meuPar=loja.pares.some(p=>p.uid===u),faz=(f,...a)=>async ev=>{const b=ev.currentTarget;b.disabled=true;await f(...a);if(b.isConnected)b.disabled=false};
  return[h('div',{class:'cartao prima passe'},h('small',{},'PASSAPORTE'),bolaDe(v),h('h1',{},v.nome),h('p',{},[v.pais?.length?'🌍 '+nPaises(v.pais.length):'',v.lp?'Agora: '+(BANDEIRA[v.lp]||'')+' '+v.lp:'',meuPar?'Lê com você':''].filter(Boolean).join(' · ')||null),v.aberto?botaoReage(v,VIAGEM):null),
  u===loja.uid?null:e?.ok?duasVezes('✓ Seguindo a viagem','Deixar de seguir?',()=>deixaSeguir(u)):e?[h('p',{class:'fechado'},'Pedido enviado. Agora é com '+v.nome+'.'),e.nao?null:h('button',{onclick:faz(deixaSeguir,u)},'Cancelar o pedido')]:h('button',{class:'forte',id:'seguir',onclick:faz(pedeSeguir,u,v)},leComigo(u)?'🧭 Seguir a viagem':'🧭 Pedir para seguir a viagem'),
  !gente.cheia[u]?h('p',{role:'status'},'Abrindo…'):!v.aberto?h('p',{class:'fechado'},h('span',{'aria-hidden':'true'},'🔒 '),v.mais&&!e?.ok?v.nome+' só mostra a viagem para quem segue.':v.nome+' viaja em segredo.'):v.mais&&!e?.ok&&u!==loja.uid?h('p',{class:'fraco'},'Quem segue '+v.nome+' vê mais.'):null,
+ ...abasDela(v)]}
+// Leituras vem primeiro: é o que se vem ver. A aba de viagem só existe se a pessoa mostra os países.
+let abaDela='livros',abaDeQuem='';
+function abasDela(v){const u=v.u,ls=v.lidos||[],mostra=todosDela===u?ls:ls.slice(0,9),temLivros=!!(v.lendo?.length||v.notas?.length||ls.length),temViagem=!!v.pais?.length;if(abaDeQuem!==u){abaDeQuem=u;abaDela='livros'}const aba=!temLivros?'viagem':!temViagem?'livros':abaDela;
+ return[temLivros&&temViagem?h('div',{class:'abas donos',id:'abas-dela',role:'group','aria-label':'Passaporte de '+v.nome},[['livros','📚 Leituras'],['viagem','🌍 Viagem']].map(([k,t])=>h('button',{'aria-pressed':String(aba===k),onclick:()=>{abaDela=k;desenhaFolha()}},t))):null,
+ ...aba==='viagem'?temViagem?[h('h2',{},v.pais.length===1?'1 carimbo':v.pais.length+' carimbos'),carimbosDe(v),u===loja.uid?null:rotasCruzadas(v)]:[]:[
  blocoLivros('Viajando agora',v.lendo,v,true),
- v.pais?.length?[h('h2',{},v.pais.length===1?'1 carimbo':v.pais.length+' carimbos'),carimbosDe(v),u===loja.uid?null:rotasCruzadas(v)]:null,
  v.notas?.length?[h('h2',{},'Notícias da viagem'),h('div',{class:'folha-dia'},v.notas.slice(0,20).map(x=>cartaoFeito({x,em:x.em,v},true)))]:null,
- blocoLivros(ls.length===1?'1 livro na bagagem':ls.length+' livros na bagagem',mostra,v),ls.length>mostra.length?h('button',{onclick:()=>{todosDela=u;desenhaFolha()}},'Ver os '+ls.length):null]}
+ blocoLivros(ls.length===1?'1 livro na bagagem':ls.length+' livros na bagagem',mostra,v),ls.length>mostra.length?h('button',{onclick:()=>{todosDela=u;desenhaFolha()}},'Ver os '+ls.length):null]]}
 /* O que eu mostro: uma linha por assunto, três escolhas. Salva na hora. */
 function fMostra(){const g=meuMostra(),jovem=menor(),n=meusSeguidores().length,p=pedidosSeguir().length;
  if(!g.on)return[h('h1',{},'Aparecer em “Todo mundo”'),h('p',{},'As pessoas do app vão ver seu apelido e seu avatar. Nada mais, até você escolher.'),h('p',{},'Diário, trechos, recados e postais nunca aparecem.'),h('button',{class:'forte',id:'apareco',onclick:async e=>{e.currentTarget.disabled=true;await mudaMostra({on:true})}},'Quero aparecer'),h('button',{onclick:()=>volta()},'Agora não')];
