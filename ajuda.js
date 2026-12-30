@@ -16,7 +16,7 @@ const APRESENTA=()=>[['🌍','Dê a volta ao mundo lendo','Este app existe para 
  ['🎲','Brinque de escolher','Gire o mundo e receba um destino. Marque onde parou, escreva no diário, dê nota e ganhe carimbos no passaporte.'],
  ['📚','A estante é de todo mundo','Faltou um livro? Inclua. Depois de aprovado, ele aparece para todas as pessoas do app. Você ajuda a construir a estante.',1],
  ...loja.v2?[['🐎','Leia em dupla','Convide alguém para o mesmo livro. Vocês andam pela estrada de Dom Quixote e Sancho, trocam recados e ganham selos.',1],
- ['⛵','Entre numa Sala de Leitura','Até seis pessoas leem o mesmo livro e navegam pelas ilhas de Odisseu. Tem conversa, perguntas sobre o livro e um selo em cada ilha.',1],
+ ['⛵','Entre numa Sala de Leitura','Até dez pessoas leem o mesmo livro e navegam pelas ilhas de Odisseu. Tem conversa, perguntas sobre o livro e um selo em cada ilha.',1],
  ['🔒','Seus registros são seus','Você escolhe o que cada companheiro de leitura pode ver. E cada pessoa lê no próprio ritmo.']]:[]];
 function abreApresentacao(){abrePassos(APRESENTA(),'Começar',null)}
 // Quem acabou de criar a conta vê uma vez, antes das perguntas.
@@ -50,13 +50,13 @@ const DUVIDAS=()=>{const c=loja.v2;return[
  ['Pessoas','O que as outras pessoas veem de mim?','Só o que você abrir, além do apelido e do avatar. Na aba Eu, toque no nome da pessoa e escolha. Quando vocês leem juntas, ela vê tudo até terminarem.'],
  ['Pessoas','Quem vê minhas avaliações e meu diário?','Nota, comentário, coração e polegares aparecem na ficha do livro para todos, com o seu apelido. O diário é só seu: vê apenas quem você liberar.'],
  ['Pessoas','O que é a estrada de Dom Quixote?','É o tabuleiro de quem lê em dupla. Ele aparece em Lendo, sem precisar abrir sala. São seis paradas, com um selo em cada uma.'],
- ['Pessoas','O que é a Sala de Leitura?','Até seis pessoas leem o mesmo livro, com conversa que avisa sobre spoiler. Ela fica na aba Lendo.'],
+ ['Pessoas','O que é a Sala de Leitura?','Até dez pessoas leem o mesmo livro, com conversa que avisa sobre spoiler. Ela fica na aba Lendo.'],
  ['Pessoas','Como ganho os selos?','Cada ilha da trilha dá um selo quando você passa por ela. Se alguém da sala estiver na mesma ilha, as duas ganham mais um. Eles ficam no seu diário.'],
  ['Pessoas','Posso parar de ler com alguém?','Sim. Na aba Eu, toque no nome da pessoa e em “Parar de ler com”. Os recados somem para as duas; suas leituras continuam suas.']]:[
  ['Vocês duas','O que a outra vê de mim?','Tudo o que você registra: leituras, notas, diário e listas. No diário, o que está mais adiante fica coberto até você tocar.'],
  ['Vocês duas','Posso marcar um livro pela outra?','Não. Cada uma marca só as próprias leituras.']],
  ['App','De onde vêm as sugestões de “Para você”?','Das suas notas, corações, polegares e do seu perfil. O que você evita não aparece. Os livros novos vêm do Google Livros e só passam com edição brasileira.'],
- ...gente.ligado?[['App','Quem me vê em “Todo mundo”?','Ninguém, até você querer aparecer. Depois, você escolhe o que cada um vê: ninguém, seguidores ou todos. Diário, trechos, recados e postais nunca aparecem.'],['App','Como sigo alguém?','Em Novidades, toque em “Todo mundo”, escolha a pessoa e peça para seguir. Ela aceita ou não.']]:[],
+ ...gente.ligado?[['App','Quem me vê em “Todo mundo”?','Ninguém, até você querer aparecer. Depois, você escolhe o que cada um vê: ninguém, seguidores ou todos. Diário, trechos, recados e postais nunca aparecem.'],['App','Como sigo alguém?','Em Novidades, toque em “Todo mundo”, escolha a pessoa e peça para seguir a viagem. Ela aceita ou não. Quem convidou e quem entrou já se seguem.'],['App','O que é acenar?','Um gesto para a leitura de quem você segue. A pessoa recebe um aviso no sininho. Não vai nenhum texto.']]:[],
  ['App','Como atualizo o app?','Na aba Eu, toque em “Atualizar o app”.'],
  ['App','Funciona sem internet?','Sim, com o que já foi aberto antes. O que você marcar é salvo quando a internet voltar.'],
  ['App','Os avisos aparecem na tela do celular?','Não. Eles ficam no sino 🔔, dentro do app.']]};
@@ -71,7 +71,7 @@ function fPerguntar(){let indo=false;const t=h('textarea',{id:'duvida-txt',rows:
 /* ---------- o que mudou ---------- */
 // Toda versão nova ganha uma linha aqui, a mais nova primeiro: [versão, para todos, só para o app com contas]. Curto e na língua de quem usa.
 const MUDOU=[
- [78,[['👥','Novidades ganhou “Todo mundo”: procure pessoas e peça para seguir. Quem lê junto já se segue.'],['👁️','Você escolhe o que mostrar e para quem. Até escolher, você não aparece.'],['📚','Em “Livros novos”, dá para pôr o livro na estante, para todo mundo achar.'],['🏝️','A Sala de Leitura agora cabe até 10 pessoas.'],['💡','A aba Nós virou Eu. Em Ajuda, “Pedidos e sugestões” recebe suas ideias.']]],
+ [78,[['🧭','Em Novidades, “Todo mundo” mostra por onde cada viajante anda lendo. Dá para seguir a viagem.'],['👋','Gostou da parada de quem você segue? Acene. Ou toque em “Quero ir também”.'],['👁️','Você escolhe o que mostrar e para quem. Até escolher, você não aparece.'],['📚','Em “Livros novos”, dá para pôr o livro na estante, para todo mundo achar.'],['🏝️','A Sala de Leitura cabe até 10 pessoas e já não abre seus registros: vale só o que você liberou.'],['💡','A aba Nós virou Eu. Em Ajuda, “Pedidos e sugestões” recebe suas ideias.']]],
  [77,[['🔎','“Livros novos” agora traz também autores que não estão na estante, de mais editoras, se combinarem com o seu gosto.']]],
  [76,[['✨','Na aba Estantes, “Para você” sugere livros a partir das suas notas, corações e polegares, e diz o porquê.'],['🔎','Ali também dá para procurar livros novos, de fora da estante, com edição brasileira.'],['📚','Entraram 28 livros, de Persuasão a cinco livros para entender Cuba.']]],
  [75,[['🏳️','A imagem do seu progresso de leitura agora mostra a bandeira do país do livro.']]],

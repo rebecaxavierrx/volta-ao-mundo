@@ -20,11 +20,8 @@ service cloud.firestore {
         return l.get(parte, false) == true || (l.get('junto', '') != ''
           && l.junto == get(raiz('lacos/' + idLaco(eu(), dona) + '/lendo/juntas')).data.id);
       }
-      // Na mesma Sala de Leitura, cada uma abre os próprios registros para as companheiras. Quem só se conhece pela sala não vê.
-      function abriuSala(dona) {
-        let s = get(raiz('salas/' + get(raiz('pessoas/' + dona + '/libera/' + eu())).data.sala)).data.pessoas;
-        return eu() in s && dona in s;
-      }
+      // a convidou b: o convite que b aceitou ao entrar era de a.
+      function convidou(a, b) { return get(raiz('convites/' + get(raiz('pessoas/' + b)).data.convite)).data.de == a; }
       function parteDe(c) {
         return {'marcas':'leituras','paises':'leituras','vida':'leituras','rotas':'leituras','progresso':'leituras','lendo':'leituras','suportes':'leituras',
           'avaliacoes':'notas','impressoes':'diario','trechos':'trechos','fotos':'trechos','desejos':'listas','favoritos':'listas','listas':'listas','itens':'listas',
@@ -44,7 +41,7 @@ service cloud.firestore {
         }
         match /{c}/{id} {
           allow read: if entrou() && c != 'libera' && (eu() == dona
-            || (parteDe(c) != '' && (c != 'impressoes' || resource.data.so == false) && lemJuntas(dona) && (abriu(dona, parteDe(c)) || abriuSala(dona))));
+            || (parteDe(c) != '' && (c != 'impressoes' || resource.data.so == false) && lemJuntas(dona) && abriu(dona, parteDe(c))));
           allow write: if membro() && eu() == dona && (parteDe(c) != '' || c == 'privado');
         }
       }
@@ -134,8 +131,8 @@ service cloud.firestore {
       // Todo mundo: cada pessoa publica só o que escolheu. Uma parte é para quem usa o app; a outra, para quem ela aceitou como seguidor.
       function meuNome(d) { return d.nome == get(raiz('pessoas/' + eu())).data.nome && d.get('av', '').size() <= 60 && d.get('nov', []).size() <= 10; }
       function cabeResumo(d) {
-        return d.keys().hasOnly(['nome', 'av', 'busca', 'em', 'mais', 'aberto', 'lendo1', 'nl', 'nov']) && meuNome(d)
-          && d.busca is string && d.busca.size() <= 40 && d.get('lendo1', '').size() <= 120 && d.em is int && d.em < request.time.toMillis() + 600000;
+        return d.keys().hasOnly(['nome', 'av', 'busca', 'em', 'mais', 'aberto', 'lendo1', 'lp', 'nl', 'nov']) && meuNome(d)
+          && d.busca is string && d.busca.size() <= 40 && d.get('lendo1', '').size() <= 120 && d.get('lp', '').size() <= 60 && d.em is int && d.em < request.time.toMillis() + 600000;
       }
       function cabePerfil(d) {
         return d.keys().hasOnly(['nome', 'av', 'em', 'lendo', 'lidos', 'notas', 'pais', 'nov']) && meuNome(d)
@@ -153,19 +150,32 @@ service cloud.firestore {
           allow delete: if entrou() && eu() == dona;
         }
       }
-      // Seguir: um pede, o outro aceita. Quem foi recusado não consegue pedir de novo. Quem lê junto já se segue.
+      // Seguir: um pede, o outro aceita. Quem foi recusado não consegue pedir de novo. Quem lê junto, ou entrou pelo convite do outro, já se segue.
       match /segue/{k} {
         allow read: if entrou() && (resource.data.de == eu() || resource.data.para == eu());
         allow create: if membro() && request.resource.data.keys().hasOnly(['de', 'para', 'nome', 'av', 'pn', 'pa', 'ok', 'nao', 'em'])
           && request.resource.data.de == eu() && request.resource.data.para != eu() && k == eu() + '_' + request.resource.data.para
           && request.resource.data.nao == false
-          && (request.resource.data.ok == false ? exists(raiz('vitrine/' + request.resource.data.para)) : request.resource.data.ok == true && lemJuntas(request.resource.data.para))
+          && (request.resource.data.ok == false ? exists(raiz('vitrine/' + request.resource.data.para)) : request.resource.data.ok == true
+            && (lemJuntas(request.resource.data.para) || convidou(request.resource.data.para, eu()) || convidou(eu(), request.resource.data.para)))
           && request.resource.data.nome == get(raiz('pessoas/' + eu())).data.nome && request.resource.data.get('av', '').size() <= 60
           && request.resource.data.get('pn', '').size() <= 16 && request.resource.data.get('pa', '').size() <= 60;
         allow update: if entrou() && resource.data.para == eu()
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['ok', 'nao', 'em2'])
           && request.resource.data.ok is bool && request.resource.data.nao == !request.resource.data.ok;
         allow delete: if entrou() && (resource.data.para == eu() || (resource.data.de == eu() && resource.data.nao == false));
+      }
+
+      // Aceno: um gesto, sem texto, para a leitura de quem aceitou ser seguido por mim.
+      match /aceno/{k} {
+        allow read: if entrou() && (resource.data.de == eu() || resource.data.para == eu());
+        allow create: if membro() && request.resource.data.keys().hasOnly(['de', 'para', 'nome', 'av', 'livro', 't', 'p', 'em'])
+          && request.resource.data.de == eu() && k == eu() + '_' + request.resource.data.para + '_' + request.resource.data.livro
+          && get(raiz('segue/' + eu() + '_' + request.resource.data.para)).data.ok == true
+          && request.resource.data.nome == get(raiz('pessoas/' + eu())).data.nome && request.resource.data.get('av', '').size() <= 60
+          && request.resource.data.t.size() <= 120 && request.resource.data.p.size() <= 60 && request.resource.data.em is int
+          && request.resource.data.em < request.time.toMillis() + 600000;
+        allow delete: if entrou() && (resource.data.de == eu() || resource.data.para == eu());
       }
 
       // Cada convite ocupa uma vaga: 1 a 20 para ler junto, a1 a a20 só para usar o app, j1 a j5 para quem já usa o app.
