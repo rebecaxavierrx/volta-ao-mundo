@@ -71,6 +71,7 @@ function fPerguntar(){let indo=false;const t=h('textarea',{id:'duvida-txt',rows:
 /* ---------- o que mudou ---------- */
 // Toda versão nova ganha uma linha aqui, a mais nova primeiro: [versão, para todos, só para o app com contas]. Curto e na língua de quem usa.
 const MUDOU=[
+ [83,[['📚','Nas listas de livros e de pessoas do postal e do “Contar”, o botão “Ver mais” mostra o restante.']]],
  [82,[['📰','Suas leituras e avaliações agora aparecem para você no feed, como seus seguidores veem.'],['📖','O feed também mostra o que cada um está lendo e quanto já leu, se a pessoa abriu “Lendo agora”.'],['👤','“Em comum com você” aparece só no perfil dos outros, e agora compara estilos também.']]],
  [81,[['📚','“Sonetos completos”, de Florbela Espanca, agora aparece com editora e sinopse.']]],
  [80,[['📍','A aba em que você está agora fica marcada em verde na barra de baixo.'],['🎨','Abas e filtros ficaram diferentes: aba é bloco cheio; filtro é botão menor, só com contorno.'],['🗺️','No mapa e nos tabuleiros, seu avatar agora é um pin e não cobre mais o selo.']],[['💌','Dá para mandar postal a quem você segue, pelo perfil da pessoa ou pela ficha do livro.'],['💬','Em “Contar”, você escolhe: seu feed, quem você segue ou quem lê com você.'],['🗿','O postal ganhou o desenho de um lugar do país do livro, ou do estado, se for brasileiro.'],['🔔','Avisos só chegam com o app aberto? Em Avisos no celular há um passo a passo e um teste com ele fechado.']]],

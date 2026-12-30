@@ -88,7 +88,7 @@
 .chip[aria-pressed=true],#folha .chip[aria-pressed=true]{background:var(--claro);color:var(--marca);border-color:var(--marca);font-weight:700}
 .modos~.abas button[aria-pressed=true],#v-estantes .abas button[aria-pressed=true],#v-estantes .gente+.abas button[aria-pressed=true]{background:var(--claro);color:var(--marca)}
 :is(#regioes,#br-regioes) button[aria-pressed=true]{background:var(--claro);color:var(--marca);box-shadow:inset 0 0 0 1.5px var(--marca)}
-#folha .col>.livrinho{text-align:left;justify-items:start}
+#folha .col>.livrinho{text-align:left;justify-items:start;align-items:center;padding:8px 12px}#folha .col>.livrinho .capa{width:40px;height:60px}.vermais{background:var(--claro)}.paraquem .vermais{width:auto;min-height:40px;padding:8px 16px}
 #mundo .ponta,#brasil .ponta{stroke:#fff;stroke-width:1.5;stroke-linejoin:round;vector-effect:non-scaling-stroke}
 .feedinho{margin:10px 0;text-align:left}.feedinho small{display:block;font-weight:400;font-size:12px}.feedinho .bola{background:var(--claro);color:var(--marca);margin:0;width:32px;height:32px}.conto .opiniao{font-weight:700;margin-top:2px}
 .feito .veu{background:var(--claro);color:var(--marca);font-weight:700;padding:10px 14px;justify-content:center;margin-top:8px}.feito .mini button{padding:6px 12px;background:#fff}
