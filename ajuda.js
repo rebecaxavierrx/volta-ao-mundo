@@ -71,7 +71,7 @@ function fPerguntar(){let indo=false;const t=h('textarea',{id:'duvida-txt',rows:
 /* ---------- o que mudou ---------- */
 // Toda versão nova ganha uma linha aqui, a mais nova primeiro: [versão, para todos, só para o app com contas]. Curto e na língua de quem usa.
 const MUDOU=[
- [78,[['👥','Novidades ganhou “Todo mundo”: procure pessoas e peça para seguir quem quiser.'],['👁️','Você escolhe o que mostrar e para quem. Até escolher, você não aparece.'],['📚','Em “Livros novos”, dá para pôr o livro na estante, para todo mundo achar.'],['👤','A aba Nós agora se chama Eu.'],['💡','Na aba Eu, em Ajuda, “Pedidos e sugestões” recebe suas ideias para o app.']]],
+ [78,[['👥','Novidades ganhou “Todo mundo”: procure pessoas e peça para seguir. Quem lê junto já se segue.'],['👁️','Você escolhe o que mostrar e para quem. Até escolher, você não aparece.'],['📚','Em “Livros novos”, dá para pôr o livro na estante, para todo mundo achar.'],['🏝️','A Sala de Leitura agora cabe até 10 pessoas.'],['💡','A aba Nós virou Eu. Em Ajuda, “Pedidos e sugestões” recebe suas ideias.']]],
  [77,[['🔎','“Livros novos” agora traz também autores que não estão na estante, de mais editoras, se combinarem com o seu gosto.']]],
  [76,[['✨','Na aba Estantes, “Para você” sugere livros a partir das suas notas, corações e polegares, e diz o porquê.'],['🔎','Ali também dá para procurar livros novos, de fora da estante, com edição brasileira.'],['📚','Entraram 28 livros, de Persuasão a cinco livros para entender Cuba.']]],
  [75,[['🏳️','A imagem do seu progresso de leitura agora mostra a bandeira do país do livro.']]],

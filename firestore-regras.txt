@@ -71,7 +71,7 @@ service cloud.firestore {
         }
       }
 
-      // Sala de Leitura: até seis pessoas, contando quem foi chamada e ainda não respondeu.
+      // Sala de Leitura: até dez pessoas, contando quem foi chamada e ainda não respondeu.
       match /salas/{id} {
         function muda(campos) { return request.resource.data.diff(resource.data).affectedKeys().hasOnly(campos); }
         function soMeuNome() { return request.resource.data.nomes.diff(resource.data.nomes).affectedKeys().hasOnly([eu()]); }
@@ -83,7 +83,7 @@ service cloud.firestore {
         // Chamar uma companheira minha.
         allow update: if entrou() && eu() in resource.data.pessoas && muda(['chamadas'])
           && request.resource.data.chamadas.size() == resource.data.chamadas.size() + 1
-          && request.resource.data.chamadas.size() + resource.data.pessoas.size() <= 6
+          && request.resource.data.chamadas.size() + resource.data.pessoas.size() <= 10
           && resource.data.chamadas.concat([request.resource.data.chamadas[resource.data.chamadas.size()]]) == request.resource.data.chamadas
           && !(request.resource.data.chamadas[resource.data.chamadas.size()] in resource.data.chamadas.concat(resource.data.pessoas))
           && lemJuntas(request.resource.data.chamadas[resource.data.chamadas.size()]);
@@ -132,31 +132,36 @@ service cloud.firestore {
       }
 
       // Todo mundo: cada pessoa publica só o que escolheu. Uma parte é para quem usa o app; a outra, para quem ela aceitou como seguidor.
-      function cabeVitrine(d) {
-        return d.keys().hasOnly(['nome', 'av', 'em', 'lendo', 'lidos', 'notas', 'pais', 'mais'])
-          && d.nome == get(raiz('pessoas/' + eu())).data.nome && d.get('av', '').size() <= 60
+      function meuNome(d) { return d.nome == get(raiz('pessoas/' + eu())).data.nome && d.get('av', '').size() <= 60 && d.get('nov', []).size() <= 10; }
+      function cabeResumo(d) {
+        return d.keys().hasOnly(['nome', 'av', 'busca', 'em', 'mais', 'aberto', 'lendo1', 'nl', 'nov']) && meuNome(d)
+          && d.busca is string && d.busca.size() <= 40 && d.get('lendo1', '').size() <= 120 && d.em is int && d.em < request.time.toMillis() + 600000;
+      }
+      function cabePerfil(d) {
+        return d.keys().hasOnly(['nome', 'av', 'em', 'lendo', 'lidos', 'notas', 'pais', 'nov']) && meuNome(d)
           && d.get('lendo', []).size() <= 30 && d.get('lidos', []).size() <= 400
           && d.get('notas', []).size() <= 150 && d.get('pais', []).size() <= 260;
       }
       match /vitrine/{dona} {
         allow read: if membro();
-        allow create, update: if membro() && eu() == dona && cabeVitrine(request.resource.data);
+        allow create, update: if membro() && eu() == dona && cabeResumo(request.resource.data);
         allow delete: if entrou() && eu() == dona;
-        match /so/seguem {
-          allow get: if entrou() && (eu() == dona || get(raiz('segue/' + eu() + '_' + dona)).data.ok == true);
-          allow create, update: if membro() && eu() == dona && cabeVitrine(request.resource.data);
+        match /so/{parte} {
+          allow get: if entrou() && (eu() == dona || (parte == 'todos' && membro())
+            || (parte == 'seguem' && get(raiz('segue/' + eu() + '_' + dona)).data.ok == true));
+          allow create, update: if membro() && eu() == dona && parte in ['todos', 'seguem'] && cabePerfil(request.resource.data);
           allow delete: if entrou() && eu() == dona;
         }
       }
-      // Seguir: um pede, o outro aceita. Quem foi recusado não consegue pedir de novo.
+      // Seguir: um pede, o outro aceita. Quem foi recusado não consegue pedir de novo. Quem lê junto já se segue.
       match /segue/{k} {
         allow read: if entrou() && (resource.data.de == eu() || resource.data.para == eu());
         allow create: if membro() && request.resource.data.keys().hasOnly(['de', 'para', 'nome', 'av', 'pn', 'pa', 'ok', 'nao', 'em'])
           && request.resource.data.de == eu() && request.resource.data.para != eu() && k == eu() + '_' + request.resource.data.para
-          && request.resource.data.ok == false && request.resource.data.nao == false
+          && request.resource.data.nao == false
+          && (request.resource.data.ok == false ? exists(raiz('vitrine/' + request.resource.data.para)) : request.resource.data.ok == true && lemJuntas(request.resource.data.para))
           && request.resource.data.nome == get(raiz('pessoas/' + eu())).data.nome && request.resource.data.get('av', '').size() <= 60
-          && request.resource.data.get('pn', '').size() <= 16 && request.resource.data.get('pa', '').size() <= 60
-          && exists(raiz('vitrine/' + request.resource.data.para));
+          && request.resource.data.get('pn', '').size() <= 16 && request.resource.data.get('pa', '').size() <= 60;
         allow update: if entrou() && resource.data.para == eu()
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['ok', 'nao', 'em2'])
           && request.resource.data.ok is bool && request.resource.data.nao == !request.resource.data.ok;

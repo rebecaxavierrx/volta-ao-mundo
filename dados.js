@@ -150,5 +150,5 @@ const loja={
  // Devolve o convite, ou o motivo de não servir.
  async veConvite(codigo,uid){const c=await nuvem.ler('convites/'+codigo);if(!c)return{ruim:'Este convite não existe mais.'};if(c.de===uid)return{ruim:'Este convite é seu. Mande para outra pessoa.'};if(c.por)return{ruim:c.por===uid?'Você já aceitou este convite.':'Este link já foi aceito'};if(c.ate.toMillis()<Date.now())return{ruim:'Este convite venceu. Peça outro.'};return{codigo,...c}},
  async aceita(uid,x,nome){const pessoas=[uid,x.de].sort(),em=Date.now(),p=nome?{nome,av:umAvatar(),em,convite:x.codigo}:null;await nuvem.lote([['muda','convites/'+x.codigo,nome?{por:uid}:{por:uid,ja:true}],...tipoConvite(x.vaga)==='app'?[]:[['põe','lacos/'+pessoas.join('_'),{pessoas,convite:x.codigo,em}]],...p?[['põe','pessoas/'+uid,p]]:[]]);if(tipoConvite(x.vaga)!=='app'){guarda.pôr('volta-par-'+uid,x.de);cutuca([x.de],'aceitou')}return p},
- async separa(p){await nuvem.lote([['tira','lacos/'+p.laco],['tira','pessoas/'+this.uid+'/libera/'+p.uid]])}
+ async separa(p){await nuvem.lote([...soltaElos(p.uid),['tira','lacos/'+p.laco],['tira','pessoas/'+this.uid+'/libera/'+p.uid]])}
 };

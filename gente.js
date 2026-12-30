@@ -1,18 +1,31 @@
 /* ---------- gente: perfis públicos, seguir e o feed "Todo mundo" ----------
    Ninguém lê os registros de ninguém por aqui. Cada pessoa publica uma cópia só do que escolheu mostrar:
-   vitrine/UID é para todo mundo do app; vitrine/UID/so/seguem é para quem ela aceitou como seguidor. */
+   vitrine/UID é o resumo, leve, que o feed carrega aos poucos; vitrine/UID/so/todos é o perfil inteiro, lido só quando alguém o abre;
+   vitrine/UID/so/seguem é para quem ela aceitou como seguidor. */
 const MOSTRA=[['lendo','📖','Lendo agora'],['lidos','✅','Livros que terminei'],['notas','⭐','Notas e avaliações'],['pais','🌍','Países que visitei']],PARAQUEM=[['','Ninguém'],['seguem','Seguidores'],['todos','Todos']];
-const gente={ligado:false,cfg:null,certo:false,v:{},ok:false,so:{},fiosSo:{},vou:{},vem:{},fio:null};
+const gente={ligado:false,cfg:null,certo:false,v:{},cheia:{},so:{},fios:{},vou:{},vem:{},ordem:[],fim:false,ate:0,indo:false,em:0,mostra:15,sigoAte:12};
 const meuMostra=()=>{const g=gente.cfg||{},r={on:g.on===true,avisa:g.avisa||0};for(const[k]of MOSTRA)r[k]=menor()&&g[k]==='todos'?'seguem':g[k]||'';return r};
-function comecaGente(){const u=loja.uid,falhou=()=>{gente.ligado=false},muda=()=>{ligaSo();loja.avisar('gente')};
- nuvem.ouvirUm('pessoas/'+u+'/privado/vitrine',(x,cache)=>{gente.cfg=x;if(!cache)gente.certo=true;if(x?.avisa)ouveGente();publicaLogo();loja.avisar('gente')},()=>{});
+function comecaGente(){const u=loja.uid,falhou=()=>{gente.ligado=false},muda=()=>{for(const u in gente.so)if(!gente.vou[u]?.ok)delete gente.so[u];ouveAvisos();sigoPares();loja.avisar('gente')};
+ nuvem.ouvirUm('pessoas/'+u+'/privado/vitrine',(x,cache)=>{gente.cfg=x;if(!cache)gente.certo=true;ouveAvisos();sigoPares();publicaLogo();loja.avisar('gente')},()=>{});
  // Enquanto as regras novas não estiverem no Firebase, o servidor recusa e o app não mostra nada disto.
- nuvem.ouvir('segue',o=>{gente.vou=Object.fromEntries(Object.values(o).map(x=>[x.para,x]));gente.ligado=true;muda()},falhou,['de','==',u]);
- nuvem.ouvir('segue',o=>{gente.vem=Object.fromEntries(Object.values(o).map(x=>[x.de,x]));muda()},falhou,['para','==',u])}
-function ouveGente(){if(gente.fio||!loja.v2)return;gente.fio=nuvem.ouvir('vitrine',o=>{gente.v=o;gente.ok=true;ligaSo();loja.avisar('gente')},()=>{gente.fio=null})}
-// O que só seguidores veem: acompanho o de cada pessoa que me aceitou.
-function ligaSo(){for(const u in gente.fiosSo)if(!gente.vou[u]?.ok){gente.fiosSo[u]();delete gente.fiosSo[u];delete gente.so[u]}if(!gente.fio)return;
- for(const u in gente.vou)if(gente.vou[u].ok&&!gente.fiosSo[u])gente.fiosSo[u]=nuvem.ouvirUm('vitrine/'+u+'/so/seguem',x=>{gente.so[u]=x||{};loja.avisar('gente')},()=>{delete gente.fiosSo[u];delete gente.so[u]})}
+ nuvem.ouvir('segue',o=>{const antes=gente.vou;gente.vou=Object.fromEntries(Object.values(o).map(x=>[x.para,x]));gente.ligado=true;for(const u in gente.vou)if(gente.vou[u].ok&&antes[u]&&!antes[u].ok)pegaSo(u).then(()=>loja.avisar('gente'));muda()},falhou,['de','==',u]);
+ nuvem.ouvir('segue',o=>{gente.vem=Object.fromEntries(Object.values(o).map(x=>[x.de,x]));gente.vemOk=true;muda()},falhou,['para','==',u])}
+// Só acompanha ao vivo quem eu sigo, e só se eu pedi aviso no sininho. O resto é lido quando a tela pede.
+function ouveAvisos(){const quero=!!gente.cfg?.avisa;for(const u in gente.fios)if(!quero||!gente.vou[u]?.ok){gente.fios[u].forEach(f=>f());delete gente.fios[u]}
+ if(quero)for(const u in gente.vou)if(gente.vou[u].ok&&!gente.fios[u])gente.fios[u]=[nuvem.ouvirUm('vitrine/'+u,x=>{if(x){gente.v[u]=x;loja.avisar('gente')}},()=>{}),nuvem.ouvirUm('vitrine/'+u+'/so/seguem',x=>{if(x&&gente.vou[u]?.ok){gente.so[u]=x;loja.avisar('gente')}},()=>{})]}
+async function pegaSo(u){if(!gente.vou[u]?.ok)return;try{const x=await nuvem.ler('vitrine/'+u+'/so/seguem');if(gente.vou[u]?.ok)gente.so[u]=x||{}}catch(e){delete gente.so[u]}}
+async function pegaResumo(u){try{const x=await nuvem.ler('vitrine/'+u);if(x)gente.v[u]=x;else{delete gente.v[u];gente.ordem=gente.ordem.filter(y=>y!==u)}}catch(e){}}
+/* Doze pessoas por vez, das que mexeram por último para as mais antigas. */
+const PORVEZ=12;
+async function maisGente(){if(gente.fim)return;const o=await nuvem.pagina('vitrine','em',PORVEZ,gente.ate),us=Object.keys(o).sort((a,b)=>o[b].em-o[a].em);Object.assign(gente.v,o);gente.ordem.push(...us.filter(u=>!gente.ordem.includes(u)));if(us.length)gente.ate=o[us.at(-1)].em;gente.fim=us.length<PORVEZ;await Promise.all(us.filter(u=>gente.vou[u]?.ok).map(pegaSo))}
+const quemSigo=()=>Object.values(gente.vou).filter(x=>x.ok).sort((a,b)=>(b.em2||0)-(a.em2||0)).map(x=>x.para);
+async function maisSigo(){await Promise.all(quemSigo().slice(0,gente.sigoAte).filter(u=>!gente.so[u]||!gente.v[u]).map(u=>Promise.all([pegaResumo(u),pegaSo(u)])))}
+const acabou=()=>soSigo?gente.sigoAte>=quemSigo().length:gente.fim;
+// Traz páginas até haver o que mostrar, sem passar de três por toque.
+async function trazGente(mais){if(gente.indo||!loja.v2)return;gente.indo=true;gente.erro=false;if(mais){gente.mostra+=15;if(soSigo&&feitos().length<gente.mostra)gente.sigoAte+=PORVEZ;telaNovas()}
+ try{if(soSigo)await maisSigo();else for(let i=0;i<3&&!gente.fim&&(!i&&!gente.ordem.length||feitos().length<gente.mostra);i++)await maisGente();gente.em||=Date.now()}catch(e){gente.erro=true}gente.indo=false;loja.avisar('gente')}
+// Abrir a aba de novo depois de um minuto recomeça do mais novo.
+function abreFeed(){if(gente.indo)return;if(!soSigo&&(!gente.em||Date.now()-gente.em>6e4)){gente.ordem=[];gente.fim=false;gente.ate=0;gente.em=Date.now();gente.mostra=15;trazGente()}else if(soSigo&&quemSigo().slice(0,gente.sigoAte).some(u=>!gente.so[u]&&!(gente.falta||={})[u])){for(const u of quemSigo().slice(0,gente.sigoAte))gente.falta[u]=1;trazGente()}}
 /* ---------- o que eu publico ---------- */
 function partesMinhas(){const f=b=>({i:b.id,t:String(b.t).slice(0,120),a:String(b.a).slice(0,120),p:b.p||'',...ehAdulto(b.id)?{x:1}:{}}),r={};
  r.lendo=emCurso().slice(0,30).map(b=>({...f(b),pc:Math.round(avanco(b.id,eu)),em:T.lendo[eu]?.em||0}));
@@ -22,50 +35,64 @@ function partesMinhas(){const f=b=>({i:b.id,t:String(b.t).slice(0,120),a:String(
 // Avaliação que a pessoa não publicou nunca vai para todo mundo; para quem segue, vão só as estrelas.
 function montaVitrine(){const g=meuMostra(),m=partesMinhas(),base={nome:loja.eu.nome,av:loja.eu.av||''},todos={...base},seguem={...base};for(const[k]of MOSTRA){if(!g[k])continue;const l=k==='notas'?m[k].filter(x=>x.pub):m[k],semPub=y=>y.map(({pub,...x})=>x);
   if(g[k]==='todos'){todos[k]=k==='notas'?semPub(l):l;if(k==='notas'&&m[k].length>l.length)seguem[k]=semPub(m[k])}else seguem[k]=k==='notas'?semPub(m[k]):m[k]}
- todos.mais=MOSTRA.some(([k])=>k in seguem);return{todos,seguem}}
+ todos.nov=novDe(todos);seguem.nov=novDe({lidos:todos.lidos,notas:todos.notas,...seguem});
+ const resumo={...base,busca:cru(base.nome).slice(0,40),mais:MOSTRA.some(([k])=>k in seguem),aberto:MOSTRA.some(([k])=>k in todos),nov:todos.nov};if(todos.lendo?.length)resumo.lendo1=todos.lendo[0].x?'':todos.lendo[0].t;if(todos.lidos)resumo.nl=todos.lidos.length;return{resumo,todos,seguem}}
+// Terminar e dar nota ao mesmo livro vira uma novidade só. f: terminou.
+function novDe(v){const m=new Map();for(const x of v.lidos||[])if(x.em)m.set(x.i,{...x,f:1});for(const x of v.notas||[])if(x.em){const o=m.get(x.i);m.set(x.i,{...o,...x,em:o?o.em:x.em})}return[...m.values()].sort((a,b)=>b.em-a.em).slice(0,10)}
 const chaveVitrine=()=>'volta-vitrine-'+loja.uid;let tVitrine=0;
 const publicaLogo=(t=4000)=>{clearTimeout(tVitrine);tVitrine=setTimeout(()=>publicaVitrine().catch(()=>{}),t)};
 async function publicaVitrine(forca){if(!loja.v2||!gente.ligado||!gente.certo||!gente.cfg?.on||!eu||!loja.eu||!loja.gostoChegou||!navigator.onLine||loja.chegou.size<COLECOES.length)return;
  const v=montaVitrine(),j=JSON.stringify(v);if(!forca&&guarda.ler(chaveVitrine())===j)return;const em=Date.now();
- await nuvem.lote([['põe','vitrine/'+loja.uid,{...v.todos,em}],['põe','vitrine/'+loja.uid+'/so/seguem',{...v.seguem,em}]]);guarda.pôr(chaveVitrine(),j)}
+ await nuvem.lote([['põe','vitrine/'+loja.uid,{...v.resumo,em}],...['todos','seguem'].map(k=>['põe','vitrine/'+loja.uid+'/so/'+k,{...v[k],em}])]);guarda.pôr(chaveVitrine(),j)}
 async function mudaMostra(x){const antes=gente.cfg,g={...gente.cfg,...x,em:Date.now()};gente.cfg=g;desenhaFolha();
- try{await nuvem.lote([['põe','pessoas/'+loja.uid+'/privado/vitrine',g]]);if(x.on===false){const l=[['tira','vitrine/'+loja.uid+'/so/seguem'],['tira','vitrine/'+loja.uid]];for(const u in gente.vem)l.push(['tira','segue/'+u+'_'+loja.uid]);await nuvem.lote(l);guarda.pôr(chaveVitrine(),'')}else if(!('avisa'in x))await publicaVitrine(true);return true}
+ try{await nuvem.lote([['põe','pessoas/'+loja.uid+'/privado/vitrine',g]]);if(x.on===false){const l=[['tira','vitrine/'+loja.uid+'/so/todos'],['tira','vitrine/'+loja.uid+'/so/seguem'],['tira','vitrine/'+loja.uid]];for(const u in gente.vem)l.push(['tira','segue/'+u+'_'+loja.uid]);await nuvem.lote(l);guarda.pôr(chaveVitrine(),'')}else if(!('avisa'in x))await publicaVitrine(true);return true}
  catch(e){gente.cfg=antes;desenhaFolha();avisa('Não salvou. Tente de novo.');return false}}
 /* ---------- seguir ---------- */
 const elo=(de,para)=>'segue/'+de+'_'+para;
 async function tenta(f,falha='Não consegui. Confira a internet.'){try{await f();return true}catch(e){avisa(falha);return false}}
-const pedeSeguir=(u,v)=>tenta(async()=>{await nuvem.lote([['põe',elo(loja.uid,u),{de:loja.uid,para:u,nome:loja.eu.nome,av:loja.eu.av||'',pn:v.nome,pa:v.av||'',ok:false,nao:false,em:Date.now()}]]);cutuca([u],'segue')});
+const leComigo=u=>loja.pares.some(p=>p.uid===u),novoElo=(u,v,ok)=>['põe',elo(loja.uid,u),{de:loja.uid,para:u,nome:loja.eu.nome,av:loja.eu.av||'',pn:v.nome,pa:v.av||'',ok,nao:false,em:Date.now()}];
+const pedeSeguir=(u,v)=>tenta(async()=>{const ja=leComigo(u);await nuvem.lote([novoElo(u,v,ja)]);if(!ja)cutuca([u],'segue')});
+// Quem lê junto já se segue. Acontece uma vez só: se eu deixar de seguir, o app não segue de novo.
+let ligandoPares=false;
+async function sigoPares(){if(ligandoPares||!gente.ligado||!gente.certo||!gente.vemOk||!navigator.onLine)return;const l=loja.pares.filter(p=>p.nome!=='…'&&!gente.cfg?.auto?.[p.uid]);if(!l.length)return;ligandoPares=true;
+ try{const auto={...gente.cfg?.auto};for(const p of l)auto[p.uid]=1;await nuvem.lote([...l.filter(p=>!gente.vou[p.uid]).map(p=>novoElo(p.uid,p,true)),['põe','pessoas/'+loja.uid+'/privado/vitrine',{...gente.cfg,auto,em:Date.now()}]])}catch(e){}ligandoPares=false}
+// Parou de ler junto: ninguém segue mais ninguém.
+const soltaElos=u=>[...gente.vou[u]&&!gente.vou[u].nao?[['tira',elo(loja.uid,u)]]:[],...gente.vem[u]?[['tira',elo(u,loja.uid)]]:[]];
 const deixaSeguir=u=>tenta(()=>nuvem.lote([['tira',elo(loja.uid,u)]]));
 const respondeSeguir=(u,ok)=>tenta(async()=>{await nuvem.lote([['muda',elo(u,loja.uid),{ok,nao:!ok,em2:Date.now()}]]);if(ok)cutuca([u],'seguiu')});
-const tiraSeguidor=u=>tenta(()=>nuvem.lote([['tira',elo(u,loja.uid)]]));
+const tiraSeguidor=(u,deVez)=>leComigo(u)&&!deVez?respondeSeguir(u,false):tenta(()=>nuvem.lote([['tira',elo(u,loja.uid)]]));
 const pedidosSeguir=()=>Object.values(gente.vem).filter(x=>!x.ok&&!x.nao),meusSeguidores=()=>Object.values(gente.vem).filter(x=>x.ok);
+const podeVer=x=>!(menor()&&(x.x||ehAdulto(x.i)));
 // Quem segue vê a parte de todos mais a de seguidores. Menor de idade não vê livro +18.
-function vitrineDe(u){const a=gente.v[u];if(!a)return null;const b=gente.vou[u]?.ok?gente.so[u]||{}:{},r={u,nome:a.nome,av:a.av,mais:a.mais===true};for(const[k]of MOSTRA){const l=b[k]||a[k];if(Array.isArray(l))r[k]=k==='pais'?l:l.filter(x=>!(menor()&&(x.x||ehAdulto(x.i))))}return r}
-const abertoAlgo=v=>MOSTRA.some(([k])=>k in v),livroDela=x=>acha(x.i)||{id:x.i,t:x.t,a:x.a,p:x.p||''};
-// Terminar e dar nota ao mesmo livro vira uma novidade só.
-function feitosDe(v){const m=new Map();for(const x of v.lidos||[])if(x.em)m.set(x.i,{x,em:x.em,t:'terminou'});for(const x of v.notas||[])if(x.em){const o=m.get(x.i);m.set(x.i,{x:{...o?.x,...x},em:o?o.em:x.em,t:o?'terminou':'avaliou'})}return[...m.values()].map(y=>({...y,v}))}
-const outraGente=()=>Object.keys(gente.v).filter(u=>u!==loja.uid).map(vitrineDe).sort((a,b)=>a.nome.localeCompare(b.nome,'pt'));
+function vitrineDe(u){const a=gente.v[u];if(!a)return null;const b=gente.vou[u]?.ok?gente.so[u]||{}:{},c=gente.cheia[u]||{},r={u,nome:a.nome,av:a.av,mais:a.mais===true,aberto:a.aberto===true||MOSTRA.some(([k])=>k in b),lendo1:b.lendo?.filter(podeVer)[0]?.t||a.lendo1||'',nl:b.lidos?.length??a.nl};
+ r.nov=(b.nov||a.nov||[]).filter(podeVer);for(const[k]of MOSTRA){const l=b[k]||c[k];if(Array.isArray(l))r[k]=k==='pais'?l:l.filter(podeVer)}return r}
+const livroDela=x=>acha(x.i)||{id:x.i,t:x.t,a:x.a,p:x.p||''},feitosDe=v=>v.nov.map(x=>({x,em:x.em,t:x.f?'terminou':'avaliou',v}));
+const carregadas=()=>(soSigo?quemSigo().filter(u=>gente.v[u]):gente.ordem).filter(u=>u!==loja.uid).map(vitrineDe).filter(Boolean),feitos=()=>carregadas().flatMap(feitosDe).sort((a,b)=>b.em-a.em);
 /* ---------- telas ---------- */
 let abaNovas='comigo',buscaGente='',soSigo=false;
 const abasNovas=()=>gente.ligado?h('div',{class:'abas donos',role:'group','aria-label':'Novidades de quem'},[['comigo','Quem lê comigo'],['todos','Todo mundo']].map(([k,t])=>h('button',{'aria-pressed':String(abaNovas===k),onclick:()=>{abaNovas=k;telaNovas();$('v-novas').scrollTop=0}},t))):null;
 const estadoSeguir=u=>gente.vou[u]?.ok?'Seguindo':gente.vou[u]?'Pedido enviado':'';
 function cartaoFeito(y){const b=acha(y.x.i),v=y.v;return h('div',{class:'feito'},h('button',{class:'quemfez',onclick:()=>abreGente(v.u)},bolaDe(v),h('span',{},h('b',{},v.nome),' '+y.t,h('br'),h('span',{class:'fraco'},quando(y.em)))),
  h(b?'button':'div',{class:'oque',onclick:b?()=>abreLivro(b.id):null},capa(livroDela(y.x),false),h('span',{},h('b',{},y.x.t),h('small',{},y.x.a),y.x.n?h('span',{class:'notinha',role:'img','aria-label':y.x.n+' de 5 estrelas'},est(y.x.n)):null,y.x.txt?h('span',{class:'disse'},'“'+(y.x.txt.length>160?y.x.txt.slice(0,160).trim()+'…':y.x.txt)+'”'):null)))}
-const linhaGente=v=>h('button',{class:'pessoa',onclick:()=>abreGente(v.u)},bolaDe(v),h('span',{},h('b',{},v.nome),h('small',{},[estadoSeguir(v.u),abertoAlgo(v)?v.lendo?.length?'Lendo “'+v.lendo[0].t+'”':v.lidos?v.lidos.length+(v.lidos.length===1?' livro lido':' livros lidos'):'':'🔒 Perfil fechado'].filter(Boolean).join(' · '))),h('i',{'aria-hidden':'true'},'›'));
-function telaGente(){ouveGente();const g=meuMostra(),ped=pedidosSeguir().length,todas=outraGente(),q=cru(buscaGente),box=h('div',{class:'col',id:'lista-gente'}),pinta=()=>{const k=cru(buscaGente),l=todas.filter(v=>cru(v.nome).includes(k));box.replaceChildren(...k?l.length?l.map(linhaGente):[h('p',{},'Ninguém com esse apelido.')]:[])},
- campo=h('input',{type:'search',id:'busca-gente',placeholder:'Buscar pelo apelido','aria-label':'Buscar pessoa pelo apelido',value:buscaGente,oninput:e=>{buscaGente=e.target.value;pinta()}}),fez=todas.filter(v=>!soSigo||gente.vou[v.u]?.ok).flatMap(feitosDe).sort((a,b)=>b.em-a.em).slice(0,40);if(q)pinta();
+const linhaGente=v=>h('button',{class:'pessoa',onclick:()=>abreGente(v.u)},bolaDe(v),h('span',{},h('b',{},v.nome),h('small',{},[estadoSeguir(v.u),!v.aberto?'🔒 Perfil fechado':v.lendo1?'Lendo “'+v.lendo1+'”':v.nl!=null?v.nl+(v.nl===1?' livro lido':' livros lidos'):''].filter(Boolean).join(' · '))),h('i',{'aria-hidden':'true'},'›'));
+let achadas=null,vezBusca=0,tBusca=0;
+// A busca vai ao banco: acha também quem ainda não foi carregado.
+function buscaPessoa(t,pinta){buscaGente=t;clearTimeout(tBusca);const k=cru(t),vez=++vezBusca;achadas=null;pinta();if(k.length<2)return;tBusca=setTimeout(async()=>{let l;try{const o=await nuvem.procura('vitrine','busca',k,10);delete o[loja.uid];Object.assign(gente.v,o);l=Object.keys(o)}catch(e){l='erro'}if(vez===vezBusca){achadas=l;pinta()}},350)}
+function telaGente(){abreFeed();const g=meuMostra(),ped=pedidosSeguir().length,todas=carregadas(),box=h('div',{class:'col',id:'lista-gente','aria-live':'polite'}),pinta=()=>{const k=cru(buscaGente),l=Array.isArray(achadas)?achadas.map(vitrineDe).filter(Boolean):null;box.replaceChildren(...k.length<2?[]:achadas==='erro'?[h('p',{},'Não consegui buscar. Confira a internet.')]:!l?[h('p',{},'Buscando…')]:l.length?l.map(linhaGente):[h('p',{},'Ninguém com apelido que comece assim.')])},
+ campo=h('input',{type:'search',id:'busca-gente',placeholder:'Buscar pelo apelido','aria-label':'Buscar pessoa pelo apelido',value:buscaGente,oninput:e=>buscaPessoa(e.target.value,pinta)}),tudo=feitos(),fez=tudo.slice(0,gente.mostra),resta=tudo.length>fez.length||!acabou();pinta();
  return[ped?h('button',{class:'forte',id:'pedidos',onclick:()=>abre(fSeguidores)},ped===1?'1 pedido para seguir você':ped+' pedidos para seguir você'):null,
  g.on?h('button',{class:'chip',id:'meumostro',onclick:()=>abre(fMostra)},'👁️ O que eu mostro'):h('section',{class:'missao',id:'convite-gente'},h('h2',{},'Quer aparecer aqui?'),h('p',{},'Você escolhe o que mostrar e para quem. Até escolher, ninguém vê você nesta lista.'),h('button',{class:'forte',onclick:()=>abre(fMostra)},'Escolher')),
- campo,box,todas.length?h('div',{class:'fileira rolo',role:'group','aria-label':'Pessoas'},todas.map(v=>h('button',{class:'rosto-gente',onclick:()=>abreGente(v.u)},bolaDe(v),h('span',{},v.nome),abertoAlgo(v)?null:h('small',{'aria-label':'Perfil fechado'},'🔒')))):null,
- todas.length?h('div',{class:'chips',role:'group','aria-label':'Filtrar'},[[false,'Todos'],[true,'Quem eu sigo']].map(([k,t])=>h('button',{class:'chip','aria-pressed':String(soSigo===k),onclick:()=>{soSigo=k;telaNovas()}},t))):null,
- h('div',{class:'col'},fez.length?fez.map(cartaoFeito):h('p',{},!gente.ok?'Abrindo…':!todas.length?'Ninguém apareceu por aqui ainda. Seja a primeira pessoa.':soSigo?'Nenhuma novidade de quem você segue.':'Nenhuma novidade por enquanto.'))]}
-const abreGente=u=>abre(()=>fGente(u));
+ campo,box,todas.length?h('div',{class:'fileira rolo',role:'group','aria-label':'Pessoas'},todas.map(v=>h('button',{class:'rosto-gente',onclick:()=>abreGente(v.u)},bolaDe(v),h('span',{},v.nome),v.aberto?null:h('small',{role:'img','aria-label':'Perfil fechado'},'🔒')))):null,
+ todas.length||soSigo?h('div',{class:'chips',role:'group','aria-label':'Filtrar'},[[false,'Todos'],[true,'Quem eu sigo']].map(([k,t])=>h('button',{class:'chip','aria-pressed':String(soSigo===k),onclick:()=>{soSigo=k;gente.mostra=15;telaNovas()}},t))):null,
+ h('div',{class:'col'},fez.length?fez.map(cartaoFeito):gente.indo?null:h('p',{},gente.erro?'Não consegui abrir. Confira a internet.':soSigo?quemSigo().length?'Nenhuma novidade de quem você segue.':'Você ainda não segue ninguém.':!todas.length?'Ninguém apareceu por aqui ainda. Seja a primeira pessoa.':'Nenhuma novidade por enquanto.'),
+  gente.indo?h('p',{role:'status'},'Carregando…'):resta||gente.erro?h('button',{id:'mais-gente',onclick:()=>trazGente(true)},gente.erro?'Tentar de novo':'Ver mais'):null)]}
+const abreGente=u=>{abre(()=>fGente(u));Promise.all([pegaResumo(u),nuvem.ler('vitrine/'+u+'/so/todos').then(x=>{gente.cheia[u]=x||{}},()=>{gente.cheia[u]||={}}),pegaSo(u)]).then(()=>loja.avisar('gente'))};
 const blocoLivros=(t,l)=>l?.length?[h('h2',{},t),h('div',{class:'grade'},l.map(x=>h('div',{class:'volume'},capa(livroDela(x),!!acha(x.i)),x.pc?h('small',{},x.pc+'%'):null)))]:null;
 let todosDela='';
-function fGente(u){const v=vitrineDe(u);if(!v)return h('p',{},'Esta pessoa não aparece mais por aqui.');const e=gente.vou[u],meuPar=loja.pares.some(p=>p.uid===u),faz=(f,...a)=>async ev=>{const b=ev.currentTarget;b.disabled=true;await f(...a);if(b.isConnected)b.disabled=false},ls=v.lidos||[],mostra=todosDela===u?ls:ls.slice(0,9);
+function fGente(u){const v=vitrineDe(u);if(!v)return h('p',{},gente.cheia[u]?'Esta pessoa não aparece mais por aqui.':'Abrindo…');const e=gente.vou[u],meuPar=loja.pares.some(p=>p.uid===u),faz=(f,...a)=>async ev=>{const b=ev.currentTarget;b.disabled=true;await f(...a);if(b.isConnected)b.disabled=false},ls=v.lidos||[],mostra=todosDela===u?ls:ls.slice(0,9);
  return[h('div',{class:'cartao prima'},bolaDe(v),h('h1',{},v.nome),meuPar?h('p',{},'Lê com você'):null),
- u===loja.uid?null:e?.ok?duasVezes('✓ Seguindo','Deixar de seguir?',()=>deixaSeguir(u)):e?[h('p',{class:'fechado'},'Pedido enviado. Agora é com '+v.nome+'.'),e.nao?null:h('button',{onclick:faz(deixaSeguir,u)},'Cancelar o pedido')]:h('button',{class:'forte',id:'seguir',onclick:faz(pedeSeguir,u,v)},'Pedir para seguir'),
- !abertoAlgo(v)?h('p',{class:'fechado'},h('span',{'aria-hidden':'true'},'🔒 '),v.mais&&!e?.ok?v.nome+' só mostra as leituras para quem segue.':v.nome+' prefere não mostrar as leituras.'):v.mais&&!e?.ok&&u!==loja.uid?h('p',{class:'fraco'},'Quem segue '+v.nome+' vê mais.'):null,
+ u===loja.uid?null:e?.ok?duasVezes('✓ Seguindo','Deixar de seguir?',()=>deixaSeguir(u)):e?[h('p',{class:'fechado'},'Pedido enviado. Agora é com '+v.nome+'.'),e.nao?null:h('button',{onclick:faz(deixaSeguir,u)},'Cancelar o pedido')]:h('button',{class:'forte',id:'seguir',onclick:faz(pedeSeguir,u,v)},meuPar?'Seguir':'Pedir para seguir'),
+ !gente.cheia[u]?h('p',{role:'status'},'Abrindo…'):!v.aberto?h('p',{class:'fechado'},h('span',{'aria-hidden':'true'},'🔒 '),v.mais&&!e?.ok?v.nome+' só mostra as leituras para quem segue.':v.nome+' prefere não mostrar as leituras.'):v.mais&&!e?.ok&&u!==loja.uid?h('p',{class:'fraco'},'Quem segue '+v.nome+' vê mais.'):null,
  blocoLivros('Lendo agora',v.lendo),
  v.pais?.length?[h('h2',{},v.pais.length===1?'1 país':v.pais.length+' países'),h('p',{class:'bandeiras'},v.pais.map(i=>h('span',{role:'img','aria-label':NOMEPAIS[i],title:NOMEPAIS[i]},BANDEIRA[NOMEPAIS[i]]||'')))]:null,
  v.notas?.length?[h('h2',{},'Notas'),h('div',{class:'col'},v.notas.slice(0,20).map(x=>cartaoFeito({x,em:x.em,t:'avaliou',v})))]:null,
@@ -73,7 +100,7 @@ function fGente(u){const v=vitrineDe(u);if(!v)return h('p',{},'Esta pessoa não 
 /* O que eu mostro: uma linha por assunto, três escolhas. Salva na hora. */
 function fMostra(){const g=meuMostra(),jovem=menor(),n=meusSeguidores().length,p=pedidosSeguir().length;
  if(!g.on)return[h('h1',{},'Aparecer em “Todo mundo”'),h('p',{},'As pessoas do app vão ver seu apelido e seu avatar. Nada mais, até você escolher.'),h('p',{},'Diário, trechos, recados e postais nunca aparecem.'),h('button',{class:'forte',id:'apareco',onclick:async e=>{e.currentTarget.disabled=true;await mudaMostra({on:true})}},'Quero aparecer'),h('button',{onclick:()=>volta()},'Agora não')];
- return[h('h1',{},'O que eu mostro'),h('p',{},'Salva sozinho. Só segue você quem você aceitar.'),
+ return[h('h1',{},'O que eu mostro'),h('p',{},'Salva sozinho. Quem lê com você já é seguidor. Outras pessoas, só se você aceitar.'),
  MOSTRA.map(([k,e,t])=>h('fieldset',{class:'mostra'},h('legend',{},h('span',{'aria-hidden':'true'},e+' '),t),h('div',{class:'abas'},PARAQUEM.filter(([q])=>!jovem||q!=='todos').map(([q,n])=>h('button',{'data-mostra':k+'-'+(q||'nada'),'aria-pressed':String(g[k]===q),onclick:()=>g[k]!==q&&mudaMostra({[k]:q})},n))))),
  g.notas?h('p',{class:'fraco'},'Avaliação que você não publicou: quem segue vê só as estrelas.'):null,jovem?h('p',{class:'fraco'},'Para menores de 18 anos, as leituras só aparecem para seguidores.'):null,
  h('button',{id:'comoveem',onclick:()=>abre(()=>fComoVeem())},'👁️ Ver como as pessoas me veem'),h('button',{id:'seguidores',onclick:()=>abre(fSeguidores)},'Meus seguidores'+(n||p?' ('+n+(p?', '+p+(p===1?' pedido':' pedidos'):'')+')':'')),
@@ -81,15 +108,15 @@ function fMostra(){const g=meuMostra(),jovem=menor(),n=meusSeguidores().length,p
  duasVezes('Sair de “Todo mundo”','Seus seguidores também saem. Sair mesmo?',()=>mudaMostra({on:false}))]}
 let olhar='todos';
 function fComoVeem(){const m=montaVitrine(),x=olhar==='todos'?m.todos:{...m.todos,...m.seguem},v={...x,u:loja.uid};return[h('h1',{},'Como me veem'),h('div',{class:'abas donos'},[['todos','Todos'],['seguem','Seguidores']].map(([k,t])=>h('button',{'aria-pressed':String(olhar===k),onclick:()=>{olhar=k;desenhaFolha()}},t))),
- h('div',{class:'cartao eu'},bola(eu),h('h1',{},v.nome)),abertoAlgo(v)?null:h('p',{class:'fechado'},'🔒 Só seu apelido e seu avatar.'),
+ h('div',{class:'cartao eu'},bola(eu),h('h1',{},v.nome)),MOSTRA.some(([k])=>k in v)?null:h('p',{class:'fechado'},'🔒 Só seu apelido e seu avatar.'),
  v.lendo?h('p',{},'📖 Lendo: '+(v.lendo.map(b=>b.t).join(', ')||'nada agora')):null,v.lidos?h('p',{},'✅ '+v.lidos.length+(v.lidos.length===1?' livro terminado':' livros terminados')):null,v.notas?h('p',{},'⭐ '+v.notas.length+(v.notas.length===1?' nota':' notas')):null,v.pais?h('p',{},'🌍 '+v.pais.length+(v.pais.length===1?' país':' países')):null]}
 function fSeguidores(){const p=pedidosSeguir(),s=meusSeguidores(),nao=Object.values(gente.vem).filter(x=>x.nao),quem=x=>[bolaDe(x),h('b',{},gente.v[x.de]?.nome||x.nome)],faz=(f,...a)=>async e=>{const b=e.currentTarget;b.disabled=true;await f(...a);if(b.isConnected)b.disabled=false};
  return[h('h1',{},'Meus seguidores'),p.length?[h('h2',{},'Pedidos'),p.map(x=>h('div',{class:'pedido-gente'},h('p',{},quem(x)),h('div',{class:'par'},h('button',{class:'forte',onclick:faz(respondeSeguir,x.de,true)},'Aceitar'),h('button',{onclick:faz(respondeSeguir,x.de,false)},'Recusar')))),h('p',{class:'fraco'},'Quem você recusar não é avisado.')]:null,
  s.length?[p.length?h('h2',{},'Já seguem'):null,s.map(x=>h('div',{class:'pedido-gente'},h('p',{},quem(x)),duasVezes('Remover','Remover mesmo?',()=>tiraSeguidor(x.de))))]:p.length?null:h('p',{},'Ninguém segue você ainda.'),
- nao.length?h('details',{},h('summary',{},'Recusados ('+nao.length+')'),nao.map(x=>h('div',{class:'pedido-gente'},h('p',{},quem(x)),h('button',{onclick:faz(tiraSeguidor,x.de)},'Deixar pedir de novo')))):null]}
+ nao.length?h('details',{},h('summary',{},'Recusados ('+nao.length+')'),nao.map(x=>h('div',{class:'pedido-gente'},h('p',{},quem(x)),h('button',{onclick:faz(tiraSeguidor,x.de,true)},'Deixar pedir de novo')))):null]}
 /* ---------- sino ---------- */
 function avisosGente(geral){if(!gente.ligado)return;for(const x of pedidosSeguir())geral('sg-'+x.de+x.em,x.em,x.nome,'quer seguir você',()=>abre(fSeguidores),x);
- for(const[u,x]of Object.entries(gente.vou))if(x.ok)geral('sa-'+u+x.em,x.em2||x.em,gente.v[u]?.nome||x.pn||'Alguém','aceitou seu pedido para seguir',()=>{ouveGente();abreGente(u)},{av:gente.v[u]?.av||x.pa||''});
+ for(const[u,x]of Object.entries(gente.vou))if(x.ok&&x.em2)geral('sa-'+u+x.em,x.em2||x.em,gente.v[u]?.nome||x.pn||'Alguém','aceitou seu pedido para seguir',()=>abreGente(u),{av:gente.v[u]?.av||x.pa||''});
  const desde=meuMostra().avisa;if(desde)for(const u in gente.vou)if(gente.vou[u].ok){const v=vitrineDe(u);if(v)for(const y of feitosDe(v))if(y.t==='terminou'&&y.em>desde)geral('st-'+u+y.x.i,y.em,v.nome,'terminou “'+y.x.t+'”',()=>abreGente(u),v)}}
 // Pergunta uma vez por aparelho, sem atropelar nenhuma outra tela.
-function perguntaGente(){const k='volta-gente-'+loja.uid;if(!gente.ligado||!gente.certo||gente.cfg||!eu||guarda.ler(k)||pilha.length||document.querySelector('dialog[open]')||!meuGosto().nasc)return;guarda.pôr(k,'1');abre(fMostra)}
+function perguntaGente(){const k='volta-gente-'+loja.uid;if(!gente.ligado||!gente.certo||gente.cfg&&'on'in gente.cfg||!eu||guarda.ler(k)||pilha.length||document.querySelector('dialog[open]')||!meuGosto().nasc)return;guarda.pôr(k,'1');abre(fMostra)}
