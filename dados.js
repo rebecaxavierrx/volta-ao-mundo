@@ -127,7 +127,10 @@ const loja={
  poeSalas(o){this.salas=Object.fromEntries(Object.entries(o).filter(([k])=>!this.salasFora.has(k)));if(this.sala.id&&!this.salas[this.sala.id])this.olhaSala('');this.confereSalas();this.ouvePassos();this.avisar('salas')},
  // O servidor cortou a escuta: a sala pode ter sido encerrada, e a lista guardada no aparelho demora a saber. Pergunta direto por ela.
  salasFora:new Set(),
- async salaCaiu(id){let foi=false;try{foi=await nuvem.ler('salas/'+id)===null}catch(e){foi=e?.code==='permission-denied'}if(foi&&this.salas[id]){this.salasFora.add(id);this.poeSalas(this.salas)}},
+ // Quem acabou de entrar ou abrir a sala também é recusado por um instante: por isso espera, pergunta de novo e, se ela existe, religa a escuta.
+ async salaCaiu(id){if(this.salasVendo.has(id))return;this.salasVendo.add(id);let foi=false;for(const t of[1500,2500]){await new Promise(r=>setTimeout(r,t));foi=false;try{foi=await nuvem.ler('salas/'+id)===null}catch(e){foi=e?.code==='permission-denied'}if(!foi)break}this.salasVendo.delete(id);if(!this.salas[id])return;
+  if(foi){this.salasFora.add(id);this.poeSalas(this.salas);return}if(!navigator.onLine)return;this.ouvePassos();if(this.sala.id===id&&!this.sala.ok){this.olhaSala('');this.olhaSala(id)}},
+ salasVendo:new Set(),
  async criaSala(b){const id=novoId('g');await nuvem.lote([['põe','salas/'+id,{livro:b.id,t:b.t,a:b.a,e:b.e||'',dona:this.uid,pessoas:[this.uid],chamadas:[],nomes:{[this.uid]:this.euNaSala()},perg:0,em:Date.now()}]]);return id},
  async chamaSala(id,uid){await nuvem.lote([['muda','salas/'+id,{chamadas:[...this.salas[id].chamadas,uid]}]]);cutuca([uid],'chamou',this.salas[id]?.livro,id)},
  entraSala(id){this.salasFora.delete(id);const x=this.chamados[id];return nuvem.lote([['muda','salas/'+id,{pessoas:[...x.pessoas,this.uid],chamadas:x.chamadas.filter(u=>u!==this.uid),['nomes.'+this.uid]:this.euNaSala()}]])},
