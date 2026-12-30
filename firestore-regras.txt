@@ -166,12 +166,17 @@ service cloud.firestore {
         allow delete: if entrou() && (resource.data.para == eu() || (resource.data.de == eu() && resource.data.nao == false));
       }
 
-      // Aceno: um gesto, sem texto, para a leitura de quem aceitou ser seguido por mim.
+      // Reação: um gesto pronto, sem texto, para quem eu sigo ou para quem abriu a viagem a todos. Quem foi recusado não reage.
       match /aceno/{k} {
         allow read: if entrou() && (resource.data.de == eu() || resource.data.para == eu());
-        allow create: if membro() && request.resource.data.keys().hasOnly(['de', 'para', 'nome', 'av', 'livro', 't', 'p', 'em'])
+        function possoReagir(p) {
+          let s = raiz('segue/' + eu() + '_' + p);
+          return exists(s) ? get(s).data.ok == true || (get(s).data.nao == false && viagemAberta(p)) : viagemAberta(p);
+        }
+        function viagemAberta(p) { return get(raiz('vitrine/' + p)).data.aberto == true; }
+        allow create, update: if membro() && request.resource.data.keys().hasOnly(['de', 'para', 'nome', 'av', 'livro', 't', 'p', 'r', 'em'])
           && request.resource.data.de == eu() && k == eu() + '_' + request.resource.data.para + '_' + request.resource.data.livro
-          && get(raiz('segue/' + eu() + '_' + request.resource.data.para)).data.ok == true
+          && request.resource.data.para != eu() && possoReagir(request.resource.data.para) && request.resource.data.r in ['👋', '❤️', '🧳', '👏']
           && request.resource.data.nome == get(raiz('pessoas/' + eu())).data.nome && request.resource.data.get('av', '').size() <= 60
           && request.resource.data.t.size() <= 120 && request.resource.data.p.size() <= 60 && request.resource.data.em is int
           && request.resource.data.em < request.time.toMillis() + 600000;
