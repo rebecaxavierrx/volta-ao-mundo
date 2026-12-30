@@ -27,7 +27,7 @@ const loja={
   nuvem.ouvir('convites',o=>{this.aceitos=o;sigoPares();this.avisar('sino')},()=>{},['de','==',uid]);
   nuvem.ouvir('banco',o=>{const e=Object.entries(o);this.banco=Object.fromEntries(e.filter(([,x])=>x.tipo!=='duvida'));this.respostas=Object.fromEntries(e.filter(([,x])=>x.tipo==='duvida'));this.avisar('banco')},()=>{});
   nuvem.ouvir('propostas',o=>{this.propostas=o;this.revisa=true;this.avisar('banco')},()=>{this.propostas={};this.revisa=false;this.avisar('banco')});
-  nuvem.ouvir('salas',o=>{this.salas=o;if(this.sala.id&&!o[this.sala.id])this.olhaSala('');this.confereSalas();this.ouvePassos();this.avisar('salas')},()=>{},['pessoas','array-contains',uid]);
+  nuvem.ouvir('salas',o=>this.poeSalas(o),()=>{},['pessoas','array-contains',uid]);
   nuvem.ouvir('salas',o=>{this.chamados=o;this.avisar('salas')},()=>{},['chamadas','array-contains',uid])},
  // Logo depois de aceitar um convite, o servidor pode ainda recusar a leitura: tenta mais algumas vezes.
  insiste(c,fn,vez=0){let vivo=true,para=()=>{};para=nuvem.ouvirUm(c,x=>{if(vivo)fn(x)},()=>{if(vivo&&vez<5)setTimeout(()=>{if(vivo)para=this.insiste(c,fn,vez+1)},500*(vez+1))});return()=>{vivo=false;para()}},
@@ -123,15 +123,19 @@ const loja={
  tiraProposta(k){return nuvem.lote([['tira','propostas/'+k]])},
  /* ---------- Sala de Leitura ---------- */
  euNaSala(){return{n:this.eu.nome,av:this.eu.av||''}},
- olhaSala(id){if(this.sala.id===id)return;for(const f of this.fiosSala||[])f();this.fiosSala=[];this.sala={id,passos:{},falas:{}};if(!id)return;for(const c of['passos','falas'])this.fiosSala.push(nuvem.ouvir('salas/'+id+'/'+c,o=>{if(this.sala.id!==id)return;this.sala[c]=o;if(c==='passos')this.sala.ok=true;this.avisar('salas')},()=>{}))},
+ olhaSala(id){if(this.sala.id===id)return;for(const f of this.fiosSala||[])f();this.fiosSala=[];this.sala={id,passos:{},falas:{}};if(!id)return;for(const c of['passos','falas'])this.fiosSala.push(nuvem.ouvir('salas/'+id+'/'+c,o=>{if(this.sala.id!==id)return;this.sala[c]=o;if(c==='passos')this.sala.ok=true;this.avisar('salas')},()=>this.salaCaiu(id)))},
+ poeSalas(o){this.salas=Object.fromEntries(Object.entries(o).filter(([k])=>!this.salasFora.has(k)));if(this.sala.id&&!this.salas[this.sala.id])this.olhaSala('');this.confereSalas();this.ouvePassos();this.avisar('salas')},
+ // O servidor cortou a escuta: a sala pode ter sido encerrada, e a lista guardada no aparelho demora a saber. Pergunta direto por ela.
+ salasFora:new Set(),
+ async salaCaiu(id){let foi=false;try{foi=await nuvem.ler('salas/'+id)===null}catch(e){foi=e?.code==='permission-denied'}if(foi&&this.salas[id]){this.salasFora.add(id);this.poeSalas(this.salas)}},
  async criaSala(b){const id=novoId('g');await nuvem.lote([['põe','salas/'+id,{livro:b.id,t:b.t,a:b.a,e:b.e||'',dona:this.uid,pessoas:[this.uid],chamadas:[],nomes:{[this.uid]:this.euNaSala()},perg:0,em:Date.now()}]]);return id},
  async chamaSala(id,uid){await nuvem.lote([['muda','salas/'+id,{chamadas:[...this.salas[id].chamadas,uid]}]]);cutuca([uid],'chamou',this.salas[id]?.livro,id)},
- entraSala(id){const x=this.chamados[id];return nuvem.lote([['muda','salas/'+id,{pessoas:[...x.pessoas,this.uid],chamadas:x.chamadas.filter(u=>u!==this.uid),['nomes.'+this.uid]:this.euNaSala()}]])},
+ entraSala(id){this.salasFora.delete(id);const x=this.chamados[id];return nuvem.lote([['muda','salas/'+id,{pessoas:[...x.pessoas,this.uid],chamadas:x.chamadas.filter(u=>u!==this.uid),['nomes.'+this.uid]:this.euNaSala()}]])},
  recusaSala(id){return nuvem.lote([['muda','salas/'+id,{chamadas:this.chamados[id].chamadas.filter(u=>u!==this.uid)}]])},
  saiSala(id){const x=this.salas[id];return nuvem.lote([['tira','salas/'+id+'/passos/'+this.uid],['muda','salas/'+id,{pessoas:x.pessoas.filter(u=>u!==this.uid)}]])},
  async encerraSala(id){const l=[];for(const c of['passos','falas'])for(const k of Object.keys(await nuvem.lista('salas/'+id+'/'+c)))l.push(['tira','salas/'+id+'/'+c+'/'+k]);while(l.length>400)await nuvem.lote(l.splice(0,400));return nuvem.lote([...l,['tira','salas/'+id]])},
  // Acompanha a trilha de todas as minhas salas, para o selo chegar mesmo com a sala fechada.
- ouvePassos(){for(const s in this.fiosPassos)if(!this.salas[s]){this.fiosPassos[s]();delete this.fiosPassos[s];delete this.passosDe[s]}for(const s in this.salas)this.fiosPassos[s]||=nuvem.ouvir('salas/'+s+'/passos',o=>{this.passosDe[s]=o;guardaSelos(s)},()=>{delete this.fiosPassos[s]})},
+ ouvePassos(){for(const s in this.fiosPassos)if(!this.salas[s]){this.fiosPassos[s]();delete this.fiosPassos[s];delete this.passosDe[s]}for(const s in this.salas)this.fiosPassos[s]||=nuvem.ouvir('salas/'+s+'/passos',o=>{this.passosDe[s]=o;guardaSelos(s)},()=>{delete this.fiosPassos[s];this.salaCaiu(s)})},
  // enc guarda com quem parei na mesma casa: quem estava longe do celular recebe o selo quando abrir o app.
  andaSala(id,p,pc=p*25){const ps=this.passosDe[id]||{},enc={...ps[this.uid]?.enc},com=noMesmoLugar(id,pc);if(com.length){const n=trechoDe(pc),v=enc[n];if(com.length>(v?.com.length||0))enc[n]={com,tudo:com.length===this.salas[id].pessoas.length-1,em:Date.now()}}return nuvem.lote([['põe','salas/'+id+'/passos/'+this.uid,{p,pc,enc,em:Date.now()}]])},
  async falaSala(id,v){await nuvem.lote([['põe','salas/'+id+'/falas/'+novoId('f'),{quem:this.uid,...v,r:{},em:Date.now()}]]);cutuca((this.salas[id]?.pessoas||[]).filter(u=>u!==this.uid),'fala',this.salas[id]?.livro,id)},
