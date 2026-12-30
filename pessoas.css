@@ -70,3 +70,4 @@
 .pessoa>i,.pessoa .sinal,.sinal{flex:none}
 #eusou{margin-top:0}#eusou .mini button{background:var(--suave)}#eusou .oi{padding-right:44px}#eusou .bio{font-size:14px;margin-top:3px}
 .abrereacao{min-height:44px}#acao button{min-height:44px}#folha .pares{margin:0}
+#mais-pessoas .bola{background:var(--claro);color:var(--marca);font-size:20px}
