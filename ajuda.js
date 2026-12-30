@@ -33,7 +33,7 @@ function abrePassos(P,final,duvidas){let k=0;const vai1=n=>{k=n;desenhaFolha();$
 // Assunto, pergunta, resposta. Onde o app muda com as contas, a resposta muda junto.
 const DUVIDAS=()=>{const c=loja.v2;return[
  ['Instalar','Como instalo o app no celular?',comoInstala().join(' ')+' Não está na loja de aplicativos.'],
- ['Sorteio','Por que alguns livros nunca saem no sorteio?','O livro entra se tiver pelo menos um estilo que você prefere e nada que você evita, seja estilo ou gênero. Para mudar: aba Eu, “Meu perfil”, “Editar perfil”.'],
+ ['Sorteio','Por que alguns livros nunca saem no sorteio?','O livro entra se tiver pelo menos um estilo que você prefere e nada que você evita, seja estilo ou gênero. Para mudar: aba Eu, em Ajustes, “Minhas preferências” e “Editar perfil”.'],
  ['Sorteio','Dá para sortear só países novos?','Sim. No mapa, toque em “Com visitados” até aparecer “Sem visitados”.'],
  ['Sorteio','Como sorteio um estado do Brasil?','Em Mundo, toque no botão “Brasil” e depois em “Sortear estado”.'],
  ['Leitura','Como marco onde parei?','Em Lendo, toque em “Marcar onde parei”. Vale página, porcentagem ou posição do Kindle.'],
@@ -71,7 +71,8 @@ function fPerguntar(){let indo=false;const t=h('textarea',{id:'duvida-txt',rows:
 /* ---------- o que mudou ---------- */
 // Toda versão nova ganha uma linha aqui, a mais nova primeiro: [versão, para todos, só para o app com contas]. Curto e na língua de quem usa.
 const MUDOU=[
- [78,[['👥','Em Novidades, “Todo mundo” mostra o que as pessoas andam lendo. Dá para seguir quem você quiser.'],['👋','Visite o perfil de alguém e reaja às leituras. O marcador guarda o livro em “Quero ler”.'],['👁️','Seu perfil tem bio e você escolhe o que mostrar e para quem. Até escolher, você não aparece.'],['📚','Em “Livros novos”, dá para pôr o livro na estante, para todo mundo achar.'],['🏝️','A Sala de Leitura cabe até 10 pessoas e já não abre seus registros: vale só o que você liberou.'],['🔎','Lê com muita gente? Um botão só abre a lista de pessoas, no mapa e no Passaporte.'],['💡','A aba Nós virou Eu. Em Ajuda, “Pedidos e sugestões” recebe suas ideias.']]],
+ [79,[['🎨','O app ganhou visual novo: cores mais calmas, letras e botões menores e ícones de traço.'],['👤','Seu perfil agora abre o alto da aba Eu, com bio, seguidores e quem você segue.'],['👥','Em “Todo mundo”, a fileira “Você segue” mostra quem você já acompanha. Quem lê com você entra sozinho.'],['🌍','Quem usa o app sem companhia volta a ver os próprios países no mapa. Nada tinha se perdido.']]],
+ [78,[['👥','Em Novidades, “Todo mundo” mostra o que as pessoas andam lendo. Dá para seguir quem você quiser.'],['🙂','Visite o perfil de alguém e reaja às leituras. O marcador guarda o livro em “Quero ler”.'],['👤','Seu perfil tem bio e você escolhe o que mostrar e para quem. Até escolher, você não aparece.'],['📚','Em “Livros novos”, dá para pôr o livro na estante, para todo mundo achar.'],['📖','A Sala de Leitura cabe até 10 pessoas e já não abre seus registros: vale só o que você liberou.'],['🔎','Lê com muita gente? Um botão só abre a lista de pessoas, no mapa e no Passaporte.'],['💡','A aba Nós virou Eu. Em Ajuda, “Pedidos e sugestões” recebe suas ideias.']]],
  [77,[['🔎','“Livros novos” agora traz também autores que não estão na estante, de mais editoras, se combinarem com o seu gosto.']]],
  [76,[['✨','Na aba Estantes, “Para você” sugere livros a partir das suas notas, corações e polegares, e diz o porquê.'],['🔎','Ali também dá para procurar livros novos, de fora da estante, com edição brasileira.'],['📚','Entraram 28 livros, de Persuasão a cinco livros para entender Cuba.']]],
  [75,[['🏳️','A imagem do seu progresso de leitura agora mostra a bandeira do país do livro.']]],
