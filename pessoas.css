@@ -1,5 +1,5 @@
 .pergunta{border:0;border-radius:24px;background:var(--papel);color:var(--tinta);padding:22px;width:min(92vw,420px);max-height:90dvh;overflow:auto}.pergunta[open]{display:grid;gap:14px;height:fit-content;margin:auto;align-content:start}.pergunta::backdrop{background:rgba(21,36,34,.6)}.pergunta h2{font-size:21px}
-.pares{display:flex;gap:8px;margin:14px 0 4px;overflow-x:auto}.pares button{flex:none;padding:6px 16px 6px 8px;gap:4px}.pares [aria-pressed=true]{background:var(--marca);color:#fff}
+.pares{align-items:center;margin:0 0 12px}.pares .com{font-size:14px;color:var(--fraco)}
 .pedido{border:2px solid var(--duas)}.pedido>p:first-child{display:flex;align-items:center;font-weight:700}
 .fechado{background:var(--suave);color:var(--tinta);border-radius:14px;padding:12px 14px}
 .pessoa{display:grid;grid-template-columns:auto 1fr auto;text-align:left;gap:10px;background:var(--suave);width:100%}.pessoa .bola{width:36px;height:36px;margin:0}.pessoa b,.pessoa small{display:block}.pessoa small{font-weight:400;font-size:13px;color:var(--fraco)}.pessoa i{font-style:normal;font-size:17px;color:var(--fraco)}
@@ -69,3 +69,4 @@
 .maisgente{font:700 13px Atkinson,sans-serif;fill:#fff}#folha .pessoa[aria-pressed=true]{box-shadow:inset 0 0 0 3px var(--tinta)}
 .pessoa>i,.pessoa .sinal,.sinal{flex:none}
 #eusou{margin-top:0}#eusou .mini button{background:var(--suave)}#eusou .oi{padding-right:44px}#eusou .bio{font-size:14px;margin-top:3px}
+.abrereacao{min-height:44px}#acao button{min-height:44px}#folha .pares{margin:0}
