@@ -38,7 +38,7 @@ function caminhoDe({id,ehSala,chegou,viagem,gente}){cancelAnimationFrame(andando
  for(const p of ps){if(parado||!chegou)delete peao[p.k];else peao[p.k]??=p.fim;p.e.classList.add('peao');if(p.meu)p.e.style.zIndex=4;cx.append(p.e)}arruma();
  const vao=ps.filter(p=>em(p)!==p.fim);if(vao.length){let t0=0;for(const p of vao){p.de=em(p);p.dura=500+Math.min(3200,Math.abs(p.fim-p.de)*50)}
   const anda=t=>{t0||=t+400;let falta=false;for(const p of vao){const f=Math.min(1,Math.max(0,(t-t0)/p.dura));peao[p.k]=f>=1?p.fim:p.de+(p.fim-p.de)*f;p.e.classList.toggle('anda',f>0&&f<1);if(f<1)falta=true}arruma();if(falta&&(cx.isConnected||t<t0))andando[id]=requestAnimationFrame(anda)};andando[id]=requestAnimationFrame(anda)}
- const prox=L[tenho];return[cx,h('p',{class:'proxima-parada'},prox?[desenhoSelo(prox[0]),h('span',{},'Próxima parada: ',h('b',{},prox[1]),', aos '+ILHAS[tenho]+'%')]:[desenhoSelo(L[5][0]),h('span',{},'Viagem completa: os seis selos são seus.')])]}
+ const prox=L[tenho];return[cx,h('p',{class:'proxima-parada'},prox?[desenhoSelo(prox[0]),h('span',{},'Próximo selo: ',h('b',{},prox[1]),', aos '+ILHAS[tenho]+'%')]:[desenhoSelo(L[5][0]),h('span',{},'Viagem completa: os seis selos são seus.')])]}
 /* ---------- selos de encontro ---------- */
 const pcDe=x=>x?x.pc??Math.min(100,(x.p||0)*25):0,trechoDe=pc=>ILHAS.findLastIndex(i=>pc>=i),noMesmoLugar=(id,pc)=>{const ps=loja.passosDe[id]||{};return trechoDe(pc)>=0?(loja.salas[id]?.pessoas||[]).filter(u=>u!==loja.uid&&trechoDe(pcDe(ps[u]))===trechoDe(pc)):[]};
 const guardando=new Set(),selosMeus=()=>Object.values(T.impressoes).filter(x=>x.de===eu&&SELOS[x.selo]),ilhasMinhas=id=>Object.values(T.impressoes).find(x=>x.de===eu&&x.sala===id&&x.ilhas)?.ilhas||0;
