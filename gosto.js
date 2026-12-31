@@ -14,8 +14,8 @@ function abreData(){const c=campoData(meuGosto().nasc);abre(()=>[h('h1',{},'Quan
 const doBanco=id=>loja.banco[String(id).replace(/^bc-/,'')],ehAdulto=id=>SEXO.has(id)||doBanco(id)?.sexo===true||doBanco(id)?.livre===false,ehPesado=id=>PESADO.has(id)||loja.banco[String(id).replace(/^bc-/,'')]?.pesado===true;
 const avisoIdade=b=>loja.v2&&menor()&&ehPesado(b.id)?h('p',{class:'aviso18'},h('span',{'aria-hidden':'true'},'⚠️ '),'Tem violência pesada.'):null;
 // Livros que entram na estante além dos de sempre: o banco comum já revisado.
-function maisLivros(){if(!loja.v2)return[];const chaves=new Set(Object.values(T.sugestoes).map(x=>cru(x.t)+'|'+cru(x.a)));
- return[...Object.entries(loja.banco).filter(([k,x])=>!x.falta?.length).filter(([k,x])=>usado('bc-'+k)||!chaves.has(cru(x.t)+'|'+cru(x.a))).map(([k,x])=>{if(ESTILOS[x.pac])DOLIVRO['bc-'+k]=[x.pac];return{id:'bc-'+k,p:PAISES.includes(x.p)?x.p:'Outros',uf:x.uf||'',t:x.t,a:x.a,e:x.e||'',c:x.g||'Romance',s:x.sin||'',m:x.m||'',n:'',ok:0,...x.pgs?{pgs:x.pgs}:{},img:x.img||''}})]}
+function maisLivros(){if(!loja.v2)return[];
+ return[...Object.entries(loja.banco).filter(([k,x])=>!x.falta?.length).filter(([k])=>!GEMEOS.has('bc-'+k)).map(([k,x])=>{if(ESTILOS[x.pac])DOLIVRO['bc-'+k]=[x.pac];return{id:'bc-'+k,p:PAISES.includes(x.p)?x.p:'Outros',uf:x.uf||'',t:x.t,a:x.a,e:x.e||'',c:x.g||'Romance',s:x.sin||'',m:x.m||'',n:'',ok:0,...x.pgs?{pgs:x.pgs}:{},img:x.img||''}})]}
 const cabeNaIdade=b=>!loja.v2||!menor()||!ehAdulto(b.id)||usado(b.id);
 // Quem escolheu pacotes no começo do teste fica com os estilos equivalentes.
 const PACVELHO={jovem:'Amores LGBT para jovens',avatar:'Mundo de Avatar e fantasia',dorama:'Romances estilo dorama'};

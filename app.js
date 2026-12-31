@@ -82,6 +82,8 @@ function juntaRepetidos(){if(indiceTit?.total!==LIVROS.length){achouGrafia.clear
  const chave=x=>cru(x.t)+'|'+cru(x.a),grafias=x=>{const k=chave(x);if(!achouGrafia.has(k))achouGrafia.set(k,LIVROS.find(b=>!RETIRADOS.has(b.id)&&grafia(x,b)));return achouGrafia.get(k)};
  const igual=x=>titulos(x.t).flatMap(t=>indiceTit.get(t)||[]).find(b=>ehRepetido(x,b))||grafias(x);GEMEOS.clear();const vistos=[];
  for(const[id,y]of Object.entries(T.sugestoes).sort((x,y)=>(x[1].em||0)-(y[1].em||0))){const k=T.correcoes['sug-'+id],x={t:k?.t||y.t,a:k?.a||y.a},g=igual(x)||iguais(x,vistos);if(g)GEMEOS.set('sug-'+id,g.id);else vistos.push({id:'sug-'+id,t:x.t,a:x.a})}
+ // O banco comum também: livro que alguém incluiu e que já está na estante, ou que entrou duas vezes no banco.
+ for(const[id,x]of Object.entries(loja.banco||{}).filter(([,x])=>!x.falta?.length&&x.t&&x.a).sort((x,y)=>(x[1].em||0)-(y[1].em||0)||x[0].localeCompare(y[0]))){const g=igual(x)||iguais(x,vistos);if(g)GEMEOS.set('bc-'+id,g.id);else vistos.push({id:'bc-'+id,t:x.t,a:x.a})}
  if(GEMEOS.size)for(const c of COLECOES){if(['sugestoes','correcoes','sinopses','perfis','paises','vida'].includes(c))continue;let mudou=false;const n={};
   const poe=(k,v)=>{if(!n[k]||(v.em||0)>(n[k].em||0))n[k]=v},troca=[];
   for(const[k,v]of Object.entries(T[c])){const k2=k.split('--').map(p=>GEMEOS.get(p)||p).join('--'),d=v&&GEMEOS.get(c==='lendo'?v.id:v.livro);const v2=d?{...v,[c==='lendo'?'id':'livro']:d}:v;if(k2===k){n[k]=v2;mudou||=v2!==v}else{mudou=true;if(c!=='capas'||!TEMCAPA.has(k2))troca.push([k,k2,v2])}}
