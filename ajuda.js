@@ -71,6 +71,7 @@ function fPerguntar(){let indo=false;const t=h('textarea',{id:'duvida-txt',rows:
 /* ---------- o que mudou ---------- */
 // Toda versão nova ganha uma linha aqui, a mais nova primeiro: [versão, para todos, só para o app com contas]. Curto e na língua de quem usa.
 const MUDOU=[
+ [88,[['🎲','O sorteio mostra gênero, estilos, assuntos e se a leitura é leve, média ou densa.'],['📖','Os livros que já saíram no sorteio ficam ali. É só tocar para voltar.'],['📚','Revimos o que é leve e o que é denso. Os filtros ganharam a parte “Ritmo”.']]],
  [87,[['📍','Toque no pin do mapa para ver os livros lidos naquele país, de cada pessoa.'],['📚','Livros aprovados que esperavam dados agora se completam sozinhos quando a pesquisa chega.']]],
  [86,[['🔎','A busca agora acha seus seguidores e quem lê com você, mesmo sem perfil aberto.'],['👥','Quem segue você aparece no Feed, em “Seguem você”. Toque no nome para abrir o perfil.']]],
  [85,[['👋','Quem cria a conta já aparece na busca e no Feed, só com apelido e avatar. O resto, cada um escolhe.'],['🧭','O Feed mostra as pessoas que você ainda não segue, em “Conhecer pessoas”.']]],
