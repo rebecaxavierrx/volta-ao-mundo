@@ -24,7 +24,7 @@ nav :focus-visible{outline-color:var(--marca);outline-offset:-4px}
 /* mapa */
 :is(#v-mapa,#v-brasil){background:var(--mar)}:is(#mundo,#br){width:100%;height:100%;display:block;touch-action:none;cursor:grab}
 :where(#mundo>g>path,#mundo>g>circle){fill:var(--terra);stroke:#8fb0ac;stroke-width:.7;vector-effect:non-scaling-stroke}#mundo .tem{fill:#a9c9c5}#mundo .v-eu{fill:var(--eu)}#mundo .v-prima{fill:var(--prima)}#mundo .v-duas{fill:var(--duas)}#mundo .alvo{fill:#fff;stroke:var(--tinta);stroke-width:2.5}
-#mundo g.pino{pointer-events:none}#mundo .pino circle{stroke:#fff;stroke-width:1.5;vector-effect:non-scaling-stroke}#mundo .pino svg *{vector-effect:none}
+#mundo g.pino{cursor:pointer}#mundo .pino circle{stroke:#fff;stroke-width:1.5;vector-effect:non-scaling-stroke}#mundo .pino svg *{vector-effect:none}
 :is(#placar,#br-placar){position:absolute;top:0;left:0;right:0;padding:16px 16px 14px;background:var(--mar);border-radius:0 0 24px 24px}:is(#placar,#br-placar) h1{font-size:clamp(22px,6.6vw,28px)}:is(#placar,#br-placar) p{margin-top:8px;display:flex;gap:6px 14px;flex-wrap:wrap;font-weight:700}
 .bola{display:inline-grid;place-items:center;vertical-align:middle;overflow:hidden;width:34px;height:34px;border-radius:50%;background:var(--c);color:#fff;font:700 14px/1 Atkinson;margin-right:6px;flex:none}
 :is(#regioes,#br-regioes){position:absolute;left:0;right:0;bottom:122px;padding:4px 16px}:is(#regioes,#br-regioes) button{min-height:38px;background:rgba(255,255,255,.9);font-size:13px;padding:8px 14px}:is(#regioes,#br-regioes) [aria-pressed=true]{background:var(--marca);color:#fff}

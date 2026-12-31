@@ -66,7 +66,7 @@
 .cabeca{display:flex;align-items:center;justify-content:space-between;gap:10px}.cabeca .lapis{align-self:center;flex:none}#folha .carimbos .lapis{margin:0 auto}.linha{display:flex!important;align-items:center;justify-content:flex-start;gap:10px}.linha>span:not(.sinal,.bola){flex:1;min-width:0}.linha .quemfez{background:none;padding:0;text-align:left;flex:1}.linha .mini{flex:none}
 .vendo button[aria-pressed=true]{background:var(--marca);color:#fff}
 .quemapa .outrem{flex:0 1 auto;min-width:0;padding:4px 14px 4px 6px}.quemapa .outrem>.corta:first-child{padding-left:8px}.corta{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.quemapa i{font-style:normal;font-size:13px}.montinho{display:inline-flex;flex:none}.montinho .bola+.bola{margin-left:-14px}.quemapa button:first-child{padding:4px 16px 4px 6px}
-.maisgente{font:700 13px Atkinson,sans-serif;fill:#fff}#folha .pessoa[aria-pressed=true]{box-shadow:inset 0 0 0 3px var(--tinta)}
+.dopino{margin-top:14px;display:grid;gap:10px}.dopino .lembrancas{grid-template-columns:repeat(3,1fr);gap:16px 10px;margin-top:4px}.dopino .bandeira{display:none}.dopino h2{display:flex;align-items:center;gap:8px;margin:0}.dopino h2 .bola{width:32px;height:32px;margin:0;flex:none}.dopino h2 small{margin-left:auto;font-weight:400}#folha #estante-pais{margin-top:18px;width:100%}.maisgente{font:700 13px Atkinson,sans-serif;fill:#fff}#folha .pessoa[aria-pressed=true]{box-shadow:inset 0 0 0 3px var(--tinta)}
 .pessoa>i,.pessoa .sinal,.sinal{flex:none}
 #eusou{margin-top:0}#eusou .mini button{background:var(--suave)}#eusou .oi{padding-right:44px}#eusou .bio{font-size:14px;margin-top:3px}
 .abrereacao{min-height:44px}#acao button{min-height:44px}#folha .pares{margin:0}

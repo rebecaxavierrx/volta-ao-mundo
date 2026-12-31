@@ -1,5 +1,9 @@
 // Quem escreveu, em até 250 caracteres. A chave é o nome como está em livros.js.
 const BIOS={
+"Maria José Dupré":"Brasileira, morta em 1984, assinou os primeiros livros como Sra. Leandro Dupré e foi das autoras mais lidas dos anos 1940 e 1950. Viveu em São Paulo, cenário de Éramos seis. Para crianças, escreveu A ilha perdida.",
+"Mariana Brecht":"Paulista de São Roque, nascida em 1990, escreve livros, jogos e roteiros. Brazza, seu primeiro romance, foi finalista do Prêmio São Paulo de Literatura. Também é autora de Foi acabar bem na nossa vez.",
+"Ian Fraser":"Baiano de Salvador, é romancista e dramaturgo, premiado no Braskem de Teatro. Foi finalista do Jabuti com A vida e as mortes de Severino Olho de Dendê e venceu com Cartografia para caminhos incertos.",
+"Luiz Henrique Dourado":"Carioca, nascido em 1985, é romancista e poeta. Antes de O cheiro azedo da grama, publicou Pinball, de 2021, um drama psicológico, e o livro de poemas Uma pessoa inédita.",
 "José Rezende Filho":"Pernambucano do Recife (1929–1977), passou a infância em Carpina e foi jornalista. Escreveu Tonico, da Série Vaga-Lume, e morreu antes de terminar a continuação, Tonico e Carniça, concluída por Assis Brasil.",
 "Florbela Espanca":"Portuguesa de Vila Viçosa, no Alentejo (1894–1930), é uma das grandes poetas da língua. Publicou em vida Livro de Mágoas e Livro de Sóror Saudade; Charneca em Flor saiu pouco depois de sua morte, aos 36 anos.",
 "Selma Lagerlöf":"Sueca (1858–1940), foi a primeira mulher a ganhar o Nobel de Literatura, em 1909. Misturava lendas da sua região com a vida do campo. É autora de A saga de Gösta Berling e A maravilhosa viagem de Nils Holgersson.",

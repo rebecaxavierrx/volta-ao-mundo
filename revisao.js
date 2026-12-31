@@ -6,8 +6,12 @@ const FICCAO=/\bfiction|fic[çc][ãa]o|romance|poe(try|sia|ms)|\bdrama|teatro|co
  EROTICO=/er[óo]tic|sexo expl[íi]cito|pornogr|\+ ?18|maiores de (18|dezoito)|romance hot|bdsm|conte[úu]do adulto/i,VIOLENTO=/estupr|tortura|genoc[íi]dio|massacre|suic[íi]d|abuso sexual|viol[êe]ncia (extrema|brutal|sexual|dom[ée]stica)/i,JOVEM=/juvenil|juvenile|young adult|infantil|infanto|children/i;
 const MEMORIA=/mem[óo]ria|memoir|autobiogra/i;
 const semNao=t=>String(t).replace(/non-?fiction|n[ãa]o.fic[çc][ãa]o/ig,'');
+// Dados que o Claude já pesquisou (SABIDOS, em livros.js). O selo de prêmio que vem colado ao título não atrapalha a busca.
+const semSelo=t=>String(t).replace(/\s*\([^)]*(vencedor|finalista|pr[êe]mio|edi[çc][ãa]o)[^)]*\)\s*$/i,''),sabidoDe=x=>SABIDOS[chaveLivro({t:semSelo(x.t),a:x.a})];
+function comSabido(x,s){const r={...x,t:s.t||semSelo(x.t),a:s.a||x.a,p:s.p||x.p,uf:s.uf||'',m:s.m||x.m||'',g:s.g||x.g,e:s.e||x.e,sin:(x.sin||'').length>=250?x.sin:s.sin||x.sin||''};r.falta=[!r.p&&'país',!r.e&&'editora',!r.sin&&'sinopse'].filter(Boolean);if(r.avisos)r.avisos=r.avisos.filter(t=>!/^Não achei/.test(t));return r}
 // Devolve o livro já corrigido, com a lista do que nenhuma fonte confirmou (falta) e o que vale um aviso antes do sim.
-async function confereLivro(x){if(!navigator.onLine||cheio()||googleDesligado)throw Error('espera');
+async function confereLivro(x){const s=sabidoDe(x);if(!s)return confereFontes(x);let r;try{r=await confereFontes({...x,t:s.t||semSelo(x.t),a:s.a||x.a})}catch(e){r={...x,avisos:[]}}return comSabido(r,s)}
+async function confereFontes(x){if(!navigator.onLine||cheio()||googleDesligado)throw Error('espera');
  const b={id:'',t:x.t,a:x.a},nome=x.a.split(',')[0].trim(),serve=y=>(y.sin||'').length>=250&&!cortada(y.sin),[g1,o]=await Promise.all([buscaBR(x.t+' '+nome),buscaOpen(x.t+' '+nome)]),bons=g1.filter(y=>mesmoLivro(y,b)>0),g2=bons.some(y=>y.e&&!EDPT.test(y.e))&&bons.some(serve)&&bons.some(y=>y.img)?[]:await buscaGoogle('intitle:"'+x.t+'" inauthor:"'+nome+'"');
  if(cheio()||googleDesligado)throw Error('espera');
  const gs=[...g1,...g2].map(y=>[mesmoLivro(y,b)-(EDPT.test(y.e)?.5:0),y]).filter(y=>y[0]>0).sort((y,z)=>z[0]-y[0]).map(y=>y[1]),aberto=o.filter(y=>mesmoLivro(y,b)>0),todos=[...gs,...aberto];
@@ -28,7 +32,7 @@ async function aprovaTitulo(k){const x=loja.propostas[k];if(!x)return;const id=i
 async function revisaBanco(id){const x=loja.banco[id];if(!x?.falta?.length||conferindo.has(id))return false;conferindo.add(id);desenhaSeAberta();try{const r=await confereLivro({...x,t:x.t0||x.t,a:x.a0||x.a,e:x.orig?.e||'',sin:x.orig?.sin||''});if(!loja.banco[id]?.falta?.length)return true;await gravaBanco(id,x,r);return!r.falta.length}finally{conferindo.delete(id);desenhaSeAberta()}}
 // Quem revisa tenta de novo sozinha, ao abrir o app, no máximo duas vezes por dia para cada livro.
 let tentando=false;
-async function revisaPendentes(){if(tentando||!loja.revisa||!navigator.onLine)return;tentando=true;try{let q={};try{q=JSON.parse(guarda.ler('volta-revi'))||{}}catch(e){}for(const[id]of esperaDados().slice(0,8)){if(Date.now()-(q[id]||0)<432e5)continue;try{await revisaBanco(id)}catch(e){break}q[id]=Date.now();guarda.pôr('volta-revi',JSON.stringify(q));await new Promise(r=>setTimeout(r,900))}}finally{tentando=false}}
+async function revisaPendentes(){if(tentando||!loja.revisa||!navigator.onLine)return;tentando=true;try{let q={};try{q=JSON.parse(guarda.ler('volta-revi'))||{}}catch(e){}for(const[id,x]of esperaDados().sort((a,b)=>!!sabidoDe(b[1])-!!sabidoDe(a[1])).slice(0,20)){if(!sabidoDe(x)&&Date.now()-(q[id]||0)<432e5)continue;try{await revisaBanco(id)}catch(e){break}q[id]=Date.now();guarda.pôr('volta-revi',JSON.stringify(q));await new Promise(r=>setTimeout(r,900))}}finally{tentando=false}}
 function cartaoProposta([k,x]){const c=CONF[k],faz=async(f)=>{try{await f();desenhaFolha()}catch(e){avisa('Não salvou. Tente de novo.')}};
  return h('div',{class:'convite proposta'},h('b',{},c?.t||x.t),h('small',{},c?.a||x.a),c?.avisos.map(t=>h('p',{class:'alerta'},'⚠️ '+t+'.')),c?.avisos.length?null:h('p',{class:'fraco'},c?(c.falta.length?'O app ainda procura: '+c.falta.join(', ')+'.':'✓ Dados conferidos'):conferindo.has(k)?'Conferindo…':'O app confere depois do seu sim.'),
   h('div',{class:'par'},h('button',{class:'forte sim',onclick:e=>{e.target.disabled=true;faz(()=>aprovaTitulo(k)).finally(()=>{e.target.disabled=false})}},'Aprovar'),duasVezes('Reprovar','Reprovar mesmo?',()=>faz(()=>loja.tiraProposta(k)),'nao')))}
