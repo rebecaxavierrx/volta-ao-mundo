@@ -62,7 +62,7 @@ const ESTDEDUZ=[[/\bthriller\b/i,'Thriller'],[/best-?seller/i,'Bestseller'],[/re
 // Contos e crônicas não viram memória só porque a sinopse cita a vida de quem escreveu.
 const generoDeduz=b=>/\bcontos\b/i.test(b.t)?'Contos':/\bcr[ôo]nicas\b/i.test(b.t)?'Crônicas':GENDEDUZ.find(([x])=>x.test(textoDe(b)))?.[1]||'',estilosDeduz=b=>{const t=textoDe(b);const curto=/^(Contos|Crônicas|Poesia)$/.test(generoDeduz(b));return t?ESTDEDUZ.filter(([x,n])=>x.test(t)&&!(curto&&n==='Autoficção e memória'&&!/autofic/i.test(t))).map(x=>x[1]):[]};
 // Ritmo: leve, média ou densa. Livro da estante sem marca de leve nem de densa é média; livro incluído por alguém só tem ritmo se ele for conhecido.
-const DENSA='Leitura densa',LEVE='Leitura leve',MEDIA='Leitura média',sabidoDaqui=b=>b.doc||b.id.startsWith('bc-')?SABIDOS[chaveLivro(b)]:null;
+const DENSA='Leitura densa',LEVE='Leitura leve',MEDIA='Leitura média',sabidoDaqui=b=>b.t&&b.a&&(b.doc||b.id.startsWith('bc-'))?SABIDOS[chaveLivro(b)]:null;
 const ritmoDe=b=>{const e=estilos(b);return e.includes(DENSA)?DENSA:e.includes(LEVE)?LEVE:b.doc||b.id.startsWith('bc-')?sabidoDaqui(b)?.r||'':MEDIA},assuntos=b=>[...TEMAS[b.id]||sabidoDaqui(b)?.te||''].map(x=>NOMETEMA[x]);
 const estilosBase=b=>[...new Set([...DOLIVRO[b.id]||[],...[sabidoDaqui(b)?.r].filter(r=>r&&r!==MEDIA),...estilosDeduz(b),...NOC.filter(([x])=>x.test(b.c)).map(x=>x[1])])].join('; '),NARRA='Narradores alternados',estilosDe=b=>b.k?b.k.split('; ').filter(x=>x!==NARRA):[],estilos=b=>[...estilosDe(b),...String(b.m).includes('v')?[NARRA]:[]],todosEstilos=()=>[...new Set([...Object.keys(ESTILOS),'Narradores alternados','Clássico','Histórico',...B.flatMap(estilos)])];
 // Algum registro das duas segura na estante um livro retirado.
