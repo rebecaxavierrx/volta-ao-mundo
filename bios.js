@@ -1,5 +1,6 @@
 // Quem escreveu, em até 250 caracteres. A chave é o nome como está em livros.js.
 const BIOS={
+"Júlio Alves":"Fluminense de Belford Roxo, cresceu em Rio das Ostras, onde começou no teatro como ator e assistente de roteiro. Trabalhou em restaurantes e hotéis e estuda Letras na UNIRIO. Estrela do mar é seu livro de estreia.",
 "Maria José Dupré":"Brasileira, morta em 1984, assinou os primeiros livros como Sra. Leandro Dupré e foi das autoras mais lidas dos anos 1940 e 1950. Viveu em São Paulo, cenário de Éramos seis. Para crianças, escreveu A ilha perdida.",
 "Mariana Brecht":"Paulista de São Roque, nascida em 1990, escreve livros, jogos e roteiros. Brazza, seu primeiro romance, foi finalista do Prêmio São Paulo de Literatura. Também é autora de Foi acabar bem na nossa vez.",
 "Ian Fraser":"Baiano de Salvador, é romancista e dramaturgo, premiado no Braskem de Teatro. Foi finalista do Jabuti com A vida e as mortes de Severino Olho de Dendê e venceu com Cartografia para caminhos incertos.",
