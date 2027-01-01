@@ -71,7 +71,7 @@ function fPerguntar(){let indo=false;const t=h('textarea',{id:'duvida-txt',rows:
 /* ---------- o que mudou ---------- */
 // Toda versão nova ganha uma linha aqui, a mais nova primeiro: [versão, para todos, só para o app com contas]. Curto e na língua de quem usa.
 const MUDOU=[
- [90,[['🧭','Rotas, no Passaporte: escolha uma região e receba até três países para ler, sem prazo.']],[['📚','Os livros sugeridos por quem usa o app agora aparecem no Feed, depois de aprovados.']]],
+ [90,[['🧭','Rotas, no Passaporte: escolha uma região e receba até três países para ler, sem prazo.'],['📖','Entraram 69 livros na estante, com muitas autoras negras e leituras da América Latina.']],[['📚','Os livros sugeridos por quem usa o app agora aparecem no Feed, depois de aprovados.']]],
  [89,[['🌎','A América agora se divide por geografia: do Sul, Central e Caribe, e do Norte.'],['⭐','América Latina virou uma categoria à parte, no mapa, nos filtros e nas suas leituras.'],['🏅','Selo novo: “Veias abertas”, para quem lê livros de dez países da América Latina.']]],
  [88,[['🎲','O sorteio mostra gênero, estilos, assuntos e se a leitura é leve, média ou densa.'],['📖','Os livros que já saíram no sorteio ficam ali. É só tocar para voltar.'],['📚','Revimos o que é leve e o que é denso. Os filtros ganharam a parte “Ritmo”.']],[['👤','Abrir o perfil ficou mais simples: na aba Eu, um toque escolhe quem vê suas leituras.'],['📚','Livros que apareciam repetidos na estante agora são um só, e suas marcações continuam.']]],
  [87,[['📍','Toque no pin do mapa para ver os livros lidos naquele país, de cada pessoa.'],['📚','Livros aprovados que esperavam dados agora se completam sozinhos quando a pesquisa chega.']]],
