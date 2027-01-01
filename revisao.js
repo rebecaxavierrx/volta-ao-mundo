@@ -27,7 +27,9 @@ let filaAndando=false,filaEspera=0;
 async function confereFila(){if(filaAndando||Date.now()<filaEspera)return;filaAndando=true;try{for(const[k,x]of filaBanco()){if(CONF[k])continue;conferindo.add(k);desenhaSeAberta();try{CONF[k]=await confereLivro(x)}catch(e){filaEspera=Date.now()+6e4;break}finally{conferindo.delete(k);desenhaSeAberta()}await new Promise(r=>setTimeout(r,500))}}finally{filaAndando=false}}
 async function gravaBanco(id,velho,r){const{avisos,...x}=r;await loja.poeBanco(id,{...velho,...x})}
 async function aprovaTitulo(k){const x=loja.propostas[k];if(!x)return;const id=idBanco(k),base={t:x.t,a:x.a,t0:x.t,a0:x.a,e:'',p:x.p||'',uf:x.uf||'',g:x.g||'Romance',sin:'',m:x.m||'',livre:false,orig:{e:x.e||'',sin:x.sin||''},falta:['conferência'],em:Date.now()},pronto=CONF[k];
- const v={...base,...pronto||{}};delete v.avisos;await loja.aprova(k,v);if(pronto){avisa(pronto.falta.length?'Aprovado. O app ainda procura: '+pronto.falta.join(', ')+'.':'Aprovado. Já está na estante de todo mundo.');return}
+ const v={...base,...pronto||{}};delete v.avisos;// Quem sugeriu só é citado se o perfil estiver aberto.
+ if(x.de){await pegaResumo(x.de);if(gente.v[x.de]||x.de===loja.uid&&meuMostra().on)v.por=x.de}
+ await loja.aprova(k,v);if(pronto){avisa(pronto.falta.length?'Aprovado. O app ainda procura: '+pronto.falta.join(', ')+'.':'Aprovado. Já está na estante de todo mundo.');return}
  avisa('Aprovado. O app está conferindo os dados.');revisaBanco(id).catch(()=>{})}
 async function revisaBanco(id){const x=loja.banco[id];if(!x?.falta?.length||conferindo.has(id))return false;conferindo.add(id);desenhaSeAberta();try{const r=await confereLivro({...x,t:x.t0||x.t,a:x.a0||x.a,e:x.orig?.e||'',sin:x.orig?.sin||''});if(!loja.banco[id]?.falta?.length)return true;await gravaBanco(id,x,r);return!r.falta.length}finally{conferindo.delete(id);desenhaSeAberta()}}
 // Quem revisa tenta de novo sozinha, ao abrir o app, no máximo duas vezes por dia para cada livro.

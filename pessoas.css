@@ -92,3 +92,5 @@
 #mundo .ponta,#brasil .ponta{stroke:#fff;stroke-width:1.5;stroke-linejoin:round;vector-effect:non-scaling-stroke}
 .feedinho{margin:10px 0;text-align:left}.feedinho small{display:block;font-weight:400;font-size:12px}.feedinho .bola{background:var(--claro);color:var(--marca);margin:0;width:32px;height:32px}.conto .opiniao{font-weight:700;margin-top:2px}
 .feito .veu{background:var(--claro);color:var(--marca);font-weight:700;padding:10px 14px;justify-content:center;margin-top:8px}.feito .mini button{padding:6px 12px;background:#fff}
+
+.parlat{display:flex;align-items:center;gap:8px}.parlat>.pessoa{flex:1;min-width:0}.parlat>.lapis{flex:none;align-self:center;margin:0}.sinal.bandeirao{font-size:24px}.feito div.quemfez{background:none;padding:0;font-weight:400}.feito div.quemfez .bola{display:grid;place-items:center;background:var(--claro);color:var(--tinta)}.feito div.quemfez .bola svg{width:20px;height:20px;color:var(--tinta)}
