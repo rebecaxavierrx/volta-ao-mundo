@@ -545,6 +545,7 @@ const BIOS={
 "Marlon James":"Jamaicano nascido em Kingston, em 1970. Em 2015, com Breve história de sete assassinatos, foi o primeiro autor do seu país a ganhar o Booker.",
 "Monique Roffey":"Nascida em Trinidad, em 1965, também vive na Inglaterra. Escreve sobre o Caribe, o mito e o passado colonial. A sereia de Concha Negra ganhou o prêmio Costa de livro do ano.",
 "Merle Collins":"Escritora de Granada, nascida em 1950, é também poeta e professora. Viveu a revolução da ilha, que marca seus livros.",
+"Caroline Evari":"Poeta de Papua-Nova Guiné, estudou matemática e ciência da computação na universidade do país. Publicou por conta própria o livro de poemas Nanu Sina: My Words, em 2019.",
 "Holly Edgell":"Escritora e jornalista de Belize, vive nos Estados Unidos. Escreve sobre identidade, migração e a vida das mulheres no Caribe.",
 "Helen Klonaris":"Escritora e professora das Bahamas, de origem grega. Escreve sobre sexualidade, religião e heranças do colonialismo no Caribe.",
 "Jacques Roumain":"Haitiano (1907–1944), foi escritor, etnólogo e fundador do partido comunista do seu país. Senhores do orvalho é um clássico da literatura caribenha.",
